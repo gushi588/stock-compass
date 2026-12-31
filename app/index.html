@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101f">
+<meta name="app-version" content="20270101g">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -5352,7 +5352,10 @@ function openIdxPicker(){
    (x[0]==="US"?"美股":"台股")+"</span></span></label>";
  }).join("");
  openModal("<h2>自訂市場指數</h2>"+
-  "<p class='sub'>勾選想顯示在總覽的指數／ETF，最多 8 格；順序依下方清單排列。加權指數與櫃買指數為真實指數收盤，其餘以 ETF 代替。設定存在這台裝置。</p>"+
+  "<p class='sub'>勾選想顯示在總覽的指數／ETF，最多 8 格；顯示順序可在上方用 ↑↓ 或拖動調整。加權指數與櫃買指數為真實指數收盤，其餘以 ETF 代替。設定存在這台裝置。</p>"+
+  "<h3 style='margin:4px 0 8px'>顯示順序（↑↓ 調整，電腦可拖動）</h3>"+
+  "<div id='idxOrder' class='enh-list' style='margin-bottom:14px'></div>"+
+  "<h3 style='margin:4px 0 8px'>勾選候選</h3>"+
   "<div class='enh-list'>"+rows+"</div>"+
   "<h3 style='margin:16px 0 8px'>自己加代碼</h3>"+
   "<div style='display:flex;gap:8px;flex-wrap:wrap'>"+
@@ -5367,12 +5370,45 @@ function openIdxPicker(){
   "<button class='btn' id='idxReset'>恢復預設</button></div>");
  var customs=cur.filter(function(x){
   return !IDX_CANDIDATES.some(function(c){return c[0]===x[0]&&c[1]===x[1];});});
+ var order=cur.slice();
+ function drawOrder(){
+  var box=document.getElementById("idxOrder");if(!box)return;
+  box.innerHTML=order.length?order.map(function(x,i){
+   return "<div class='enh-row' draggable='true' data-ord='"+i+"'>"+
+    "<span style='cursor:grab'>☰</span><span class='grow'><b>"+(i+1)+". "+esc(x[1])+" "+esc(x[2])+"</b></span>"+
+    "<button class='btn small' data-ordup='"+i+"'"+(i===0?" disabled":"")+">↑</button>"+
+    "<button class='btn small' data-orddn='"+i+"'"+(i===order.length-1?" disabled":"")+">↓</button></div>";
+  }).join(""):"<p class='sub'>尚未勾選任何指數。</p>";
+  box.querySelectorAll("[data-ordup]").forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.ordup,t=order[i-1];order[i-1]=order[i];order[i]=t;drawOrder();};});
+  box.querySelectorAll("[data-orddn]").forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.orddn,t=order[i+1];order[i+1]=order[i];order[i]=t;drawOrder();};});
+  var dragI=null;
+  box.querySelectorAll("[data-ord]").forEach(function(row){
+   row.addEventListener("dragstart",function(){dragI=+row.dataset.ord;});
+   row.addEventListener("dragover",function(e){e.preventDefault();});
+   row.addEventListener("drop",function(e){e.preventDefault();
+    var to=+row.dataset.ord;if(dragI===null||dragI===to)return;
+    var mv=order.splice(dragI,1)[0];order.splice(to,0,mv);dragI=null;drawOrder();});
+  });
+ }
+ document.querySelectorAll("[data-idxpick]").forEach(function(cb){
+  cb.onchange=function(){
+   var c=IDX_CANDIDATES.find(function(x){return x[0]+":"+x[1]===cb.dataset.idxpick;});
+   if(!c)return;
+   if(cb.checked){if(!order.some(function(x){return x[0]===c[0]&&x[1]===c[1];}))order.push(c);}
+   else order=order.filter(function(x){return !(x[0]===c[0]&&x[1]===c[1]);});
+   drawOrder();
+  };
+ });
+ drawOrder();
  function drawCustoms(){
   document.getElementById("idxCustomList").innerHTML=customs.length?
    "自加："+customs.map(function(x,i){
      return esc(x[1])+" "+esc(x[2])+" <button class='btn small danger' data-idxdel='"+i+"'>移除</button>";}).join("　"):"";
   document.querySelectorAll("[data-idxdel]").forEach(function(b){
-   b.onclick=function(){customs.splice(+b.dataset.idxdel,1);drawCustoms();};});
+   b.onclick=function(){var rm=customs.splice(+b.dataset.idxdel,1)[0];
+     order=order.filter(function(x){return !(x[0]===rm[0]&&x[1]===rm[1]);});drawCustoms();drawOrder();};});
  }
  drawCustoms();
  if(typeof bindCodeAutoName==="function")bindCodeAutoName({market:"idxCustomMarket",code:"idxCustomCode",name:"idxCustomName",hint:"idxNameHint"});
@@ -5382,7 +5418,7 @@ function openIdxPicker(){
       name=document.getElementById("idxCustomName").value.trim()||code;
   if(!code){toast("請輸入代碼");return;}
   if(customs.some(function(x){return x[0]===m&&x[1]===code;})){toast("已加入過");return;}
-  customs.push([m,code,name]);drawCustoms();
+  customs.push([m,code,name]);order.push([m,code,name]);drawCustoms();drawOrder();
   document.getElementById("idxCustomCode").value="";
   document.getElementById("idxCustomName").value="";
  };
@@ -5390,12 +5426,7 @@ function openIdxPicker(){
   pref.idxList=null;savePref();closeModal();renderOverview();toast("市場指數已恢復預設");
  };
  document.getElementById("idxSave").onclick=function(){
-  var picked=[];
-  document.querySelectorAll("[data-idxpick]:checked").forEach(function(cb){
-   var c=IDX_CANDIDATES.find(function(x){return x[0]+":"+x[1]===cb.dataset.idxpick;});
-   if(c)picked.push(c);
-  });
-  var all=picked.concat(customs);
+  var all=order.slice();
   if(!all.length){toast("至少選 1 格");return;}
   if(all.length>8){toast("最多 8 格，目前選了 "+all.length+" 格，請減少");return;}
   pref.idxList=all;savePref();closeModal();renderOverview();
