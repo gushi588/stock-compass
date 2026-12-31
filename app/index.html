@@ -333,6 +333,31 @@ table.cmp .no{color:var(--faint)}
   table.cmp th,table.cmp td{padding:8px 6px}
   .cd-side{max-width:none}
 }
+
+/* ENHANCEMENT_V2 */
+html.light{--bg:#f4f6fb;--bg2:#eef2f8;--panel:#ffffff;--panel2:#f8fafc;--line:#d7e0ee;--text:#14213d;--muted:#52637d;--faint:#7b8aa3;--amber:#b9822c;--amber2:#8a5a12}
+html.light body{background:#f4f6fb} html.light nav.tabs,html.light .bottom-nav{background:rgba(255,255,255,.97)}
+html.light input[type=text],html.light input[type=number],html.light input[type=date],html.light select,html.light textarea,html.light .price-row{background:#fff}
+html.light .note{background:#fff7df;color:#6b4e08} html.light .note.blue{background:#eaf2ff;color:#24508f}
+html.light .why{color:#334155} html.light .risk{color:#9a3412} html.light #splash{background:#f4f6fb}
+.enh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:13px;margin-bottom:16px}
+.enh-heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.enh-cell{border-radius:11px;padding:11px;border:1px solid var(--line);background:var(--panel);text-align:left;color:var(--text)}
+.enh-cell b{display:block;font-size:16px}.enh-cell span{color:var(--muted);font-size:12px}
+.enh-cell.hot{background:#3a1218}.enh-cell.warm{background:#2c2108}.enh-cell.cool{background:#0d2b21}.enh-cell.cold{background:#12233f}
+html.light .enh-cell.hot{background:#ffe4e6}html.light .enh-cell.warm{background:#fef3c7}html.light .enh-cell.cool{background:#dcfce7}html.light .enh-cell.cold{background:#dbeafe}
+.enh-list{display:flex;flex-direction:column;gap:8px}.enh-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.enh-row .grow{flex:1;min-width:150px}.enh-small{color:var(--muted);font-size:12.5px}
+.enh-chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.enh-chip{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 12px;font-weight:700}
+.enh-chip.on{background:var(--amber);color:#171106;border-color:var(--amber)}
+body.simple-mode .why,body.simple-mode .risk,body.simple-mode .enh-advanced{display:none!important}
+body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{filter:blur(7px)}
+.enh-posbar{height:8px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden}
+.enh-posbar i{position:absolute;top:0;bottom:0;background:var(--amber);opacity:.75}
+.enh-posbar em{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--blue)}
+.teach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.teach-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}.teach-card h3{margin:4px 0 7px}.teach-card p{color:var(--muted);font-size:13.5px}
+@media(max-width:700px){nav.tabs button{flex:0 0 auto;padding:9px 11px}}
 </style>
 </head>
 <body>
@@ -2503,6 +2528,185 @@ function boot(){
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
+</script>
+
+<script>
+/* ENHANCEMENT_V2：正式版接近私人版（靜態版可交付範圍） */
+(function(){
+"use strict";
+var LS="twus-enh-v2";
+var pref={theme:"dark",mode:"pro",mask:false,favs:[],recent:[]};
+try{Object.assign(pref,JSON.parse(storeGet(LS)||"{}"));}catch(e){}
+function savePref(){storeSet(LS,JSON.stringify(pref));}
+if(!Array.isArray(state.groups))state.groups=["核心觀察","ETF","待回測"];
+if(!Array.isArray(state.events))state.events=[];
+if(!Array.isArray(state.alerts))state.alerts=[];
+var TEACH=[
+["估值","本益比怎麼看","先確認獲利是否穩定，再比較同業與自身歷史區間；便宜不一定好。"],
+["估值","殖利率陷阱","高殖利率可能來自股價大跌或一次性配息，要看配息來源與現金流。"],
+["估值","股價淨值比","適合資產型產業；仍要看資產品質與獲利能力。"],
+["估值","成長與估值","高成長可支撐較高估值，但預期落空時修正也快。"],
+["技術","趨勢與均線","價格在主要均線之上偏強、之下偏弱；均線是紀律工具，不是保證。"],
+["技術","量價關係","上漲量增、回檔量縮較健康；爆量長黑要提高警覺。"],
+["技術","支撐與壓力","前高、前低與整理區邊界是觀察點，突破需量能與收盤確認。"],
+["技術","乖離風險","短線漲多離均線太遠，追價風險上升，宜等回測或分批。"],
+["技術","技術信心分數","趨勢、均線、量價、動能、相對強弱、乖離風險加權整理，非勝率。"],
+["技術","區間位置","把現價放在觀察區、目標區與警示線之間看，避免只看漲跌。"],
+["技術","假突破","盤中突破、收盤跌回常見；用收盤與隔日延續確認。"],
+["籌碼","法人買賣超","連續性比單日重要，並要對照價格是否同步走強。"],
+["籌碼","融資融券","融資快速增加代表槓桿升溫，回檔時賣壓可能放大。"],
+["籌碼","籌碼集中度","大戶持股變化需長期觀察，單一週資料不足以下結論。"],
+["基本面","營收與毛利率","營收成長還要看毛利率與費用，確認成長品質。"],
+["基本面","現金流","獲利若長期無法轉成現金，要查應收帳款與存貨。"],
+["ETF","ETF 折溢價","市價偏離淨值太多時，買入成本可能高於內含價值。"],
+["ETF","ETF 成分集中","名稱分散不代表風險分散，要看前十大成分權重。"],
+["紀律","警示線先寫好","進場前先定義假設失效位置，盤中不臨時改劇本。"],
+["紀律","每週復盤","記錄觸發、未觸發與誤判原因，修正流程而非只怪行情。"]];
+function visible(){return isFull()?state.stocks:trialVisibleStocks(state.stocks);}
+function pct(s){var p=num(s.currentPrice);return p!=null&&s.refPrice?(p-s.refPrice)/s.refPrice*100:null;}
+function copyText(t){if(navigator.share){navigator.share({title:"股市每日指南針",text:t}).catch(function(){});return;}
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("已複製分享文案");});else toast(t);}
+function morningText(){var list=visible().slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5);
+ return "股市每日指南針｜開盤前觀察重點\n"+list.map(function(s,i){return (i+1)+". "+s.code+" "+s.name+"｜信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)}).join("\n")+"\n內容僅供參考，非投資建議。\nhttps://gushi588.github.io/stock-compass/app/";}
+function applyPref(){document.documentElement.classList.toggle("light",pref.theme==="light");
+ document.body.classList.toggle("simple-mode",pref.mode==="simple");
+ document.body.classList.toggle("mask-pl",!!pref.mask);
+ var m=document.getElementById("btnMode");if(m)m.textContent=pref.mode==="simple"?"◎ 簡易":"◎ 專業";
+ var t=document.getElementById("btnTheme");if(t)t.textContent=pref.theme==="light"?"◐ 深色":"◐ 淺色";
+ var k=document.getElementById("btnMask");if(k)k.textContent=pref.mask?"👁 顯示損益":"🙈 遮罩損益";}
+function section(id,html){var el=document.getElementById(id);if(!el){el=document.createElement("section");el.id=id;el.className="hidden";
+ document.getElementById("tab-watch").parentNode.insertBefore(el,document.getElementById("tab-watch"));}el.innerHTML=html;return el;}
+function stockRow(s,extra){var st=stockStatus(s);return "<div class='enh-row'><div class='grow'><b>"+esc(s.code)+" "+esc(s.name)+"</b> <span class='tag'>"+esc(s.market)+"</span> <span class='tag style'>"+esc(s.style||"")+"</span><div class='enh-small'>信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)+"｜"+esc(st.label)+"</div></div>"+(extra||"")+"<button class='btn small' data-jump='"+esc(s.code)+"'>查看</button></div>";}
+function bindJump(root){root.querySelectorAll("[data-jump]").forEach(function(b){b.onclick=function(){var s=state.stocks.find(function(x){return x.code===b.dataset.jump});if(s)ui.market=s.market;document.getElementById("searchBox").value=b.dataset.jump;switchTab("watch");renderAll();};});}
+function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high:0};
+ list.forEach(function(s){var k=stockStatus(s).key;if(counts[k]!=null)counts[k]++;});
+ var avg=list.length?Math.round(list.reduce(function(a,s){return a+(s.confidence||0)},0)/list.length):0;
+ var weather=counts.stop?"⛈ 警示優先":counts.in?"☀️ 有標的進入目標區":counts.near?"🌤 接近設定價位":"☁️ 等待觸發";
+ var etfs=list.filter(function(s){return /^00/.test(s.code)||/ETF/i.test(s.name||"")});
+ var alerts=list.filter(function(s){return ["in","near","stop"].indexOf(stockStatus(s).key)>=0||state.alerts.indexOf(s.code)>=0});
+ var el=section("tab-overview",
+ "<div class='panel'><p class='sub'>每日名單整理：穩健 5 檔＋成長動能 5 檔；另有價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
+ "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。不提供即時或延遲報價，現價請手動輸入或 CSV 更新。</p>"+
+ "<div class='toolbar'><input type='text' id='ovSearch' placeholder='搜尋代碼或名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button></div>"+
+ (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
+ "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>"+
+ "<div class='stats'>"+stat("庫存／觀察天氣",weather,"依目標區與警示線整理")+stat("平均技術信心",avg+" / 100","非回測勝率")+stat("進入目標區",counts.in+" 檔","")+stat("接近價位",counts.near+" 檔","")+stat("觸及警示線",counts.stop+" 檔","先檢視假設")+"</div>"+
+ "<div class='enh-grid'><div class='panel'><h2>市場熱力圖</h2><p class='sub'>依手動現價相對參考價與信心分數著色；未輸入現價以信心呈現。</p><div class='enh-heat'>"+
+ list.map(function(s){var p=pct(s);var c=p==null?(s.confidence>=70?"warm":"cold"):p>=2?"hot":p>0?"warm":p<=-2?"cool":"cold";
+  return "<button class='enh-cell "+c+"' data-jump='"+esc(s.code)+"'><b>"+esc(s.code)+"</b><span>"+esc(s.name)+"</span><br><span>"+(p==null?"信心 "+(s.confidence||0):fmtSigned(p)+"%")+"</span></button>"}).join("")+"</div></div>"+
+ "<div class='panel'><h2>提醒中心</h2><p class='sub'>進入目標區、接近價位、觸及警示線或自訂提醒。</p><div class='enh-list'>"+
+ (alerts.length?alerts.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前沒有提醒</div>")+"</div></div></div>"+
+ "<div class='enh-grid'><div class='panel'><h2>信心排行</h2><div class='enh-list'>"+list.slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5).map(function(s){return stockRow(s)}).join("")+"</div></div>"+
+ "<div class='panel'><h2>ETF 專區</h2><p class='sub'>清單內 ETF；清單外可搜尋代碼新增。</p><div class='enh-list'>"+(etfs.length?etfs.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前名單沒有 ETF，搜尋 0050 / 0056 可新增</div>")+"</div></div></div>");
+ bindJump(el);
+ el.querySelector("#ovGo").onclick=function(){var q=el.querySelector("#ovSearch").value.trim();if(!q)return;
+  pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();
+  document.getElementById("searchBox").value=q;switchTab("watch");renderAll();};
+ el.querySelector("#ovShare").onclick=function(){copyText(morningText())};
+ el.querySelectorAll("[data-recent]").forEach(function(b){b.onclick=function(){document.getElementById("searchBox").value=b.dataset.recent;switchTab("watch");renderAll();};});
+}
+var screenPreset="conf70";
+function renderScreener(){var list=visible().filter(function(s){
+ if(screenPreset==="conf70")return (s.confidence||0)>=70;
+ if(screenPreset==="in")return stockStatus(s).key==="in";
+ if(screenPreset==="near")return stockStatus(s).key==="near";
+ if(screenPreset==="etf")return /^00/.test(s.code)||/ETF/i.test(s.name||"");
+ if(screenPreset==="dividend")return s.style==="高股息";
+ if(screenPreset==="growth")return s.style==="成長動能";
+ if(screenPreset==="stop")return stockStatus(s).key==="stop";
+ return true;});
+ var presets=[["conf70","高信心 ≥70"],["in","進入目標區"],["near","接近價位"],["etf","ETF"],["dividend","高股息"],["growth","成長動能"],["stop","觸及警示線"]];
+ var el=section("tab-screener","<div class='panel'><h2>篩選器</h2><p class='sub'>用目前名單與手動現價快速縮小範圍；結果僅供整理參考。</p><div class='enh-chips'>"+
+ presets.map(function(x){return "<button class='enh-chip"+(screenPreset===x[0]?" on":"")+"' data-preset='"+x[0]+"'>"+x[1]+"</button>"}).join("")+
+ "</div><div class='enh-list'>"+(list.length?list.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>此條件目前沒有標的</div>")+"</div></div>");
+ el.querySelectorAll("[data-preset]").forEach(function(b){b.onclick=function(){screenPreset=b.dataset.preset;renderScreener();};});bindJump(el);}
+function renderGroups(){var el=section("tab-groups","<div class='panel'><h2>自選分組</h2><p class='sub'>把標的分到自己的清單；正式版可新增分組與指派。</p>"+
+ "<div class='toolbar'><input type='text' id='newGroup' placeholder='新分組名稱'><button class='btn primary' id='addGroup'>＋ 新增分組</button></div>"+
+ state.groups.map(function(g){var list=visible().filter(function(s){return s.group===g});
+  return "<h3>"+esc(g)+"（"+list.length+"）</h3><div class='enh-list'>"+(list.length?list.map(function(s){return stockRow(s)}).join(""):"<div class='enh-small'>尚無標的</div>")+"</div>"}).join("")+
+ "<h3>指派標的</h3><div class='enh-list'>"+visible().map(function(s){return "<div class='enh-row'><div class='grow'><b>"+esc(s.code)+" "+esc(s.name)+"</b></div><select data-group='"+s.id+"' style='width:auto'><option value=''>未分組</option>"+
+  state.groups.map(function(g){return "<option"+(s.group===g?" selected":"")+">"+esc(g)+"</option>"}).join("")+"</select></div>"}).join("")+"</div></div>");
+ el.querySelector("#addGroup").onclick=function(){if(!requireFull("自選分組"))return;var v=el.querySelector("#newGroup").value.trim();if(v&&state.groups.indexOf(v)<0){state.groups.push(v);save();renderGroups();}};
+ el.querySelectorAll("[data-group]").forEach(function(sel){sel.onchange=function(){if(!requireFull("自選分組")){renderGroups();return;}var s=state.stocks.find(function(x){return x.id===sel.dataset.group});if(s){s.group=sel.value;save();renderGroups();}};});bindJump(el);}
+function renderEvents(){var el=section("tab-events","<div class='panel'><h2>事件行事曆</h2><p class='sub'>記錄財報、除權息、法說與自己的檢討日；資料存在本機。</p>"+
+ "<div class='toolbar'><input type='date' id='evDate' style='width:auto'><input type='text' id='evTitle' placeholder='事件（例：2330 法說）'><button class='btn primary' id='evAdd'>＋ 新增事件</button></div><div class='enh-list'>"+
+ (state.events.length?state.events.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){return "<div class='enh-row'><b>"+esc(e.date)+"</b><div class='grow'>"+esc(e.title)+"</div><button class='btn small danger' data-evdel='"+e.id+"'>刪除</button></div>"}).join(""):"<div class='empty'>尚無事件</div>")+"</div></div>");
+ el.querySelector("#evAdd").onclick=function(){if(!requireFull("事件行事曆"))return;var d=el.querySelector("#evDate").value,t=el.querySelector("#evTitle").value.trim();if(!d||!t){toast("請填日期與事件");return;}state.events.push({id:uid(),date:d,title:t});save();renderEvents();};
+ el.querySelectorAll("[data-evdel]").forEach(function(b){b.onclick=function(){state.events=state.events.filter(function(e){return e.id!==b.dataset.evdel});save();renderEvents();};});}
+function renderSaturday(){var list=visible().slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)});
+ var j=computeJournal();var sells=j.sellResults.TW.total+j.sellResults.US.total;var wins=j.sellResults.TW.wins+j.sellResults.US.wins;
+ var el=section("tab-saturday","<div class='panel'><h2>週六統籌</h2><p class='sub'>本週名單重新排名與個人紀錄復盤；信心分數非回測勝率。</p>"+
+ "<div class='stats'>"+stat("觀察標的",list.length+" 檔","")+stat("個人紀錄勝率",sells?Math.round(wins/sells*100)+"%":"尚無賣出",wins+"/"+sells+" 次賣出獲利")+stat("交易紀錄",state.trades.length+" 筆","")+"</div>"+
+ "<div class='enh-list'>"+list.slice(0,10).map(function(s,i){return stockRow(s,"<span class='tag'>#"+(i+1)+"</span>")}).join("")+"</div>"+
+ "<div style='margin-top:12px'><button class='btn primary' id='satCopy'>複製週六統籌摘要</button></div></div>");
+ el.querySelector("#satCopy").onclick=function(){copyText("週六統籌｜重新排名\n"+list.slice(0,10).map(function(s,i){return (i+1)+". "+s.code+" "+s.name+" 信心"+(s.confidence||0)}).join("\n")+"\n內容僅供參考，非投資建議。")};bindJump(el);}
+var teachCat="全部",teachQ="";
+function renderTeach(){var cats=["全部","估值","技術","籌碼","基本面","ETF","紀律"];
+ var items=TEACH.map(function(x,i){return {cat:x[0],title:x[1],body:x[2],i:i}}).filter(function(x){
+  return (teachCat==="全部"||x.cat===teachCat)&&(!teachQ||(x.title+x.body).indexOf(teachQ)>=0);});
+ var el=section("tab-teach","<div class='panel'><h2>教學圖卡（20 張）</h2><p class='sub'>"+(isFull()?"正式版可看全部 20 張。":"試用可看前 6 張，正式版解鎖全部 20 張。")+"</p>"+
+ "<div class='toolbar'><input type='text' id='teachQ' placeholder='搜尋圖卡' value='"+esc(teachQ)+"'></div><div class='enh-chips'>"+
+ cats.map(function(c){return "<button class='enh-chip"+(teachCat===c?" on":"")+"' data-cat='"+c+"'>"+c+"</button>"}).join("")+"</div><div class='teach-grid'>"+
+ items.map(function(x){var locked=!isFull()&&x.i>=6;var fav=pref.favs.indexOf(x.i)>=0;
+  return "<article class='teach-card'><span class='tag style'>"+esc(x.cat)+"</span><h3>"+(x.i+1)+"・"+esc(x.title)+"</h3><p>"+(locked?"🔒 正式版解鎖完整內容。":esc(x.body))+"</p><button class='btn small' data-fav='"+x.i+"'>"+(fav?"★ 已收藏":"☆ 收藏")+"</button></article>"}).join("")+"</div></div>");
+ el.querySelector("#teachQ").oninput=function(){teachQ=this.value;renderTeach();var q=document.getElementById("teachQ");q.focus();q.setSelectionRange(q.value.length,q.value.length);};
+ el.querySelectorAll("[data-cat]").forEach(function(b){b.onclick=function(){teachCat=b.dataset.cat;renderTeach();};});
+ el.querySelectorAll("[data-fav]").forEach(function(b){b.onclick=function(){var i=+b.dataset.fav;var k=pref.favs.indexOf(i);if(k>=0)pref.favs.splice(k,1);else pref.favs.push(i);savePref();renderTeach();};});}
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、深淺色與損益遮罩。</p><p class='sub'>本軟體不提供即時或延遲報價、不連券商、不代下單；現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button></div></div>");
+ document.getElementById("helpTour").onclick=openTour;}
+function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
+ var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
+ var lo=s.stopLoss!=null?s.stopLoss:s.watchLow,hi=s.watchHigh;var pos="";
+ if(lo!=null&&hi!=null&&hi>lo){var cur=num(s.currentPrice);var left=Math.max(0,Math.min(100,((s.buyLow||lo)-lo)/(hi-lo)*100));
+  var width=Math.max(2,Math.min(100-left,(((s.buyHigh||hi)-(s.buyLow||lo))/(hi-lo)*100)));
+  var mark=cur==null?"":"<em style='left:"+Math.max(0,Math.min(100,(cur-lo)/(hi-lo)*100))+"%'></em>";
+  pos="<div class='enh-advanced'><div class='enh-small'>區間位置（警示線→觀察上緣，黃段為目標區）</div><div class='enh-posbar'><i style='left:"+left+"%;width:"+width+"%'></i>"+mark+"</div></div>";}
+ var div=document.createElement("div");div.innerHTML=pos+"<div class='kv enh-advanced'><span class='k'>自選分組</span><span class='v'>"+esc(s.group||"未分組")+"</span>"+
+ "<span class='k'>估值檢查</span><span class='v'>待補（手動查證）</span><span class='k'>籌碼檢查</span><span class='v'>待補（手動查證）</span>"+
+ "<span class='k'>技術狀態提示</span><span class='v'>"+esc(stockStatus(s).label)+"</span></div>";
+ card.insertBefore(div,card.querySelector(".foot"));
+ var foot=card.querySelector(".foot");
+ var share=document.createElement("button");share.className="btn small";share.textContent="分享";
+ share.onclick=function(){copyText(s.code+" "+s.name+"｜信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)+"\n內容僅供參考，非投資建議。\nhttps://gushi588.github.io/stock-compass/app/")};
+ var alert=document.createElement("button");alert.className="btn small";alert.textContent=state.alerts.indexOf(s.code)>=0?"🔔 已提醒":"🔕 提醒";
+ alert.onclick=function(){var i=state.alerts.indexOf(s.code);if(i>=0)state.alerts.splice(i,1);else state.alerts.push(s.code);save();renderAll();};
+ foot.appendChild(alert);foot.appendChild(share);});}
+var origSwitch=switchTab,origRender=renderAll;
+gohomeFix();function gohomeFix(){goHome=function(){hideSplash();switchTab("overview");window.scrollTo({top:0,behavior:"smooth"});};}
+var ALL=["overview","watch","journal","settings","screener","groups","events","saturday","teach","help"];
+switchTab=function(tab){
+ if(tab==="tw"||tab==="us"){ui.market=tab.toUpperCase();tab="watch";}
+ if(ALL.indexOf(tab)<0)tab="overview";
+ hideSplash();ui.tab=tab;
+ document.querySelectorAll("#mainTabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab||(tab==="watch"&&b.dataset.tab===ui.market.toLowerCase()));});
+ document.querySelectorAll("#bottomNav button").forEach(function(b){b.classList.toggle("on",b.dataset.nav===tab||(tab==="overview"&&b.dataset.nav==="home"));});
+ ALL.forEach(function(t){var el=document.getElementById("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);});
+ if(tab==="journal")renderJournal();if(tab==="overview")renderOverview();if(tab==="screener")renderScreener();
+ if(tab==="groups")renderGroups();if(tab==="events")renderEvents();if(tab==="saturday")renderSaturday();
+ if(tab==="teach")renderTeach();if(tab==="help")renderHelp();
+ window.scrollTo({top:0});};
+renderAll=function(){origRender();decorateCards();applyPref();
+ if(ui.tab==="overview")renderOverview();if(ui.tab==="screener")renderScreener();if(ui.tab==="groups")renderGroups();
+ if(ui.tab==="events")renderEvents();if(ui.tab==="saturday")renderSaturday();if(ui.tab==="teach")renderTeach();};
+function build(){
+ var nav=document.getElementById("mainTabs");
+ nav.innerHTML=[["overview","總覽"],["tw","台股"],["us","美股"],["screener","篩選器"],["groups","自選分組"],["journal","交易日誌"],["events","事件行事曆"],["saturday","週六統籌"],["teach","教學圖卡"],["settings","授權管理"],["help","說明"]]
+  .map(function(x){return "<button data-tab='"+x[0]+"'>"+x[1]+"</button>"}).join("");
+ nav.querySelectorAll("button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)};});
+ var actions=document.querySelector(".top-actions");
+ [["btnMode","◎ 專業"],["btnTheme","◐ 淺色"],["btnMask","🙈 遮罩損益"]].forEach(function(x){
+  var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.id=x[0];b.textContent=x[1];actions.appendChild(b);});
+ document.getElementById("btnMode").onclick=function(){pref.mode=pref.mode==="simple"?"pro":"simple";savePref();applyPref();toast(pref.mode==="simple"?"簡易模式":"專業模式");};
+ document.getElementById("btnTheme").onclick=function(){pref.theme=pref.theme==="light"?"dark":"light";savePref();applyPref();};
+ document.getElementById("btnMask").onclick=function(){pref.mask=!pref.mask;savePref();applyPref();};
+ var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・手動輸入價格";
+ renderOverview();renderScreener();renderGroups();renderEvents();renderSaturday();renderTeach();renderHelp();
+ applyPref();decorateCards();
+ if(isFull()||isTrial())switchTab("overview");
+ var sb=document.getElementById("searchBox");sb.addEventListener("change",function(){var q=sb.value.trim();if(q){pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();}});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(build,0)});else setTimeout(build,0);
+})();
 </script>
 </body>
 </html>
