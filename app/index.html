@@ -3975,9 +3975,14 @@ function init(){
   document.querySelectorAll("[data-market]").forEach(function(b){
     b.onclick = function(){ ui.market = b.dataset.market; renderAll(); };
   });
-  ["searchBox","styleFilter","statusFilter","sortSel"].forEach(function(id){
+  ["styleFilter","statusFilter","sortSel"].forEach(function(id){
     var el = document.getElementById(id);
     el.addEventListener("input", function(){ renderStocks(); });
+  });
+  var searchRenderTimer = null;
+  document.getElementById("searchBox").addEventListener("input", function(){
+    clearTimeout(searchRenderTimer);
+    searchRenderTimer = setTimeout(renderStocks, 450);
   });
 
   document.getElementById("btnAddStock").onclick = function(){
@@ -4297,7 +4302,11 @@ function attachSearchDrop(input){
   drop.classList.remove("hidden");input.setAttribute("aria-expanded","true");
   drop.querySelectorAll(".search-item").forEach(function(el){
    var i=+el.dataset.idx;
-   el.addEventListener("pointerdown",function(e){e.preventDefault();pick(items[i]);});
+   var downX=0,downY=0;
+   el.addEventListener("pointerdown",function(e){downX=e.clientX;downY=e.clientY;});
+   el.addEventListener("pointerup",function(e){
+     if(Math.abs(e.clientX-downX)<12&&Math.abs(e.clientY-downY)<12){e.preventDefault();pick(items[i]);}
+   });
    el.addEventListener("mouseenter",function(){active=i;mark();});
   });
   mark();
@@ -4305,7 +4314,7 @@ function attachSearchDrop(input){
  input.addEventListener("focus",show);
  input.addEventListener("click",show);
  input.addEventListener("input",show);
- input.addEventListener("blur",function(){setTimeout(hide,160);});
+ input.addEventListener("blur",function(){setTimeout(hide,300);});
  input.addEventListener("keydown",function(e){
   if(e.key==="Escape"){hide();return;}
   if(drop.classList.contains("hidden"))return;
@@ -4529,7 +4538,7 @@ function schedulePriceSync(){
    return true;});
   if(!need.length)return;
   need.forEach(function(s){priceSyncAt[heatKey(s)]=now;});
-  heatEnsure(need,false,function(r){if(r&&r.ok>0)renderAll();});
+  heatEnsure(need,false,function(r){if(r&&r.ok>0&&!uiTyping())renderAll();});
  },60);
 }
 setInterval(function(){
@@ -4628,7 +4637,7 @@ function quoteSyncIntraday(force,manual){
     :"盤中報價暫時讀不到，已保留原現價，稍後再試。";
   }
   if(changed)save();
-  renderAll();quoteFeedback(quoteStatusText(),false);
+  if(!uiTyping())renderAll();quoteFeedback(quoteStatusText(),false);
   heatFlushWaiters({ok:ok,total:stocks.length});
   if(manual||quoteManualWaiter)toast((ok>0?"✅ ":"⚠ ")+quoteMsg);
   quoteManualWaiter=false;
@@ -5273,6 +5282,10 @@ function idxEnsure(){
   if(strip){strip.innerHTML=idxCellsHtml();
    var ov=document.getElementById("tab-overview");if(ov)idxBind(ov);}
  },function(){idxLoading=false;});
+}
+function uiTyping(){
+ var a=document.activeElement;
+ return !!(a&&/^(searchBox|ovSearch|scrQ)$/.test(a.id||""));
 }
 function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:0};
  list.forEach(function(s){var k=stockStatus(s).key;if(counts[k]!=null)counts[k]++;});
