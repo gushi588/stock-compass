@@ -308,6 +308,20 @@ table.cmp .no{color:var(--faint)}
 .cmp-cta .price b{color:var(--amber2);font-size:19px}
 .cmp-cta .price s{color:var(--faint)}
 .cmp-cta .btn{flex:1 1 190px;padding:12px;font-size:15px}
+/* 回測交易明細：不用三欄比較表樣式，手機改一筆一卡避免欄位被壓縮跑版 */
+.bt-trades{margin-top:16px;display:grid;gap:10px;min-width:0}
+.bt-trades h4{margin:0;font-size:15px}
+.bt-trade{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);min-width:0;box-sizing:border-box}
+.bt-trade-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.bt-trade-no{font-weight:800;color:var(--muted)}
+.bt-ret{font-weight:900;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt-trade-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.bt-leg{min-width:0}
+.bt-leg .bt-label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.bt-leg .bt-date{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt-leg .bt-price{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.bt-arrow{color:var(--faint);font-weight:800}
+@media(max-width:380px){.bt-leg .bt-date{font-size:13.5px}.bt-trade{padding:10px}}
 /* ---------- 新手導覽 ---------- */
 .tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .tour-kicker{color:var(--amber2);font-size:12.5px;font-weight:800;letter-spacing:.06em}
@@ -4228,8 +4242,13 @@ function renderBacktest(){
    stat("交易／勝率",cfg.strategy==="dca"?"定期投入":(r.trades.length+" 次已平倉"),cfg.strategy==="dca"?"期末含未賣出持倉":(m.winRate==null?"尚無已平倉":("勝率 "+Math.round(m.winRate)+"%（"+m.wins+"/"+r.trades.length+"）")))+
    stat("持倉曝險",Math.round(r.exposure)+"%","有持倉的時間比例")+"</div>"+btChart(r);
   if(r.note)html+="<p class='sub'>"+esc(r.note)+"</p>";
-  if(r.trades.length)html+="<div style='overflow-x:auto'><table class='cmp'><thead><tr><th>買進</th><th>買價</th><th>賣出</th><th>賣價</th><th>報酬</th></tr></thead><tbody>"+
-   r.trades.map(function(t){return "<tr><td>"+esc(t.buyDate)+"</td><td>"+fmt(t.buyPrice)+"</td><td>"+esc(t.sellDate)+"</td><td>"+fmt(t.sellPrice)+"</td><td class='"+(t.ret>=0?"up":"down")+"'>"+fmtSigned(t.ret)+"%</td></tr>"}).join("")+"</tbody></table></div>";
+  if(r.trades.length)html+="<div class='bt-trades'><h4>交易明細（"+r.trades.length+" 筆已平倉）</h4>"+
+   r.trades.map(function(t,i){return "<div class='bt-trade'><div class='bt-trade-head'><span class='bt-trade-no'>第 "+(i+1)+" 筆</span>"+
+    "<span class='bt-ret "+(t.ret>=0?"up":"down")+"'>報酬 "+fmtSigned(t.ret)+"%</span></div>"+
+    "<div class='bt-trade-grid'><div class='bt-leg'><span class='bt-label'>買進</span><span class='bt-date'>"+esc(t.buyDate)+"</span>"+
+    "<span class='bt-price'>買價 "+fmt(t.buyPrice)+"</span></div><span class='bt-arrow'>→</span>"+
+    "<div class='bt-leg'><span class='bt-label'>賣出</span><span class='bt-date'>"+esc(t.sellDate)+"</span>"+
+    "<span class='bt-price'>賣價 "+fmt(t.sellPrice)+"</span></div></div></div>"}).join("")+"</div>";
   if(r.openTrade)html+="<p class='sub'>期末仍持倉："+esc(r.openTrade.buyDate)+" 買進 "+fmt(r.openTrade.buyPrice)+"，未實現約 "+fmtSigned(r.openTrade.ret)+"%（未平倉，不計入勝率）。</p>";
   html+="<div style='margin-top:10px'><button class='btn small' id='btCopy'>複製回測摘要</button></div>";
   btState.resultHtml=html;
