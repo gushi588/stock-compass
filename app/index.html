@@ -3587,14 +3587,52 @@ function heatPaint(list){
  if(st)st.textContent=heatStatus(list);
  bindJump(grid);
 }
-function heatEnsure(list,force){
- if(pref.quoteMode==="manual"){heatPaint(list);return;}
- if(pref.quoteMode==="intraday"){quoteSyncIntraday(force);return;}
- if(heatLoading||!list.length)return;
+/* 「立即同步報價」回饋：按鈕與授權管理頁狀態列即時顯示同步中／完成／失敗，
+   不再只把進度寫在總覽熱力圖（在授權管理頁點按時看不到、像沒動作）。 */
+var heatWaiters=[];
+function quoteFeedback(msg,syncing){
+ var st=document.getElementById("quoteStatus");if(st)st.textContent=msg;
+ var b=document.getElementById("quoteSyncNow");
+ if(b){b.disabled=!!syncing;b.textContent=syncing?"同步中…":"立即同步報價";}
+}
+function heatFlushWaiters(result){
+ var ws=heatWaiters;heatWaiters=[];
+ ws.forEach(function(cb){try{cb(result);}catch(e){}});
+}
+function quoteSyncNowManual(){
+ if(pref.quoteMode==="manual"){
+  quoteFeedback("目前：手動模式，不自動抓價；現價依手動輸入／CSV。",false);
+  toast("手動模式不自動抓價；改現價欄位或用 CSV 更新");return;}
+ if(pref.quoteMode==="intraday"){quoteSyncIntraday(true,true);return;}
+ quoteFeedback("⏳ 正在同步每日收盤報價，請稍候…",true);
+ heatEnsure(visible(),true,function(r){
+  var msg;
+  if(!r.total)msg="目前沒有可同步的標的，請先同步每日名單或新增標的。";
+  else if(r.ok>0){
+   var list=visible(),parts=[];
+   ["TW","US"].forEach(function(m){
+    var ds=list.filter(function(s){return s.market===m&&heatData[heatKey(s)];})
+     .map(function(s){return String(heatData[heatKey(s)].date).slice(0,10);}).sort();
+    if(ds.length)parts.push((m==="TW"?"台股 ":"美股 ")+ds[ds.length-1]+" 收盤");});
+   msg="✅ 已同步 "+r.ok+"／"+r.total+" 檔每日收盤"+(parts.length?"（"+parts.join("・")+"）":"")+
+    "，"+new Date().toLocaleTimeString("zh-TW",{hour12:false})+"；手動覆寫的現價保留不變。"+
+    (r.ok<r.total?"其餘暫時讀不到，已保留原現價。":"");
+  }else msg="⚠ 每日收盤報價暫時讀不到，已保留原現價，請確認網路後再試。";
+  quoteMsg=" "+msg;renderAll();quoteFeedback(quoteStatusText(),false);toast(msg);
+ });
+}
+function heatEnsure(list,force,onDone){
+ if(pref.quoteMode==="manual"){heatPaint(list);
+  if(onDone)onDone({ok:0,total:list.length,manual:true});return;}
+ if(pref.quoteMode==="intraday"){quoteSyncIntraday(force,!!onDone);return;}
+ if(!list.length){if(onDone)onDone({ok:0,total:0});return;}
+ if(heatLoading){if(onDone)heatWaiters.push(onDone);return;}
  var now=Date.now(),stale=now-heatAt>30*60*1000;
  var missing=list.some(function(s){return !heatData[heatKey(s)];});
- if(!force&&!stale&&!missing)return;
- if(!force&&heatFailAt&&now-heatFailAt<5*60*1000&&!missing)return;
+ if(!force&&!stale&&!missing){
+  if(onDone)onDone({ok:list.filter(function(s){return heatData[heatKey(s)];}).length,total:list.length,cached:true});return;}
+ if(!force&&heatFailAt&&now-heatFailAt<5*60*1000&&!missing){
+  if(onDone)onDone({ok:0,total:list.length});return;}
  heatLoading=true;heatPaint(list);
  var queue=list.slice(),done=0,ok=0;
  function next(){
@@ -3604,7 +3642,11 @@ function heatEnsure(list,force){
    if(ok>0){heatAt=Date.now();heatFailAt=0;
     try{localStorage.setItem("heat:v1",JSON.stringify({at:heatAt,data:heatData}));}catch(e){}
    }else heatFailAt=Date.now();
-   heatPaint(visible());return;
+   heatPaint(visible());
+   var result={ok:ok,total:list.length};
+   heatFlushWaiters(result);
+   if(onDone)onDone(result);
+   return;
   }
   Promise.all(batch.map(function(s){
    var isTW=s.market!=="US";
@@ -3661,15 +3703,23 @@ function quoteFetchJson(url,token){
    if(!r.ok||(j&&j.status&&j.status>=400))throw new Error((j&&j.msg)||("HTTP "+r.status));
    return (j&&j.data)||[];});});
 }
-function quoteSyncIntraday(force){
- if(quoteLoading)return;
- if(!isFull()){quoteMsg="盤中報價為正式版功能，試用版先以每日收盤同步。";heatPaint(visible());return;}
+var quoteManualWaiter=false;
+function quoteSyncIntraday(force,manual){
+ if(quoteLoading){
+  if(manual){quoteManualWaiter=true;
+   quoteFeedback("⏳ 盤中報價同步進行中，請稍候…",true);
+   toast("⏳ 盤中報價同步進行中，請稍候…");}
+  return;}
+ if(!isFull()){quoteMsg="盤中報價為正式版功能，試用版先以每日收盤同步。";heatPaint(visible());
+  quoteFeedback(quoteStatusText(),false);if(manual)toast(quoteMsg);return;}
  var token=quoteToken();
- if(!token){quoteMsg="請先到「授權管理→報價同步方式」貼上你自己的 FinMind token。";heatPaint(visible());return;}
+ if(!token){quoteMsg="請先到「授權管理→報價同步方式」貼上你自己的 FinMind token，並按「儲存 token」。";heatPaint(visible());
+  quoteFeedback(quoteStatusText(),false);if(manual)toast(quoteMsg);return;}
  var now=Date.now();
  if(!force&&quoteLastAt&&now-quoteLastAt<pref.quoteInterval*60*1000)return;
  if(!force&&quoteFailAt&&now-quoteFailAt<5*60*1000)return;
  quoteLoading=true;heatLoading=true;heatPaint(visible());
+ if(manual)quoteFeedback("⏳ 正在同步盤中報價，請稍候…",true);
  var stocks=state.stocks.filter(function(s){return !s.sample;});
  var tw=stocks.filter(function(s){return s.market!=="US";});
  var us=stocks.filter(function(s){return s.market==="US";});
@@ -3717,8 +3767,10 @@ function quoteSyncIntraday(force){
     :"盤中報價暫時讀不到，已保留原現價，稍後再試。";
   }
   if(changed)save();
-  var st=document.getElementById("quoteStatus");if(st)st.textContent=quoteStatusText();
-  renderAll();
+  renderAll();quoteFeedback(quoteStatusText(),false);
+  heatFlushWaiters({ok:ok,total:stocks.length});
+  if(manual||quoteManualWaiter)toast((ok>0?"✅ ":"⚠ ")+quoteMsg);
+  quoteManualWaiter=false;
  });
 }
 function renderQuoteSettings(){
@@ -3747,9 +3799,8 @@ function renderQuoteSettings(){
   pref.quoteMode=modeSel.value;window.__quoteMode=pref.quoteMode;savePref();quoteMsg="";
   panel.querySelector("#quoteStatus").textContent=quoteStatusText();
   toast("報價同步方式："+modeSel.options[modeSel.selectedIndex].text);
-  if(pref.quoteMode==="intraday")quoteSyncIntraday(true);
-  else if(pref.quoteMode==="daily")heatEnsure(visible(),true);
-  else renderAll();
+  if(pref.quoteMode==="manual")renderAll();
+  else quoteSyncNowManual();
  };
  intSel.onchange=function(){pref.quoteInterval=Number(intSel.value);savePref();
   panel.querySelector("#quoteStatus").textContent=quoteStatusText();};
@@ -3761,17 +3812,13 @@ function renderQuoteSettings(){
   panel.querySelector("#quoteTokenInput").placeholder="FinMind token 已儲存（貼新 token 可覆寫）";
   panel.querySelector("#quoteStatus").textContent=quoteStatusText();
   toast("token 已只儲存在這台裝置");
-  if(pref.quoteMode==="intraday")quoteSyncIntraday(true);
+  if(pref.quoteMode==="intraday")quoteSyncIntraday(true,true);
  };
  panel.querySelector("#quoteTokenClear").onclick=function(){
   try{localStorage.removeItem("twus-finmind-token");}catch(e){}
   panel.querySelector("#quoteStatus").textContent=quoteStatusText();toast("token 已清除");
  };
- panel.querySelector("#quoteSyncNow").onclick=function(){
-  if(pref.quoteMode==="intraday")quoteSyncIntraday(true);
-  else if(pref.quoteMode==="daily")heatEnsure(visible(),true);
-  else toast("手動模式不自動抓價；改現價欄位或用 CSV 更新");
- };
+ panel.querySelector("#quoteSyncNow").onclick=function(){quoteSyncNowManual();};
 }
 function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high:0};
  list.forEach(function(s){var k=stockStatus(s).key;if(counts[k]!=null)counts[k]++;});
@@ -3802,7 +3849,12 @@ function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high
  bindJump(el);attachSearchDrop(el.querySelector("#ovSearch"));
  el.querySelector("#ovOrderBtn").onclick=function(){openOvOrderPicker();};
  var heatBtn=el.querySelector("#heatRefresh");
- if(heatBtn)heatBtn.onclick=function(){heatEnsure(visible(),true);};
+ if(heatBtn)heatBtn.onclick=function(){
+  if(pref.quoteMode==="manual"){toast("手動模式不自動抓價；改現價欄位或用 CSV 更新");return;}
+  if(heatLoading||quoteLoading){toast("⏳ 報價同步進行中，請稍候…");return;}
+  heatEnsure(visible(),true,function(r){
+   if(pref.quoteMode==="daily")toast(r.ok>0?"✅ 已同步 "+r.ok+"／"+r.total+" 檔每日收盤":"⚠ 每日收盤報價暫時讀不到，已保留原現價");
+  });};
  setTimeout(function(){heatEnsure(visible(),false);},0);
  el.querySelector("#ovGo").onclick=function(){var q=el.querySelector("#ovSearch").value.trim();if(!q)return;
   pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();
