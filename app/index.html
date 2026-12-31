@@ -1765,6 +1765,115 @@ function searchPrefill(){
   var market=/^[0-9]/.test(q)?"TW":"US";
   return {market:market,code:q,name:known?known[0]:"",style:known?known[1]:"穩健",confidence:60};
 }
+/* 代碼自動套入名稱：新增股票／買賣紀錄共用。先查本機清單與常見代碼，再查 FinMind 公開資料；
+   名稱可直接手動修改，手動值不會被改代碼覆寫；清空名稱即恢復自動套入。 */
+var EXTRA_NAMES={
+ "1101":"台泥","1301":"台塑","1303":"南亞","1326":"台化","2002":"中鋼","2207":"和泰車",
+ "2303":"聯電","2308":"台達電","2357":"華碩","2382":"廣達","2395":"研華","2412":"中華電",
+ "2603":"長榮","2609":"陽明","2615":"萬海","2881":"富邦金","2882":"國泰金","2884":"玉山金",
+ "2886":"兆豐金","2891":"中信金","2892":"第一金","3008":"大立光","3034":"聯詠","3037":"欣興",
+ "3653":"健策","3711":"日月光投控","4904":"遠傳","5871":"中租-KY","6505":"台塑化","6669":"緯穎",
+ "00850":"元大臺灣ESG永續","00881":"國泰台灣5G+","00900":"富邦特選高股息30","00940":"元大台灣價值高息",
+ "BRK.B":"Berkshire Hathaway","BRK-B":"Berkshire Hathaway","JPM":"JPMorgan Chase","UNH":"UnitedHealth",
+ "XOM":"Exxon Mobil","GOOG":"Alphabet","V":"Visa","MA":"Mastercard","HD":"Home Depot",
+ "PG":"Procter & Gamble","COST":"Costco","NFLX":"Netflix","AMD":"AMD","INTC":"Intel",
+ "DIS":"Disney","BAC":"Bank of America","WMT":"Walmart","LLY":"Eli Lilly","ORCL":"Oracle",
+ "CRM":"Salesforce","SCHD":"Schwab US Dividend Equity ETF","VTI":"Vanguard Total Stock Market ETF",
+ "DIA":"SPDR Dow Jones Industrial Average ETF","IWM":"iShares Russell 2000 ETF"
+};
+var nameCache={};
+function localStockName(market,code){
+  code=String(code||"").trim().toUpperCase();
+  if(!code)return "";
+  var hit=(state.stocks||[]).find(function(x){return x.market===market&&String(x.code).toUpperCase()===code&&x.name;});
+  if(hit)return hit.name;
+  hit=(state.trades||[]).find(function(x){return x.market===market&&String(x.code).toUpperCase()===code&&x.name;});
+  if(hit)return hit.name;
+  if(KNOWN_STOCKS[code])return KNOWN_STOCKS[code][0];
+  return EXTRA_NAMES[code]||"";
+}
+function lookupStockName(market,code){
+  code=String(code||"").trim().toUpperCase();
+  var local=localStockName(market,code);
+  if(local)return Promise.resolve(local);
+  var ok=(market==="TW"&&/^[0-9]{4,6}[A-Z]?$/.test(code))||(market==="US"&&/^[A-Z]{1,5}([.-][A-Z])?$/.test(code));
+  if(!ok)return Promise.resolve("");
+  var key=market+":"+code;
+  if(nameCache[key])return Promise.resolve(nameCache[key]);
+  var start=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  var ds=market==="TW"?"TaiwanStockInfo":"USStockInfo";
+  var id=market==="US"?code.replace(".","-"):code;
+  var url="https://api.finmindtrade.com/api/v4/data?dataset="+ds+"&data_id="+encodeURIComponent(id)+"&start_date="+start;
+  return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(j){
+      var row=((j&&j.data)||[])[0]||{};
+      var name=row.stock_name||row.name||"";
+      if(name)nameCache[key]=name;
+      return name;
+    }).catch(function(){return "";});
+}
+function bindCodeAutoName(o){
+  var marketEl=document.getElementById(o.market),codeEl=document.getElementById(o.code),
+      nameEl=document.getElementById(o.name),hintEl=document.getElementById(o.hint);
+  if(!marketEl||!codeEl||!nameEl)return {ensure:function(){return Promise.resolve(nameEl?nameEl.value.trim():"");}};
+  var manual=!!o.initialManual&&!!nameEl.value.trim();
+  var autoName=(!manual&&nameEl.value.trim())?nameEl.value.trim():"";
+  var seq=0,timer=null;
+  function hint(t){if(hintEl)hintEl.textContent=t;}
+  function fill(name){
+    autoName=name;nameEl.value=name;
+    hint("✓ 已自動套入名稱，可直接修改；清空名稱可恢復自動套入。");
+  }
+  function run(){
+    var code=codeEl.value.trim().toUpperCase();
+    if(/^[0-9]/.test(code)&&marketEl.value!=="TW")marketEl.value="TW";
+    else if(/^[A-Z]/.test(code)&&marketEl.value!=="US")marketEl.value="US";
+    if(!code){
+      if(!manual){nameEl.value="";autoName="";}
+      hint("輸入完整代碼會自動套入名稱；可直接修改，清空名稱可恢復自動套入。");
+      return;
+    }
+    if(manual){hint("名稱為手動填寫，改代碼不會覆寫；清空名稱可恢復自動套入。");return;}
+    var ok=(marketEl.value==="TW"&&/^[0-9]{4,6}[A-Z]?$/.test(code))||
+           (marketEl.value==="US"&&/^[A-Z]{1,5}([.-][A-Z])?$/.test(code));
+    if(!ok){hint("輸入完整代碼後會自動套入名稱，也可直接手動填寫。");return;}
+    var local=localStockName(marketEl.value,code);
+    if(local){fill(local);return;}
+    hint("查詢名稱中…");
+    var my=++seq,market=marketEl.value;
+    lookupStockName(market,code).then(function(name){
+      if(my!==seq||manual)return;
+      if(codeEl.value.trim().toUpperCase()!==code)return;
+      if(name)fill(name);
+      else hint("查不到這個代碼的名稱，請手動填寫（不影響儲存）。");
+    });
+  }
+  function schedule(ms){clearTimeout(timer);timer=setTimeout(run,ms==null?450:ms);}
+  codeEl.addEventListener("input",function(){schedule();});
+  codeEl.addEventListener("blur",function(){schedule(0);});
+  marketEl.addEventListener("change",function(){schedule(0);});
+  nameEl.addEventListener("input",function(){
+    var v=nameEl.value.trim();
+    if(!v){manual=false;autoName="";hint("名稱已清空，輸入代碼會自動套入，也可直接手動填寫。");schedule(0);}
+    else if(v!==autoName){manual=true;hint("名稱為手動填寫，改代碼不會覆寫；清空名稱可恢復自動套入。");}
+  });
+  if(codeEl.value.trim()&&!manual)schedule(0);
+  return {ensure:function(){
+    var c0=codeEl.value.trim().toUpperCase();
+    if(/^[0-9]/.test(c0)&&marketEl.value!=="TW")marketEl.value="TW";
+    else if(/^[A-Z]/.test(c0)&&marketEl.value!=="US")marketEl.value="US";
+    if(manual||nameEl.value.trim()&&nameEl.value.trim()!==autoName)
+      return Promise.resolve(nameEl.value.trim());
+    var code=codeEl.value.trim().toUpperCase();
+    if(!code)return Promise.resolve(nameEl.value.trim());
+    var local=localStockName(marketEl.value,code);
+    if(local){fill(local);return Promise.resolve(local);}
+    if(nameEl.value.trim())return Promise.resolve(nameEl.value.trim());
+    return Promise.race([lookupStockName(marketEl.value,code),
+      new Promise(function(res){setTimeout(function(){res("");},2500);})])
+      .then(function(name){if(name&&!manual)fill(name);return nameEl.value.trim();});
+  }};
+}
 function visibleStocks(){
   /* 試用開放搜尋／篩選／排序（範圍為試用可見標的）；搜尋跨市場 */
   var list = isFull() ? state.stocks.slice() : trialVisibleStocks(state.stocks);
@@ -2396,8 +2505,8 @@ function stockForm(id, prefill){
     "<div class='field'><label for='fMarket'>市場</label><select id='fMarket'>"+
       "<option value='TW'"+(v.market==="TW"?" selected":"")+">台股（TWD）</option>"+
       "<option value='US'"+(v.market==="US"?" selected":"")+">美股（USD）</option></select></div>"+
-    field("代碼 *","fCode",v.code,"type='text' placeholder='例：2330 / AAPL'")+
-    field("名稱","fName",v.name,"type='text'")+
+    field("代碼 *","fCode",v.code,"type='text' placeholder='例：2330 / AAPL' autocomplete='off' autocapitalize='characters' spellcheck='false'")+
+    "<div class='field'><label for='fName'>名稱（輸入代碼自動套入）</label><input id='fName' type='text' value='"+esc(v.name||"")+"' placeholder='自動套入，可修改'><div class='hint' id='fNameHint'>輸入完整代碼會自動套入名稱；可直接修改，清空名稱可恢復自動套入。</div></div>"+
     "<div class='field'><label for='fStyle'>分類風格</label><select id='fStyle'>"+
       STYLES.map(function(x){ return "<option"+(x===v.style?" selected":"")+">"+x+"</option>"; }).join("")+
       "</select></div>"+
@@ -2414,12 +2523,14 @@ function stockForm(id, prefill){
     "<div class='field full'><label for='fRisk'>風險</label><textarea id='fRisk' rows='2'>"+esc(v.risk||"")+"</textarea></div>"+
     "</div><div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
     "<button class='btn primary' id='mSave'>儲存</button></div>");
+  var autoNameCtl = bindCodeAutoName({market:"fMarket",code:"fCode",name:"fName",hint:"fNameHint",initialManual:!!s});
   document.getElementById("mCancel").onclick = closeModal;
-  document.getElementById("mSave").onclick = function(){
+  document.getElementById("mSave").onclick = async function(){
     function g(i){ return document.getElementById(i).value.trim(); }
     function gn(i){ return num(document.getElementById(i).value); }
     var code = g("fCode").toUpperCase();
     if(!code){ toast("請輸入股票代碼"); return; }
+    await autoNameCtl.ensure();
     var data = {
       market:g("fMarket"), code:code, name:g("fName"), style:g("fStyle"),
       refPrice:gn("fRef"), currentPrice:gn("fCur"),
@@ -2582,17 +2693,19 @@ function tradeForm(id){
     "<div class='field'><label for='tSide'>買 / 賣</label><select id='tSide'>"+
       "<option value='buy'"+(v.side==="buy"?" selected":"")+">買進</option>"+
       "<option value='sell'"+(v.side==="sell"?" selected":"")+">賣出</option></select></div>"+
-    field("代碼 *","tCode",v.code,"type='text' placeholder='例：2330 / AAPL'")+
-    field("名稱","tName",v.name,"type='text'")+
+    field("代碼 *","tCode",v.code,"type='text' placeholder='例：2330 / AAPL' autocomplete='off' autocapitalize='characters' spellcheck='false'")+
+    "<div class='field'><label for='tName'>名稱（輸入代碼自動套入）</label><input id='tName' type='text' value='"+esc(v.name||"")+"' placeholder='自動套入，可修改'><div class='hint' id='tNameHint'>輸入完整代碼會自動套入名稱；可直接修改，清空名稱可恢復自動套入。</div></div>"+
     field("股數 *","tQty",v.qty,"type='number' step='any' inputmode='decimal'")+
     field("成交價 *","tPrice",v.price,"type='number' step='any' inputmode='decimal'")+
     field("手續費","tFee",v.fee,"type='number' step='any' inputmode='decimal'")+
     "<div class='field full'><label for='tNote'>備註</label><input id='tNote' type='text' value='"+esc(v.note||"")+"'></div>"+
     "</div><div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
     "<button class='btn primary' id='mSave'>儲存</button></div>");
+  var autoNameCtl = bindCodeAutoName({market:"tMarket",code:"tCode",name:"tName",hint:"tNameHint",initialManual:!!t});
   document.getElementById("mCancel").onclick = closeModal;
-  document.getElementById("mSave").onclick = function(){
+  document.getElementById("mSave").onclick = async function(){
     function g(i){ return document.getElementById(i).value.trim(); }
+    if(g("tCode")) await autoNameCtl.ensure();
     var data = { date:g("tDate"), market:g("tMarket"), side:g("tSide"),
       code:g("tCode").toUpperCase(), name:g("tName"),
       qty:num(g("tQty")), price:num(g("tPrice")), fee:num(g("tFee"))||0, note:g("tNote") };
@@ -4126,7 +4239,7 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，熱力圖自動更新完整 20 檔每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新</td></tr><tr><td>報價走勢圖與同步方式</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片走勢圖；報價同步自己選：每日收盤自動（預設免費）／盤中報價（自備 FinMind token，訂閱費另付 FinMind）／手動模式，手動覆寫永遠保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗</td><td>✓ 不限筆數，含損益與個人紀錄勝率</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，熱力圖自動更新完整 20 檔每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新</td></tr><tr><td>報價走勢圖與同步方式</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片走勢圖；報價同步自己選：每日收盤自動（預設免費）／盤中報價（自備 FinMind token，訂閱費另付 FinMind）／手動模式，手動覆寫永遠保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗，輸入代碼自動套入名稱</td><td>✓ 不限筆數，含損益與個人紀錄勝率；代碼自動套入名稱，可手動修改保留</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;document.getElementById("helpTheme").onclick=openThemePicker;}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
