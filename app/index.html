@@ -424,6 +424,11 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
 .own-chart-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .own-chart-price{font-size:22px;font-weight:900}
 .own-chart svg{width:100%;height:auto;display:block;margin-top:6px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800;line-height:1.35;white-space:nowrap}
+.chart-legend i{display:inline-block;width:18px;border-top:3px dashed currentColor;border-radius:2px}
+.chart-legend .lg-target{color:#e0aa3e}.chart-legend .lg-stop{color:#e05252}.chart-legend .lg-ma{color:#8fb3e8}
+.chart-legend b{color:var(--text);font-weight:900}
 .chart-ranges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer}
 .chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
@@ -2002,8 +2007,8 @@ function srChart(rows,cur){
   "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+
   (ma.length>1?"<polyline points='"+ma.join(" ")+"' fill='none' stroke='#e0aa3e' stroke-width='1.8' stroke-dasharray='6 4'/>":"")+
   "<circle cx='"+X(data.length-1).toFixed(1)+"' cy='"+Y(data[data.length-1].close).toFixed(1)+"' r='4.5' fill='"+col+"'/>"+
-  "<text x='"+L+"' y='"+(H-6)+"' fill='#93a4c4' font-size='12'>"+esc(data[0].date)+"</text>"+
-  "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='#93a4c4' font-size='12' text-anchor='end'>"+esc(data[data.length-1].date)+"</text></svg>"+
+  "<text x='"+L+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14'>"+esc(data[0].date)+"</text>"+
+  "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14' text-anchor='end'>"+esc(data[data.length-1].date)+"</text></svg>"+
   "<p class='enh-small'>近 3 個月走勢（"+data.length+" 個交易日）・高 "+srF(hi-pad)+"・低 "+srF(lo+pad)+"・金虛線 MA20</p>";
 }
 function srBox(k,v){return "<div class='sr-box'><div class='k'>"+esc(k)+"</div><div class='v'>"+v+"</div></div>";}
@@ -2481,7 +2486,7 @@ function renderStocks(){
     var vals=[s.stopLoss,s.watchLow,s.buyLow,s.buyHigh,s.watchHigh,s.refPrice,s.currentPrice].filter(function(v){return v!=null&&isFinite(v)&&v>0;});
     var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.12||hi*0.05||1;lo-=pad;hi+=pad;
     function X(v){return 30+(v-lo)/(hi-lo)*580;}
-    function line(v,c,label,y){if(v==null||!isFinite(v))return "";return "<line x1='"+X(v).toFixed(1)+"' y1='18' x2='"+X(v).toFixed(1)+"' y2='118' stroke='"+c+"' stroke-width='2' stroke-dasharray='5 4'/><text x='"+X(v).toFixed(1)+"' y='"+y+"' fill='"+c+"' font-size='12' text-anchor='middle'>"+label+" "+chartEsc(v)+"</text>";}
+    function line(v,c,label,y){if(v==null||!isFinite(v))return "";var lx=Math.max(58,Math.min(582,X(v)));return "<line x1='"+X(v).toFixed(1)+"' y1='20' x2='"+X(v).toFixed(1)+"' y2='116' stroke='"+c+"' stroke-width='2' stroke-dasharray='5 4'/><text x='"+lx.toFixed(1)+"' y='"+y+"' fill='"+c+"' font-size='14' font-weight='700' text-anchor='middle'>"+label+" "+chartEsc(fmt(v,Math.abs(v)>=1000?0:undefined))+"</text>";}
     var band=(s.buyLow!=null&&s.buyHigh!=null)?"<rect x='"+X(s.buyLow).toFixed(1)+"' y='34' width='"+Math.max(2,X(s.buyHigh)-X(s.buyLow)).toFixed(1)+"' height='70' fill='rgba(224,170,62,.22)'/>":"";
     var cur=(s.currentPrice!=null)?"<circle cx='"+X(s.currentPrice).toFixed(1)+"' cy='69' r='6' fill='#e0aa3e' stroke='#111' stroke-width='2'/>":"";
     return "<div class='own-chart'><div class='chart-loading'>"+chartEsc(msg)+"<br>先顯示你的設定區間位置（非歷史走勢）：</div>"+
@@ -2495,32 +2500,39 @@ function renderStocks(){
     var lo=Math.min.apply(null,closes),hi=Math.max.apply(null,closes);
     [s.buyLow,s.buyHigh,s.stopLoss].forEach(function(v){if(v!=null&&isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
     var pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
-    var W=640,H=240,L=8,R=58,T=14,B=28;
+    var W=640,H=240,L=8,R=66,T=14,B=30;
     function X(i){return L+i/(data.length-1)*(W-L-R);}
     function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
     var pts=data.map(function(r,i){return X(i).toFixed(1)+","+Y(r.close).toFixed(1);}).join(" ");
     var area="M"+X(0).toFixed(1)+","+Y(data[0].close).toFixed(1)+" L"+pts.split(" ").join(" L")+" L"+X(data.length-1).toFixed(1)+","+(H-B)+" L"+X(0).toFixed(1)+","+(H-B)+" Z";
     var ma=[];for(var i=0;i<data.length;i++){if(i>=19){var sum=0;for(var j=i-19;j<=i;j++)sum+=data[j].close;ma.push(X(i).toFixed(1)+","+Y(sum/20).toFixed(1));}}
-    function hline(v,c,label){if(v==null||!isFinite(v))return "";return "<line x1='"+L+"' y1='"+Y(v).toFixed(1)+"' x2='"+(W-R)+"' y2='"+Y(v).toFixed(1)+"' stroke='"+c+"' stroke-width='1.4' stroke-dasharray='6 4'/><text x='"+(W-R+5)+"' y='"+(Y(v)+4).toFixed(1)+"' fill='"+c+"' font-size='12'>"+label+"</text>";}
-    var band=(s.buyLow!=null&&s.buyHigh!=null)?"<rect x='"+L+"' y='"+Y(s.buyHigh).toFixed(1)+"' width='"+(W-L-R)+"' height='"+Math.max(1,Y(s.buyLow)-Y(s.buyHigh)).toFixed(1)+"' fill='rgba(224,170,62,.16)'/>":"";
+    function hline(v,c){if(v==null||!isFinite(v))return "";return "<line x1='"+L+"' y1='"+Y(v).toFixed(1)+"' x2='"+(W-R)+"' y2='"+Y(v).toFixed(1)+"' stroke='"+c+"' stroke-width='1.8' stroke-dasharray='7 4'/>";}
+    var band=(s.buyLow!=null&&s.buyHigh!=null)?"<rect x='"+L+"' y='"+Y(s.buyHigh).toFixed(1)+"' width='"+(W-L-R)+"' height='"+Math.max(3,Y(s.buyLow)-Y(s.buyHigh)).toFixed(1)+"' fill='rgba(224,170,62,.20)'/>":"";
     var last=data[data.length-1],first=data[0],chg=(last.close/first.close-1)*100;
     var col=chg>=0?"#e05252":"#2ea36b";
     var svg="<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+chartEsc(s.code)+" 近"+days+"個交易日收盤走勢圖'>"+band+
-      hline(s.buyHigh,"#e0aa3e","目標上緣")+hline(s.buyLow,"#e0aa3e","目標下緣")+hline(s.stopLoss,"#e05252","警示線")+
+      hline(s.buyHigh,"#e0aa3e")+hline(s.buyLow,"#e0aa3e")+hline(s.stopLoss,"#e05252")+
       "<path d='"+area+"' fill='"+col+"' opacity='.16'/><polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+
       (ma.length>1?"<polyline points='"+ma.join(" ")+"' fill='none' stroke='#8fb3e8' stroke-width='1.6' stroke-dasharray='5 3'/>":"")+
       "<circle cx='"+X(data.length-1).toFixed(1)+"' cy='"+Y(last.close).toFixed(1)+"' r='4.5' fill='"+col+"'/>"+
-      "<text x='"+L+"' y='"+(H-6)+"' fill='#93a4c4' font-size='12'>"+chartEsc(first.date)+"</text>"+
-      "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='#93a4c4' font-size='12' text-anchor='end'>"+chartEsc(last.date)+"</text>"+
-      "<text x='"+(W-R+5)+"' y='"+(Y(hi-pad)+4).toFixed(1)+"' fill='#93a4c4' font-size='12'>"+chartEsc(Math.round((hi-pad)*100)/100)+"</text>"+
-      "<text x='"+(W-R+5)+"' y='"+(Y(lo+pad)+4).toFixed(1)+"' fill='#93a4c4' font-size='12'>"+chartEsc(Math.round((lo+pad)*100)/100)+"</text></svg>";
+      "<text x='"+L+"' y='"+(H-7)+"' fill='#93a4c4' font-size='14'>"+chartEsc(first.date)+"</text>"+
+      "<text x='"+(W-R)+"' y='"+(H-7)+"' fill='#93a4c4' font-size='14' text-anchor='end'>"+chartEsc(last.date)+"</text>"+
+      "<text x='"+(W-R+7)+"' y='"+(Y(hi-pad)+5).toFixed(1)+"' fill='#93a4c4' font-size='15' font-weight='700'>"+chartEsc(fmt(hi-pad,Math.abs(hi-pad)>=1000?0:undefined))+"</text>"+
+      "<text x='"+(W-R+7)+"' y='"+(Y(lo+pad)+5).toFixed(1)+"' fill='#93a4c4' font-size='15' font-weight='700'>"+chartEsc(fmt(lo+pad,Math.abs(lo+pad)>=1000?0:undefined))+"</text></svg>";
+    function lgPrice(v){return fmt(v,Math.abs(v)>=1000?0:undefined);}
+    var legend="<div class='chart-legend' aria-label='走勢圖圖例'>"+
+      ((s.buyLow!=null&&s.buyHigh!=null)?"<span class='lg-target'><i></i>目標區 <b>"+chartEsc(lgPrice(s.buyLow))+"–"+chartEsc(lgPrice(s.buyHigh))+"</b></span>":
+       (s.buyHigh!=null?"<span class='lg-target'><i></i>目標上緣 <b>"+chartEsc(lgPrice(s.buyHigh))+"</b></span>":
+        (s.buyLow!=null?"<span class='lg-target'><i></i>目標下緣 <b>"+chartEsc(lgPrice(s.buyLow))+"</b></span>":"")))+
+      ((s.stopLoss!=null&&isFinite(s.stopLoss))?"<span class='lg-stop'><i></i>警示線 <b>"+chartEsc(lgPrice(s.stopLoss))+"</b></span>":"")+
+      (ma.length>1?"<span class='lg-ma'><i></i>20 日均線</span>":"")+"</div>";
     slot.querySelector(".chart-body").innerHTML=
       "<div class='own-chart-head'><span class='own-chart-price'>"+chartEsc(Math.round(last.close*100)/100)+"</span>"+
       "<span style='color:"+col+";font-weight:900'>期間 "+(chg>=0?"+":"")+chg.toFixed(2)+"% "+(chg>=0?"上漲":"下跌")+"</span>"+
-      "<span class='pc-sub'>最新收盤 "+chartEsc(last.date)+"・近 "+data.length+" 個交易日・藍虛線為 20 日均線</span></div>"+svg+
+      "<span class='pc-sub'>最新收盤 "+chartEsc(last.date)+"・近 "+data.length+" 個交易日</span></div>"+legend+svg+
       "<div class='chart-ranges'>"+[22,66,132].map(function(d){return "<button type='button' data-days='"+d+"' class='"+(d===days?"on":"")+"'>"+(d===22?"近 1 月":d===66?"近 3 月":"近 6 月")+"</button>";}).join("")+
       "<button type='button' data-fill-close='"+chartEsc(Math.round(last.close*100)/100)+"' data-fill-date='"+chartEsc(last.date)+"'>↻ 同步最新收盤到現價</button></div>"+
-      "<div class='tv-note'>"+(s.market==="US"?"美股":"台股")+"走勢由本軟體依 FinMind 公開每日收盤資料繪製，不再嵌入第三方小工具（避免部分代碼顯示「無效商品」）；資料為每日收盤、可能延遲或與券商有差異，非即時報價，僅供參考、非投資建議，下單前請以券商或官方來源為準。金色帶為你的設定目標區。現價預設自動同步最新收盤；手動改過的現價會保留，按上方按鈕才會恢復自動同步。</div>";
+      "<div class='tv-note'>"+(s.market==="US"?"美股":"台股")+"走勢由本軟體依 FinMind 公開每日收盤資料繪製，不再嵌入第三方小工具（避免部分代碼顯示「無效商品」）；資料為每日收盤、可能延遲或與券商有差異，非即時報價，僅供參考、非投資建議，下單前請以券商或官方來源為準。圖上方圖例列出金色目標區、紅色警示線的實際價位與藍色 20 日均線，圖內不再擠小字。現價預設自動同步最新收盤；手動改過的現價會保留，按上方按鈕才會恢復自動同步。</div>";
     slot.querySelectorAll("[data-days]").forEach(function(btn){btn.onclick=function(){drawOwnChart(slot,s,rows,Number(btn.dataset.days));};});
     /* 自動同步：未手動覆寫時，最新收盤即時套入現價（不強迫手動輸入）；手動值保留彈性 */
     if(s.autoPrice!==false && !s.sample && window.__quoteMode!=="manual" && window.__quoteMode!=="intraday"){
