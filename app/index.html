@@ -448,7 +448,7 @@ table.cmp .no{color:var(--faint)}
           <tr><td>CSV 匯入匯出・列印 PDF</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> Excel 可直接開啟</td></tr>
           <tr><td>JSON 備份還原</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 換裝置不遺失</td></tr>
           <tr><td>使用期限</td><td>3 天，到期鎖定</td><td><span class="yes">✓</span> v1.x 永久使用含小修復</td></tr>
-          <tr><td>啟用方式</td><td>免序號</td><td>Gumroad 序號，同一序號可啟用 2 次，離線寬限 7 天</td></tr>
+          <tr><td>啟用方式</td><td>免序號</td><td>Gumroad 序號，買斷後無啟用次數上限，可在自己的多台裝置使用，離線寬限 7 天</td></tr>
         </tbody>
       </table>
       <div class="cmp-cta">
@@ -518,12 +518,12 @@ table.cmp .no{color:var(--faint)}
           <p>在 Safari 成功開啟後，點下方<b>分享圖示 ⬆️</b> → <b>「加入主畫面」</b>。以後從桌面圖示點開就好，不用再找檔案。</p>
         </div>
       </div>
-      <p class="gtip">✅ 用 Safari 開啟後，再回到上方貼上序號啟用，或點「開始 3 天免費試用」。啟用不會因為之前在預覽畫面亂點而消耗次數，放心重試。</p>
+      <p class="gtip">✅ 用 Safari 開啟後，再回到上方貼上序號啟用，或點「開始 3 天免費試用」。買斷序號無啟用次數上限，放心重試。</p>
     </section>
     <div id="previewHint" class="note hidden" style="margin-bottom:12px"><b>按鈕點了沒反應？</b>你可能正在 Unzip／檔案預覽畫面開啟，預覽模式不會執行程式、也無法啟用序號。請照上方圖文教學：先解壓縮，再從「檔案」App 長按「台股美股觀察清單單機版.html」→ 分享 → 用 <b>Safari</b> 開啟，不要直接在預覽畫面操作。</div>
     <noscript><div class="note" style="margin-bottom:12px"><b>目前的開啟方式不執行程式。</b>請先解壓縮，把 HTML 檔案儲存到「檔案」App，再用 Safari 開啟，不要在 Unzip／檔案預覽畫面操作。</div></noscript>
     <p class="sub">手機使用：照上方圖文教學，用 Safari 開啟 HTML 檔案；不要直接在 Unzip 預覽畫面（右上角有 ✕）操作，預覽模式按鈕不會有反應。</p>
-    <p class="sub" id="splashLicenseNote">序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 7 天。Gumroad 無內建裝置上限，本軟體以啟用次數（uses）做軟性控管：同一序號最多啟用 2 次（重裝或換瀏覽器也會計次），超過請聯絡賣家重置；這是軟性控管、非硬性裝置綁定。</p>
+    <p class="sub" id="splashLicenseNote">序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 7 天。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。</p>
   </div>
 </div>
 
@@ -636,12 +636,12 @@ table.cmp .no{color:var(--faint)}
         <button class="btn" id="btnValidateLicense">立即連網驗證</button>
         <button class="btn danger" id="btnDeactivateLicense">移除本裝置授權</button>
       </div>
-      <p class="sub" style="margin-top:10px">雲端序號經 Gumroad License API 驗證。Gumroad 無內建裝置上限，本軟體以序號啟用次數（uses）做軟性控管：同一序號最多啟用 2 次（重裝或換瀏覽器也會計次），超過請聯絡賣家在 Gumroad 後台重置 uses；這是軟性控管、非硬性裝置綁定。Gumroad 沒有解除啟用或退回次數的 API，「移除本裝置授權」只清掉本機狀態、不退回次數。啟用後離線寬限 7 天，之後需連網重新驗證（定期驗證不會增加啟用次數）。</p>
+      <p class="sub" style="margin-top:10px">雲端序號經 Gumroad License API 驗證。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。「移除本裝置授權」只清掉這台裝置的授權狀態，不影響你的購買權益，之後隨時可再輸入同一組序號啟用。啟用後離線寬限 7 天，之後需連網重新驗證。</p>
     </div>
 
     <div class="panel">
       <h2>資料備份與還原</h2>
-      <p class="sub">資料只存在這台裝置的瀏覽器（localStorage）。清除瀏覽器資料或換裝置前，請先匯出 JSON 備份；換裝置重新啟用序號會再計一次啟用次數，超過軟性上限請聯絡賣家重置。</p>
+      <p class="sub">資料只存在這台裝置的瀏覽器（localStorage）。清除瀏覽器資料或換裝置前，請先匯出 JSON 備份；換裝置可直接輸入同一組序號啟用，無啟用次數上限。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="btnExportBackup">匯出備份 JSON</button>
         <button class="btn" id="btnImportBackup">還原備份 JSON</button>
@@ -663,7 +663,7 @@ table.cmp .no{color:var(--faint)}
         3. <b>開啟軟體（電腦）：</b>雙擊「台股美股觀察清單單機版.html」即可。<br>
         4. <b>開啟軟體（iPhone 圖文教學在啟動畫面）：</b>①「檔案」App 找到 zip 點一下自動解壓縮 → ② 進資料夾<b>長按</b>「台股美股觀察清單單機版.html」→ ③ 點「分享」→ 點 <b>Safari</b> 開啟。畫面<b>右上角有 ✕</b>（或寫著 Unzip）就是預覽畫面，按鈕不會反應，點 ✕ 離開重開。<b>不要在 Unzip／檔案預覽畫面操作</b>，預覽模式不執行程式也無法啟用。<br>
         5. <b>加入主畫面：</b>在 Safari 開啟後點下方分享圖示 ⬆️ →「加入主畫面」，以後從桌面圖示點開，不用再找檔案。<br>
-        6. <b>啟用：</b>在啟動畫面整串貼上訂單信的序號（勿多加空格），點「啟用序號」；首次啟用需連網，同一序號最多啟用 2 次，啟用後離線寬限 7 天。<br>
+        6. <b>啟用：</b>在啟動畫面整串貼上訂單信的序號（勿多加空格），點「啟用序號」；首次啟用需連網，買斷序號無啟用次數上限，可在自己的多台裝置使用，啟用後離線寬限 7 天。<br>
         7. 啟用問題請加 LINE 官方帳號 @ebu2381r，附上購買 Email 與錯誤畫面截圖（序號勿公開傳送）。
       </p>
     </div>
@@ -671,7 +671,7 @@ table.cmp .no{color:var(--faint)}
     <div class="panel">
       <h2>使用說明</h2>
       <p class="sub" style="line-height:1.9">
-        1. 取得軟體檔案後，用任何瀏覽器開啟即可使用；Gumroad 序號首次啟用需連網，之後離線寬限 7 天，定期驗證不會增加啟用次數。<br>
+        1. 取得軟體檔案後，用任何瀏覽器開啟即可使用；Gumroad 序號首次啟用需連網，之後離線寬限 7 天；買斷序號無啟用次數上限。<br>
         2. 觀察清單：新增股票後填觀察／設定目標區與設定警示線，平時只要更新卡片上的「現價」，狀態會自動判斷。<br>
         3. CSV 匯入：先匯出一次當範本，照欄位填好再匯入；檔案為 UTF-8（Excel 可直接開）。<br>
         4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價手動輸入。<br>
@@ -738,12 +738,12 @@ var TRIAL_DAYS = 3, TRIAL_LIMIT = 3;
    「soogge」；2023-01-09 後建立的商品用 permalink 驗證會回
    "That license does not exist for the provided product."（與線上版相同，2026-12-30 實測確認）。
    purchaseUrl：Gumroad 商品頁連結（permalink 僅用於購買網址）。newsletterUrl：電子報訂閱連結（尚未設定）。
-   softActivationLimit：同一序號軟性啟用次數上限（Gumroad 無裝置上限，以 uses 計次）。
+   買斷序號無啟用次數上限：驗證一律 increment_uses_count=false，不計次、不需重置。
    客戶版固定使用內建值，不提供本機覆寫欄位。 */
 var GUMROAD_CONFIG = { productId:"qK2TKhj-OXzJIKP72qwhhg==",
                        purchaseUrl:"https://4974212738028.gumroad.com/l/soogge",
                        newsletterUrl:"",
-                       softActivationLimit:2, offlineGraceDays:7 };
+                       offlineGraceDays:7 };
 var DISCLAIMER = "本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧";
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
@@ -787,7 +787,7 @@ function defaultState(){
     dailySync:{batches:{},lastSyncAt:null},
     settings:{purchaseUrl:"",newsletterUrl:"",gumroadProductId:""},
     deviceName:null,
-    license:{mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:2,activationUsage:null,revalidateRequired:false}
+    license:{mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:null,activationUsage:null,revalidateRequired:false}
   };
 }
 var state = load();
@@ -1000,7 +1000,7 @@ function confirmModal(title, body, okText, onOk){
 }
 function lockedModal(what){
   openModal("<h2>🔒 "+esc(what)+"為正式版功能</h2>"+
-    "<p class='sub'>序號經 Gumroad 雲端驗證，同一序號最多啟用 "+gumroadConfig().softActivationLimit+" 次（軟性控管、非硬性裝置綁定）。試用版可檢視前 "+TRIAL_LIMIT+" 檔並輸入現價看設定價位狀態。輸入序號即可解鎖完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份。</p>"+
+    "<p class='sub'>序號經 Gumroad 雲端驗證，買斷後無啟用次數上限，可在自己的多台裝置使用。試用版可檢視前 "+TRIAL_LIMIT+" 檔並輸入現價看設定價位狀態。輸入序號即可解鎖完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份。</p>"+
     "<div class='serial-row'><input type='password' id='mSerial' placeholder='輸入 Gumroad 序號' autocomplete='off'>"+
     "<button class='btn primary' id='mActivate'>啟用序號</button></div>"+
     (gumroadConfig().purchaseUrl ? "<p style='margin-top:14px'><a class='btn' target='_blank' rel='noopener' href='"+esc(gumroadConfig().purchaseUrl)+"'>前往 Gumroad 購買正式版序號</a></p>"
@@ -1022,7 +1022,6 @@ function gumroadConfig(){
     productId:String(GUMROAD_CONFIG.productId || "").trim(),
     purchaseUrl:String(GUMROAD_CONFIG.purchaseUrl || "").trim(),
     newsletterUrl:String(GUMROAD_CONFIG.newsletterUrl || "").trim(),
-    softActivationLimit:GUMROAD_CONFIG.softActivationLimit || 2,
     offlineGraceDays:GUMROAD_CONFIG.offlineGraceDays || 7
   };
 }
@@ -1038,7 +1037,7 @@ function setActivateBusy(busy){
   });
 }
 /* Gumroad License API：POST /v2/licenses/verify（form 參數）。
-   increment=true 只在首次啟用計次；定期驗證一律 false，避免灌水。
+   買斷無啟用次數上限，啟用與定期驗證一律 increment=false，不計次。
    Gumroad 官方 API 回傳 Access-Control-Allow-Origin: *，瀏覽器可直接跨域呼叫；
    但線上預覽／App 內嵌環境可能以 CSP 封鎖外部 fetch，故依序嘗試：
    兩個官方端點（api.gumroad.com、gumroad.com/api）→ XMLHttpRequest 備援 → 自動重試一輪，
@@ -1100,7 +1099,6 @@ function gumroadVerifyOnce(key, increment){
 }
 function gumroadVerify(key, increment){
   return gumroadVerifyOnce(key, increment).catch(function(err){
-    /* increment=true 不自動重送，避免回應遺失時重複計次；由呼叫端做 uses 復原檢查 */
     if(increment) throw err;
     return new Promise(function(r){ setTimeout(r, 900); })
       .then(function(){ return gumroadVerifyOnce(key, increment); });
@@ -1109,14 +1107,14 @@ function gumroadVerify(key, increment){
 function gumroadErrorText(err){
   var detail = err && err.name ? err.name + (err.message ? ": " + err.message : "") : "";
   if(typeof navigator !== "undefined" && navigator.onLine === false)
-    return "目前裝置離線，無法連線 Gumroad 驗證。請連上網路後再按一次「啟用序號」（預檢失敗不會消耗啟用次數）。";
+    return "目前裝置離線，無法連線 Gumroad 驗證。請連上網路後再按一次「啟用序號」（驗證失敗不影響你的授權）。";
   if(err && (err.name === "AbortError" || /timeout/i.test(err.message || "")))
-    return "連線 Gumroad 驗證逾時（12 秒無回應）。請換個網路或稍後再按一次「啟用序號」重試，預檢失敗不會消耗啟用次數。";
+    return "連線 Gumroad 驗證逾時（12 秒無回應）。請換個網路或稍後再按一次「啟用序號」重試，驗證失敗不影響你的授權。";
   return "連線被目前開啟環境封鎖，無法連到 Gumroad 驗證伺服器" +
     (detail ? "（" + detail + "）" : "") +
     "。Gumroad 伺服器本身支援瀏覽器跨域驗證，常見原因是線上預覽／App 內嵌畫面封鎖外部連線。" +
     "解法：改用下載的單機版 HTML 檔案，以 Safari 或 Chrome 開啟後再貼序號啟用；" +
-    "或換網路、關閉 VPN／廣告阻擋後重試。預檢階段失敗不會消耗啟用次數，可放心重試。";
+    "或換網路、關閉 VPN／廣告阻擋後重試。驗證失敗不影響你的授權，可放心重試。";
 }
 /* Gumroad 對退款／退單／爭議訂單仍可能回 success:true，須自行檢查 purchase。 */
 function gumroadPurchaseProblem(purchase){
@@ -1127,20 +1125,14 @@ function gumroadPurchaseProblem(purchase){
   if(purchase.subscription_ended_at) return "此序號的訂閱已結束，授權已失效";
   return null;
 }
-function gumroadAllowedUses(purchase, cfg){
-  var seats = 1;
-  if(purchase && purchase.is_multiseat_license && purchase.quantity > 0)
-    seats = purchase.quantity;
-  return cfg.softActivationLimit * seats;
-}
-function finishActivation(key, uses, allowed){
+function finishActivation(key, uses){
   state.license = { mode:"full", trialStart:state.license.trialStart || null,
     serial:key, activatedAt:Date.now(), licenseType:"gumroad",
     instanceId:null, instanceName:deviceInstanceName(),
     lastValidatedAt:Date.now(), uses:uses,
-    activationLimit:allowed, activationUsage:uses, revalidateRequired:false };
+    activationLimit:null, activationUsage:uses, revalidateRequired:false };
   save(); renderAll(); hideSplash();
-  toast("✅ Gumroad 序號啟用成功（啟用次數 " + uses + "／軟性上限 " + allowed + "）");
+  toast("✅ Gumroad 序號啟用成功，完整功能已解鎖（買斷序號無啟用次數上限）");
   return true;
 }
 function activateSerial(raw){
@@ -1157,65 +1149,25 @@ function activateSerial(raw){
     return Promise.resolve(false);
   }
   setActivateBusy(true);
-  var preUses = null, claimAttempted = false;
-  /* 先以 increment=false 預檢（退款／超限不燒次數），通過才以 true 正式計次啟用 */
+  /* 買斷無啟用次數上限：只驗證序號有效性（increment=false），不計次、不需重置。
+     已達舊版 2 次上限的序號也能直接啟用。退款／退單／爭議仍會被擋下。 */
   return gumroadVerify(key, false)
-  .then(function(pre){
-    if(pre.status === 429 || pre.status >= 500) throw new Error("gumroad-unavailable");
-    var data = pre.data;
+  .then(function(r){
+    if(r.status === 429 || r.status >= 500) throw new Error("gumroad-unavailable");
+    var data = r.data;
     if(!data.success){
       toast("啟用失敗：序號不存在或不屬於本產品，請確認序號是否完整複製");
       return false;
     }
     var problem = gumroadPurchaseProblem(data.purchase);
     if(problem){ toast("啟用失敗：" + problem); return false; }
-    var allowed = gumroadAllowedUses(data.purchase, cfg);
-    var uses = (typeof data.uses === "number") ? data.uses : 0;
-    if(uses >= allowed){
-      toast("啟用次數已達軟性上限（已啟用 " + uses + " 次／上限 " + allowed +
-            " 次），請聯絡賣家在 Gumroad 後台重置 uses 後再試");
-      return false;
-    }
-    preUses = uses;
-    claimAttempted = true;
-    return gumroadVerify(key, true).then(function(claim){
-      if(claim.status === 429 || claim.status >= 500) throw new Error("gumroad-unavailable");
-      var d2 = claim.data;
-      if(!d2.success){
-        toast("啟用失敗：序號不存在或不屬於本產品，請確認序號是否完整複製");
-        return false;
-      }
-      var problem2 = gumroadPurchaseProblem(d2.purchase);
-      if(problem2){ toast("啟用失敗：" + problem2); return false; }
-      var allowed2 = gumroadAllowedUses(d2.purchase, cfg);
-      var uses2 = (typeof d2.uses === "number") ? d2.uses : uses + 1;
-      if(uses2 > allowed2){
-        toast("啟用次數已超過軟性上限（已啟用 " + uses2 + " 次／上限 " + allowed2 +
-              " 次），請聯絡賣家在 Gumroad 後台重置 uses 後再試");
-        return false;
-      }
-      return finishActivation(key, uses2, allowed2);
-    });
+    var uses = (typeof data.uses === "number") ? data.uses : null;
+    return finishActivation(key, uses);
   })
   .catch(function(err){
     if(err && err.message === "gumroad-unavailable"){
-      toast("Gumroad 驗證伺服器暫時忙碌（限流或維護），請稍後再按一次「啟用序號」重試，預檢失敗不會消耗啟用次數。");
+      toast("Gumroad 驗證伺服器暫時忙碌（限流或維護），請稍後再按一次「啟用序號」重試，驗證失敗不影響你的授權。");
       return false;
-    }
-    if(claimAttempted && preUses != null){
-      /* 計次請求可能已到達 Gumroad 但回應遺失：以 increment=false 復原檢查，
-         uses 剛好 +1 即視為啟用成功，避免重複計次燒掉次數。 */
-      return gumroadVerify(key, false).then(function(re){
-        var d = re.data;
-        if(d.success && !gumroadPurchaseProblem(d.purchase) &&
-           typeof d.uses === "number" && d.uses === preUses + 1)
-          return finishActivation(key, d.uses, gumroadAllowedUses(d.purchase, cfg));
-        toast("啟用連線失敗：" + gumroadErrorText(err));
-        return false;
-      }).catch(function(){
-        toast("啟用連線失敗：" + gumroadErrorText(err));
-        return false;
-      });
     }
     toast("啟用連線失敗：" + gumroadErrorText(err));
     return false;
@@ -1244,7 +1196,7 @@ function validateCloudLicense(manual){
   }
   if(!cfg.productId)
     return Promise.resolve(unavailable("Gumroad product_id 尚未設定，暫時無法連網驗證"));
-  /* 定期驗證一律 increment_uses_count=false，不增加啟用次數 */
+  /* 定期驗證一律 increment_uses_count=false；買斷無啟用次數上限 */
   return gumroadVerify(state.license.serial, false)
   .then(function(r){
     if(r.status === 429 || r.status >= 500)
@@ -1252,19 +1204,14 @@ function validateCloudLicense(manual){
     var data = r.data;
     var problem = data.success ? gumroadPurchaseProblem(data.purchase) : null;
     if(data.success && !problem){
-      var allowed = gumroadAllowedUses(data.purchase, cfg);
       var uses = (typeof data.uses === "number") ? data.uses : state.license.uses;
       state.license.lastValidatedAt = Date.now();
       state.license.revalidateRequired = false;
       state.license.uses = uses;
       state.license.activationUsage = uses;
-      state.license.activationLimit = allowed;
+      state.license.activationLimit = null;
       save(); renderAll();
-      if(manual) toast(uses != null && uses > allowed
-        ? "✅ Gumroad 驗證通過，但啟用次數 " + uses + " 已超過軟性上限 " + allowed +
-          "，如非本人裝置請聯絡賣家"
-        : "✅ Gumroad 序號驗證通過（啟用次數 " + (uses == null ? "—" : uses) +
-          "／軟性上限 " + allowed + "）");
+      if(manual) toast("✅ Gumroad 序號驗證通過（買斷序號無啟用次數上限）");
       return true;
     }
     state.license.mode = null;
@@ -1284,12 +1231,12 @@ function deactivateLicense(){
   if(lic.mode !== "full"){ toast("目前沒有已啟用的授權"); return; }
   confirmModal("移除本裝置授權？",
     lic.licenseType === "gumroad"
-      ? "Gumroad 沒有解除啟用或退回啟用次數的 API：此操作只移除本裝置的授權狀態，不會退回 uses 啟用次數。之後重新啟用（本裝置或其他裝置）會再計次，超過軟性上限請聯絡賣家在 Gumroad 後台重置 uses。你的資料會保留。"
+      ? "此操作只移除本裝置的授權狀態，不影響你的購買權益。買斷序號無啟用次數上限，之後在本裝置或其他裝置隨時可再輸入同一組序號啟用。你的資料會保留。"
       : "將移除本裝置的授權狀態，資料保留。",
     "移除授權", function(){
       state.license = { mode:null, trialStart:null, serial:null, activatedAt:null,
         licenseType:null, instanceId:null, instanceName:null, lastValidatedAt:null,
-        uses:null, activationLimit:2, activationUsage:null, revalidateRequired:false };
+        uses:null, activationLimit:null, activationUsage:null, revalidateRequired:false };
       save(); renderAll(); showSplash();
       toast("已移除本裝置授權");
     });
@@ -1342,8 +1289,7 @@ function showSplash(){
     if(!cfg.productId) missing.push("Gumroad product_id");
     if(!cfg.purchaseUrl) missing.push("購買連結");
     note.innerHTML = "序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 " +
-      cfg.offlineGraceDays + " 天。Gumroad 無內建裝置上限，本軟體以啟用次數（uses）做軟性控管：同一序號最多啟用 " +
-      cfg.softActivationLimit + " 次（重裝或換瀏覽器也會計次），超過請聯絡賣家重置；這是軟性控管、非硬性裝置綁定。" +
+      cfg.offlineGraceDays + " 天。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。" +
       (missing.length ? "<br><b>尚未設定：" + missing.join("、") +
         "</b>，賣家建商品後於「設定與備份」或程式常數 GUMROAD_CONFIG 填入；填入前雲端序號與購買按鈕無法使用。" : "");
   }
@@ -1916,7 +1862,7 @@ function importBackup(text){
     if(!state.manualPrices) state.manualPrices = {};
     var bkSettings = state.settings || {};
     state.settings = { purchaseUrl:"", newsletterUrl:"", gumroadProductId:"" };
-    state.license = Object.assign({mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:2,activationUsage:null,revalidateRequired:false}, state.license||{});
+    state.license = Object.assign({mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:null,activationUsage:null,revalidateRequired:false}, state.license||{});
     if(state.license.mode === "full" && state.license.licenseType !== "gumroad"){
       state.license.mode = state.license.trialStart ? "trial" : null;
       state.license.serial = null; state.license.licenseType = null;
@@ -1962,15 +1908,13 @@ function renderSettings(){
   else news.classList.add("hidden");
   var statusEl = document.getElementById("gumroadConfigStatus");
   statusEl.className = "note blue";
-  statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：購買與序號驗證使用內建官方設定。軟性啟用上限 " + cfg.softActivationLimit + " 次／序號，離線寬限 " + cfg.offlineGraceDays + " 天。";
+  statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：購買與序號驗證使用內建官方設定。買斷序號無啟用次數上限，離線寬限 " + cfg.offlineGraceDays + " 天。";
   var ls = licenseState(), info = document.getElementById("licenseInfo");
   if(ls === "full" && state.license.licenseType === "gumroad"){
     var lastV = state.license.lastValidatedAt ? new Date(state.license.lastValidatedAt).toLocaleString("zh-TW") : "—";
-    var usesNow = (state.license.uses != null) ? state.license.uses : state.license.activationUsage;
     info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(maskSerial(state.license.serial))+"</b>（僅顯示末 4 碼），全部功能解鎖（v1.x 永久使用）。<br>"+
-      "本裝置："+esc(state.license.instanceName||"—")+"・啟用次數："+
-      (usesNow!=null ? usesNow+" / " : "上限 ")+(state.license.activationLimit||cfg.softActivationLimit)+" 次（軟性控管、非硬性裝置綁定）"+
-      "・上次連網驗證："+esc(lastV)+"（離線寬限 "+cfg.offlineGraceDays+" 天，定期驗證不計次）";
+      "本裝置："+esc(state.license.instanceName||"—")+"・買斷序號無啟用次數上限，可在自己的多台裝置使用"+
+      "・上次連網驗證："+esc(lastV)+"（離線寬限 "+cfg.offlineGraceDays+" 天）";
   }
   else if(ls === "full") info.innerHTML = "✅ 正式版已啟用，全部功能解鎖（v1.x 永久使用）。";
   else if(ls === "locked") info.innerHTML = "🔐 離線寬限 7 天已到期，請連網後按「立即連網驗證」重新驗證序號。";
