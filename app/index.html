@@ -341,7 +341,7 @@ table.cmp .no{color:var(--faint)}
     </div>
     <p class="sub" style="margin-top:12px">
       <b style="color:var(--text)">版本邊界：</b>v1.x 永久使用，含 v1 系列小修復；未來大版本（v2）為優惠升級，不承諾終身免費更新。
-      <b style="color:var(--text)">試用：</b>免費試用 3 天，可檢視前 3 檔並輸入現價看設定價位狀態；完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份需序號解鎖。
+      <b style="color:var(--text)">試用：</b>免費試用 3 天：可檢視每日名單前 5 檔、搜尋／篩選／排序、輸入現價看設定價位狀態、自加 3 檔自己的標的、記 3 筆交易日誌、看 6 張教學圖卡。完整每日名單（台股＋美股共 20 檔）、不限標的與日誌、CSV 與備份需序號解鎖；試用期建立的資料購買後完整保留。
     </p>
 
     <div id="splashStatus" class="note blue hidden" style="margin-bottom:12px"></div>
@@ -381,7 +381,7 @@ table.cmp .no{color:var(--faint)}
 
     <section class="promo" id="teachPromo" aria-label="教學圖卡預覽">
       <h2>教學圖卡預覽</h2>
-      <p class="pintro">先看懂三個核心觀念，再用工具落實紀律。點圖卡展開內容：</p>
+      <p class="pintro">試用期開放 6 張核心圖卡：先看懂觀念，再用工具落實紀律。點圖卡展開內容：</p>
       <div class="teach-grid">
         <article class="teach-card open">
           <button type="button" class="teach-head" aria-expanded="true">
@@ -430,6 +430,50 @@ table.cmp .no{color:var(--faint)}
             <p style="margin-top:8px">紀律的重點不是每天交易，而是每天用同一套規則檢查。</p>
           </div>
         </article>
+        <article class="teach-card">
+          <button type="button" class="teach-head" aria-expanded="false">
+            <b>圖卡 4・估值檢查先看什麼</b>
+            <span>便宜不一定好，先確認獲利撐不撐得住</span>
+            <span class="tmore">展開圖卡 ▾</span>
+          </button>
+          <div class="teach-detail">
+            <ol>
+              <li><b>本益比（PE）：</b>和自己歷史區間、同業比，不要只看絕對數字低就買。</li>
+              <li><b>殖利率：</b>配息來自獲利才可持續，獲利下滑的高殖利率可能是陷阱。</li>
+              <li><b>EPS 趨勢：</b>連續幾季成長或衰退，比單一季數字更重要。</li>
+            </ol>
+            <p style="margin-top:8px">查不到的欄位就留白待補，不要用猜的數字做決定。</p>
+          </div>
+        </article>
+        <article class="teach-card">
+          <button type="button" class="teach-head" aria-expanded="false">
+            <b>圖卡 5・量價與籌碼怎麼對照</b>
+            <span>價格說方向，量與籌碼說可信度</span>
+            <span class="tmore">展開圖卡 ▾</span>
+          </button>
+          <div class="teach-detail">
+            <ol>
+              <li><b>量增價漲：</b>突破有量配合，可信度較高；量縮突破先等回測確認。</li>
+              <li><b>法人連續買賣：</b>看連續天數與方向，不被單日數字牽著走。</li>
+              <li><b>背離警訊：</b>價格創新高但量能或籌碼轉弱，先縮小部位、檢視假設。</li>
+            </ol>
+          </div>
+        </article>
+        <article class="teach-card">
+          <button type="button" class="teach-head" aria-expanded="false">
+            <b>圖卡 6・警示線與每週復盤</b>
+            <span>先決定錯了怎麼辦，才有資格談賺多少</span>
+            <span class="tmore">展開圖卡 ▾</span>
+          </button>
+          <div class="teach-detail">
+            <ol>
+              <li><b>進場前寫好警示線：</b>觸及就檢視理由，不臨場改劇本攤平。</li>
+              <li><b>每筆都記日誌：</b>買賣理由、股數、價格寫下來，勝率才算得出來。</li>
+              <li><b>週末復盤 15 分鐘：</b>哪些觸發有效、哪些區間太寬太窄，下週只改一件事。</li>
+            </ol>
+            <p style="margin-top:8px">試用期就能先記 3 筆交易日誌，感受復盤流程；正式版不限筆數。</p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -439,12 +483,13 @@ table.cmp .no{color:var(--faint)}
       <table class="cmp">
         <thead><tr><th>功能</th><th>試用版（3 天）</th><th>正式版 v1.x</th></tr></thead>
         <tbody>
-          <tr><td>觀察清單</td><td>前 3 檔</td><td><span class="yes">✓</span> 完整清單，台股美股都看</td></tr>
+          <tr><td>每日名單</td><td>前 5 檔</td><td><span class="yes">✓</span> 完整 20 檔，台股美股都看</td></tr>
           <tr><td>輸入現價看狀態</td><td><span class="yes">✓</span> 可輸入</td><td><span class="yes">✓</span> 全部標的即時判斷</td></tr>
-          <tr><td>今日晨報摘要</td><td>前 3 檔摘要</td><td><span class="yes">✓</span> 全清單一次整理</td></tr>
-          <tr><td>新增／編輯／刪除股票</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 8 種選股風格自訂</td></tr>
-          <tr><td>搜尋／篩選／排序</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 依風格、狀態、信心排序</td></tr>
-          <tr><td>交易日誌與損益</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 成本、已／未實現損益、勝率</td></tr>
+          <tr><td>今日晨報摘要</td><td>試用可見標的摘要</td><td><span class="yes">✓</span> 全清單一次整理</td></tr>
+          <tr><td>新增／編輯／刪除股票</td><td><span class="yes">✓</span> 自有標的 3 檔</td><td><span class="yes">✓</span> 不限檔數，8 種選股風格自訂</td></tr>
+          <tr><td>搜尋／篩選／排序</td><td><span class="yes">✓</span> 開放使用</td><td><span class="yes">✓</span> 依風格、狀態、信心排序</td></tr>
+          <tr><td>交易日誌與損益</td><td><span class="yes">✓</span> 先記 3 筆體驗</td><td><span class="yes">✓</span> 不限筆數，成本、已／未實現損益、勝率</td></tr>
+          <tr><td>教學圖卡</td><td><span class="yes">✓</span> 6 張核心圖卡</td><td><span class="yes">✓</span> 6 張核心圖卡＋持續更新</td></tr>
           <tr><td>CSV 匯入匯出・列印 PDF</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> Excel 可直接開啟</td></tr>
           <tr><td>JSON 備份還原</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 換裝置不遺失</td></tr>
           <tr><td>使用期限</td><td>3 天，到期鎖定</td><td><span class="yes">✓</span> v1.x 永久使用含小修復</td></tr>
@@ -732,7 +777,7 @@ function storeSet(k,v){
   catch(e){ storageOK = false; }
 }
 var STYLES = ["穩健","成長動能","價值型","高股息","動能突破","籌碼法人","低波動防禦","主題型"];
-var TRIAL_DAYS = 3, TRIAL_LIMIT = 3;
+var TRIAL_DAYS = 3, TRIAL_LIMIT = 5, TRIAL_OWN_LIMIT = 3, TRIAL_TRADE_LIMIT = 3;
 /* ===== Gumroad 上架集中常數 =====
    productId：Gumroad 商品唯一 ID（商品頁／License key 區塊顯示），不是網址 permalink
    「soogge」；2023-01-09 後建立的商品用 permalink 驗證會回
@@ -774,7 +819,7 @@ function sampleStocks(){
     {id:uid(),market:"TW",code:"9001",name:"範例半導體",style:"穩健",refPrice:100,watchLow:92,watchHigh:108,buyLow:94,buyHigh:98,confidence:72,trigger:"站回 5 日線且量能放大（範例）",stopLoss:89,reason:"範例資料：示範觀察區間與設定目標區填法，請改成你自己的標的。",risk:"範例：觸及設定警示線代表原假設失效。",currentPrice:96.5,sample:true},
     {id:uid(),market:"TW",code:"9002",name:"範例金融",style:"高股息",refPrice:50,watchLow:46,watchHigh:54,buyLow:47,buyHigh:49,confidence:64,trigger:"回測前低不破（範例）",stopLoss:44.5,reason:"範例資料：高股息風格示範。",risk:"範例：配息政策變動風險。",currentPrice:52.3,sample:true},
     {id:uid(),market:"US",code:"EXMP",name:"範例科技 Example",style:"成長動能",refPrice:200,watchLow:180,watchHigh:220,buyLow:185,buyHigh:195,confidence:78,trigger:"突破整理區上緣（範例）",stopLoss:172,reason:"範例資料：美股成長動能示範，價格為美元。",risk:"範例：財報不如預期波動大。",currentPrice:201,sample:true},
-    {id:uid(),market:"TW",code:"9003",name:"範例主題股",style:"主題型",refPrice:80,watchLow:70,watchHigh:95,buyLow:72,buyHigh:76,confidence:55,trigger:"題材量能續強（範例）",stopLoss:66,reason:"範例資料：試用版只看得到前 3 檔，這檔需序號解鎖。",risk:"範例：題材退潮回檔快。",currentPrice:74,sample:true},
+    {id:uid(),market:"TW",code:"9003",name:"範例主題股",style:"主題型",refPrice:80,watchLow:70,watchHigh:95,buyLow:72,buyHigh:76,confidence:55,trigger:"題材量能續強（範例）",stopLoss:66,reason:"範例資料：試用版可看每日名單前 5 檔並自加 3 檔，完整名單需序號解鎖。",risk:"範例：題材退潮回檔快。",currentPrice:74,sample:true},
     {id:uid(),market:"US",code:"DEMO",name:"範例價值股 Demo",style:"價值型",refPrice:60,watchLow:52,watchHigh:66,buyLow:53,buyHigh:56,confidence:68,trigger:"本益比回到歷史低檔（範例）",stopLoss:49,reason:"範例資料：價值型示範。",risk:"範例：價值陷阱風險。",currentPrice:58.4,sample:true}
   ];
 }
@@ -881,8 +926,9 @@ function renderCountdown(){
   }else{
     label.textContent = "免費試用";
     time.textContent = TRIAL_DAYS + " 天";
-    sub.textContent = "點「開始 3 天免費試用」後開始倒數，可檢視前 " + TRIAL_LIMIT +
-      " 檔並輸入現價看狀態；不想等倒數結束，正式版早鳥 NT$990 一次買斷。";
+    sub.textContent = "點「開始 3 天免費試用」後開始倒數：每日名單前 " + TRIAL_LIMIT +
+      " 檔、搜尋篩選排序、自加 " + TRIAL_OWN_LIMIT + " 檔、交易日誌 " + TRIAL_TRADE_LIMIT +
+      " 筆、6 張教學圖卡都能用；正式版早鳥 NT$990 一次買斷，試用資料完整保留。";
     fill.style.width = "0%";
     el.classList.remove("urgent");
   }
@@ -902,8 +948,8 @@ function renderMorningBrief(){
                 : "開始試用可先看範例清單的晨報摘要長什麼樣子。") + "</p>";
     return;
   }
-  /* 試用版晨報只統計可見的前 3 檔，與比較表說法一致；正式版統計全清單 */
-  var scope = isFull() ? stocks : stocks.slice(0, TRIAL_LIMIT);
+  /* 試用版晨報統計試用可見標的（每日前 5＋自有 3），與比較表一致；正式版全清單 */
+  var scope = isFull() ? stocks : trialVisibleStocks(stocks);
   var counts = {in:0, near:0, stop:0, none:0};
   scope.forEach(function(s){
     var k = stockStatus(s).key;
@@ -926,7 +972,7 @@ function renderMorningBrief(){
     line = "目前沒有標的進入設定目標區或觸及警示線，維持觀察、不用急著動作。";
   var items = isFull()
     ? stocks.slice().sort(function(a,b){ return (b.confidence||0)-(a.confidence||0); }).slice(0,5)
-    : stocks.slice(0, TRIAL_LIMIT);
+    : scope;
   var listHtml = items.map(function(s){
     var st = stockStatus(s);
     return "<div class='brief-item'><span class='bcode'>" + esc(s.code) + "</span>" +
@@ -937,9 +983,10 @@ function renderMorningBrief(){
       "<span class='status st-" + st.key + "'>" + esc(st.label) + "</span>" +
       "<span class='bconf'>信心 " + Math.max(0, Math.min(100, s.confidence||0)) + " / 100</span></div>";
   }).join("");
-  if(!isFull() && stocks.length > TRIAL_LIMIT)
-    listHtml += "<div class='brief-item locked'>🔒 另有 " + (stocks.length - TRIAL_LIMIT) +
-      " 檔在正式版晨報一次看完（含全清單狀態統計與信心排序）</div>";
+  var hiddenDaily = stocks.filter(function(s){ return s.daily || s.sample; }).length - TRIAL_LIMIT;
+  if(!isFull() && hiddenDaily > 0)
+    listHtml += "<div class='brief-item locked'>🔒 每日名單另有 " + hiddenDaily +
+      " 檔在正式版一次看完（台股＋美股共 20 檔，含全清單狀態統計與信心排序）</div>";
   body.innerHTML =
     "<p class='brief-line'>" + line + "</p>" +
     "<div class='brief-stats'>" +
@@ -952,7 +999,7 @@ function renderMorningBrief(){
       "<div class='brief-stat'><div class='k'>未輸入現價</div><div class='v flat'>" + counts.none + "</div></div>" +
     "</div>" +
     "<div class='brief-list'>" + listHtml + "</div>" +
-    (hasSample ? "<p class='brief-note'>目前含範例資料（非真實行情），正式版可清除範例、換成你自己的標的。</p>" : "");
+    (hasSample ? "<p class='brief-note'>目前含範例資料（非真實行情），可清除範例、換成你自己的標的（試用自有標的上限 3 檔）。</p>" : "");
 }
 function licenseState(){
   if(state.license.mode === "full" && state.license.licenseType === "gumroad" &&
@@ -963,6 +1010,16 @@ function licenseState(){
   return "none";
 }
 function isFull(){ return licenseState() === "full"; }
+function isTrial(){ return licenseState() === "trial"; }
+function isOwnStock(s){ return !!s && !s.daily && !s.sample; }
+function ownStockCount(){ return state.stocks.filter(isOwnStock).length; }
+/* 試用可見：每日名單前 TRIAL_LIMIT 檔＋自有標的前 TRIAL_OWN_LIMIT 檔 */
+function trialVisibleStocks(all){
+  var daily = all.filter(function(s){ return s.daily || s.sample; }).slice(0, TRIAL_LIMIT);
+  var own = all.filter(isOwnStock).slice(0, TRIAL_OWN_LIMIT);
+  return daily.concat(own);
+}
+function canEditStock(s){ return isFull() || (isTrial() && isOwnStock(s)); }
 
 /* ---------------- 通用 UI ---------------- */
 var toastTimer = null;
@@ -1000,7 +1057,7 @@ function confirmModal(title, body, okText, onOk){
 }
 function lockedModal(what){
   openModal("<h2>🔒 "+esc(what)+"為正式版功能</h2>"+
-    "<p class='sub'>序號經 Gumroad 雲端驗證，買斷後無啟用次數上限，可在自己的多台裝置使用。試用版可檢視前 "+TRIAL_LIMIT+" 檔並輸入現價看設定價位狀態。輸入序號即可解鎖完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份。</p>"+
+    "<p class='sub'>序號經 Gumroad 雲端驗證，買斷後無啟用次數上限，可在自己的多台裝置使用。試用版可檢視每日名單前 "+TRIAL_LIMIT+" 檔、搜尋篩選排序、自加 "+TRIAL_OWN_LIMIT+" 檔、記 "+TRIAL_TRADE_LIMIT+" 筆交易日誌。輸入序號即可解鎖完整 20 檔名單、不限標的與日誌、CSV 與備份，試用資料完整保留。</p>"+
     "<div class='serial-row'><input type='password' id='mSerial' placeholder='輸入 Gumroad 序號' autocomplete='off'>"+
     "<button class='btn primary' id='mActivate'>啟用序號</button></div>"+
     (gumroadConfig().purchaseUrl ? "<p style='margin-top:14px'><a class='btn' target='_blank' rel='noopener' href='"+esc(gumroadConfig().purchaseUrl)+"'>前往 Gumroad 購買正式版序號</a></p>"
@@ -1261,7 +1318,7 @@ function showSplash(){
     trialBtn.textContent = "進入觀察清單";
   }else if(ls === "trial"){
     status.className = "note blue";
-    status.innerHTML = "⏳ 試用進行中：剩餘 <b>"+trialDaysLeft()+" 天</b>，可檢視前 "+TRIAL_LIMIT+" 檔。輸入序號可立即解鎖全部。";
+    status.innerHTML = "⏳ 試用進行中：剩餘 <b>"+trialDaysLeft()+" 天</b>，每日名單前 "+TRIAL_LIMIT+" 檔＋自有 "+TRIAL_OWN_LIMIT+" 檔＋日誌 "+TRIAL_TRADE_LIMIT+" 筆可用。輸入序號可立即解鎖全部，資料保留。";
     trialBtn.textContent = "繼續試用（剩 "+trialDaysLeft()+" 天）";
   }else if(ls === "locked"){
     status.className = "note";
@@ -1359,27 +1416,25 @@ function searchPrefill(){
   return {market:market,code:q,name:known?known[0]:"",style:known?known[1]:"穩健",confidence:60};
 }
 function visibleStocks(){
-  var list = state.stocks.slice();
-  if(!isFull()) list = list.slice(0, TRIAL_LIMIT);
-  var q0 = isFull() ? searchQuery() : "";
+  /* 試用開放搜尋／篩選／排序（範圍為試用可見標的）；搜尋跨市場 */
+  var list = isFull() ? state.stocks.slice() : trialVisibleStocks(state.stocks);
+  var q0 = searchQuery();
   if(!q0) list = list.filter(function(s){ return s.market === ui.market; });
-  if(isFull()){
-    var q = q0.toLowerCase();
-    var sf = document.getElementById("styleFilter").value;
-    var stf = document.getElementById("statusFilter").value;
-    var sort = document.getElementById("sortSel").value;
-    if(q) list = list.filter(function(s){
-      return (s.code+" "+s.name).toLowerCase().indexOf(q) >= 0; });
-    if(sf) list = list.filter(function(s){ return s.style === sf; });
-    if(stf) list = list.filter(function(s){ return stockStatus(s).key === stf; });
-    if(sort === "conf") list.sort(function(a,b){ return (b.confidence||0)-(a.confidence||0); });
-    else if(sort === "code") list.sort(function(a,b){ return String(a.code).localeCompare(String(b.code)); });
-    else if(sort === "dist") list.sort(function(a,b){
-      function d(s){ var p=num(s.currentPrice);
-        return (p==null||!s.buyHigh) ? 1e9 : Math.abs(p-s.buyHigh)/s.buyHigh; }
-      return d(a)-d(b);
-    });
-  }
+  var q = q0.toLowerCase();
+  var sf = document.getElementById("styleFilter").value;
+  var stf = document.getElementById("statusFilter").value;
+  var sort = document.getElementById("sortSel").value;
+  if(q) list = list.filter(function(s){
+    return (s.code+" "+s.name).toLowerCase().indexOf(q) >= 0; });
+  if(sf) list = list.filter(function(s){ return s.style === sf; });
+  if(stf) list = list.filter(function(s){ return stockStatus(s).key === stf; });
+  if(sort === "conf") list.sort(function(a,b){ return (b.confidence||0)-(a.confidence||0); });
+  else if(sort === "code") list.sort(function(a,b){ return String(a.code).localeCompare(String(b.code)); });
+  else if(sort === "dist") list.sort(function(a,b){
+    function d(s){ var p=num(s.currentPrice);
+      return (p==null||!s.buyHigh) ? 1e9 : Math.abs(p-s.buyHigh)/s.buyHigh; }
+    return d(a)-d(b);
+  });
   return list;
 }
 function renderWatchStats(){
@@ -1388,7 +1443,7 @@ function renderWatchStats(){
   var counts = {in:0,near:0,stop:0};
   state.stocks.forEach(function(s){ var k = stockStatus(s).key; if(counts[k]!=null) counts[k]++; });
   document.getElementById("watchStats").innerHTML =
-    stat("台股觀察", tw+" 檔", isFull()?"":"試用版顯示前 "+TRIAL_LIMIT+" 檔") +
+    stat("台股觀察", tw+" 檔", isFull()?"":"試用：每日前 "+TRIAL_LIMIT+"＋自有 "+TRIAL_OWN_LIMIT+" 檔") +
     stat("美股觀察", us+" 檔", "") +
     stat("進入設定目標區", counts.in+" 檔", "依手動現價判斷") +
     stat("接近設定價位", counts.near+" 檔", "設定價位上緣 +3% 內") +
@@ -1408,9 +1463,10 @@ function renderStocks(){
   var trialBar = document.getElementById("trialBar");
   if(!isFull()){
     trialBar.classList.remove("hidden");
-    trialBar.innerHTML = "🔒 試用版：顯示前 "+TRIAL_LIMIT+" 檔（共 "+state.stocks.length+" 檔），可輸入現價看設定價位狀態。"+
+    trialBar.innerHTML = "🎁 試用版開放中：每日名單前 "+TRIAL_LIMIT+" 檔＋自有標的 "+ownStockCount()+"/"+TRIAL_OWN_LIMIT+
+      " 檔、搜尋／篩選／排序、交易日誌 "+state.trades.length+"/"+TRIAL_TRADE_LIMIT+" 筆、6 張教學圖卡（啟動畫面）。"+
       "<b id='trialBarCd'></b>"+
-      "完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份需序號解鎖。"+
+      "正式版解鎖完整 20 檔名單、不限標的與日誌、CSV 與備份；試用資料購買後保留。"+
       " <button class='btn small primary' id='trialUnlock' style='margin-left:6px'>輸入序號解鎖</button>"+
       " <button class='btn small' id='trialBuy' style='margin-left:6px'>購買正式版・早鳥 NT$990</button>";
     document.getElementById("trialUnlock").onclick = function(){ lockedModal("完整功能"); };
@@ -1419,18 +1475,39 @@ function renderStocks(){
   }else trialBar.classList.add("hidden");
 
   var list = visibleStocks();
-  var pre = isFull() ? searchPrefill() : null;
-  var exact = pre && state.stocks.some(function(s){ return String(s.code).toUpperCase()===pre.code; });
-  var addBanner = (pre && pre.code.length>=2 && !exact) ?
-    "<div class='empty' style='grid-column:1/-1'><div class='big'>🔍</div>"+
+  var pre = searchPrefill();
+  var exactStock = pre ? state.stocks.find(function(s){ return String(s.code).toUpperCase()===pre.code; }) : null;
+  var exactVisible = exactStock && list.some(function(s){ return s.id===exactStock.id; });
+  var addBanner = "";
+  if(pre && pre.code.length>=2 && exactStock && !exactVisible && !isFull()){
+    /* 搜到每日名單後段：給預告不給區間，作為購買誘因 */
+    addBanner = "<div class='empty' style='grid-column:1/-1'><div class='big'>🔒</div>"+
+      "「"+esc(exactStock.code)+" "+esc(exactStock.name)+"」在今日每日名單中，試用版顯示前 "+TRIAL_LIMIT+
+      " 檔；正式版可看完整 20 檔的觀察區間、設定目標區、信心分數與觸發條件。"+
+      "<div style='margin-top:12px'><button class='btn primary' id='btnSearchUnlock'>輸入序號解鎖完整名單</button> "+
+      "<button class='btn' id='btnSearchBuy'>購買正式版・早鳥 NT$990</button></div></div>";
+  }else if(pre && pre.code.length>=2 && !exactStock){
+    addBanner = "<div class='empty' style='grid-column:1/-1'><div class='big'>🔍</div>"+
     "「"+esc(pre.code)+(pre.name?" "+esc(pre.name):"")+"」不在目前觀察清單中。搜尋可查清單內股票，也可直接把輸入的代碼加入清單後自行設定區間。"+
-    "<div style='margin-top:12px'><button class='btn primary' id='btnSearchAdd'>＋ 新增 "+esc(pre.code)+(pre.name?" "+esc(pre.name):"")+" 到觀察清單</button></div></div>" : "";
+    (isTrial() ? "（試用自有標的 "+ownStockCount()+"/"+TRIAL_OWN_LIMIT+" 檔）" : "")+
+    "<div style='margin-top:12px'><button class='btn primary' id='btnSearchAdd'>＋ 新增 "+esc(pre.code)+(pre.name?" "+esc(pre.name):"")+" 到觀察清單</button></div></div>";
+  }
+  function bindSearchBanner(){
+    var ba=document.getElementById("btnSearchAdd");
+    if(ba) ba.onclick=function(){
+      if(isFull() || (isTrial() && ownStockCount() < TRIAL_OWN_LIMIT)) stockForm(null, pre);
+      else lockedModal("自有標的超過試用上限（"+TRIAL_OWN_LIMIT+" 檔）");
+    };
+    var bu=document.getElementById("btnSearchUnlock");
+    if(bu) bu.onclick=function(){ lockedModal("完整每日名單"); };
+    var bb=document.getElementById("btnSearchBuy");
+    if(bb) bb.onclick=openPurchase;
+  }
   if(!list.length){
     grid.innerHTML = addBanner || ("<div class='empty' style='grid-column:1/-1'><div class='big'>🗂</div>"+
-      (state.stocks.length ? "這個市場目前沒有可顯示的股票（試用版僅顯示前 "+TRIAL_LIMIT+" 檔，或篩選條件無結果）。"
+      (state.stocks.length ? "這個市場目前沒有可顯示的股票（試用版顯示每日前 "+TRIAL_LIMIT+" 檔＋自有標的，或搜尋／篩選條件無結果；清除搜尋可回到清單）。"
                            : "觀察清單是空的，點「＋ 新增股票」開始建立。")+"</div>");
-    var ba=document.getElementById("btnSearchAdd");
-    if(ba) ba.onclick=function(){ stockForm(null, pre); };
+    bindSearchBanner();
     return;
   }
   grid.innerHTML = addBanner + list.map(function(s){
@@ -1467,12 +1544,11 @@ function renderStocks(){
       (s.reason?"<div class='why'><b>理由：</b>"+esc(s.reason)+"</div>":"")+
       (s.risk?"<div class='risk'><b>風險：</b>"+esc(s.risk)+"</div>":"")+
       "<div class='foot'>"+
-        "<button class='btn small' data-edit='"+s.id+"'>編輯"+(isFull()?"":" 🔒")+"</button>"+
-        "<button class='btn small danger' data-del='"+s.id+"'>刪除"+(isFull()?"":" 🔒")+"</button>"+
+        "<button class='btn small' data-edit='"+s.id+"'>編輯"+(canEditStock(s)?"":" 🔒")+"</button>"+
+        "<button class='btn small danger' data-del='"+s.id+"'>刪除"+(canEditStock(s)?"":" 🔒")+"</button>"+
       "</div></article>";
   }).join("");
-  var ba2=document.getElementById("btnSearchAdd");
-  if(ba2) ba2.onclick=function(){ stockForm(null, pre); };
+  bindSearchBanner();
 
   grid.querySelectorAll("[data-price]").forEach(function(inp){
     inp.addEventListener("change", function(){
@@ -1484,11 +1560,16 @@ function renderStocks(){
     });
   });
   grid.querySelectorAll("[data-edit]").forEach(function(b){
-    b.onclick = function(){ if(requireFull("編輯股票")) stockForm(b.dataset.edit); };
+    b.onclick = function(){
+      var s = state.stocks.find(function(x){ return x.id === b.dataset.edit; });
+      if(canEditStock(s)) stockForm(b.dataset.edit);
+      else lockedModal("編輯每日名單標的（試用可編輯自有標的）");
+    };
   });
   grid.querySelectorAll("[data-del]").forEach(function(b){
     b.onclick = function(){
-      if(!requireFull("刪除股票")) return;
+      var ds = state.stocks.find(function(x){ return x.id === b.dataset.del; });
+      if(!canEditStock(ds)){ lockedModal("刪除每日名單標的（試用可刪除自有標的）"); return; }
       var s = state.stocks.find(function(x){ return x.id === b.dataset.del; });
       confirmModal("刪除 "+(s?s.code:"")+"？","此股票會從觀察清單移除，無法復原（交易日誌不受影響）。","刪除",function(){
         state.stocks = state.stocks.filter(function(x){ return x.id !== b.dataset.del; });
@@ -1545,6 +1626,10 @@ function stockForm(id, prefill){
     if(data.buyLow!=null && data.buyHigh!=null && data.buyLow>data.buyHigh){
       toast("設定目標區下緣不可大於上緣"); return;
     }
+    if(!s && isTrial() && ownStockCount() >= TRIAL_OWN_LIMIT){
+      toast("試用自有標的已達上限 "+TRIAL_OWN_LIMIT+" 檔，輸入序號可不限新增"); return;
+    }
+    if(s && !canEditStock(s)){ toast("試用版可編輯自有標的，每日名單標的需正式版"); return; }
     if(s){ Object.assign(s, data); delete s.sample; delete s.daily; delete s.dailyDate; delete s.rank; }
     else state.stocks.push(Object.assign({id:uid()}, data));
     ui.market = data.market;
@@ -1716,6 +1801,9 @@ function tradeForm(id){
       if(data.qty > held + 1e-9){
         toast("賣出股數超過持有股數（目前持有 "+fmt(held, held%1?2:0)+" 股）"); return;
       }
+    }
+    if(!t && isTrial() && state.trades.length >= TRIAL_TRADE_LIMIT){
+      toast("試用交易日誌已達上限 "+TRIAL_TRADE_LIMIT+" 筆，輸入序號可不限記錄"); return;
     }
     if(t) Object.assign(t, data);
     else state.trades.push(Object.assign({id:uid()}, data));
@@ -1918,7 +2006,7 @@ function renderSettings(){
   }
   else if(ls === "full") info.innerHTML = "✅ 正式版已啟用，全部功能解鎖（v1.x 永久使用）。";
   else if(ls === "locked") info.innerHTML = "🔐 離線寬限 7 天已到期，請連網後按「立即連網驗證」重新驗證序號。";
-  else if(ls === "trial") info.innerHTML = "⏳ 試用版進行中，剩餘 <b>"+trialDaysLeft()+" 天</b>，可檢視前 "+TRIAL_LIMIT+" 檔。輸入序號解鎖全部。";
+  else if(ls === "trial") info.innerHTML = "⏳ 試用版進行中，剩餘 <b>"+trialDaysLeft()+" 天</b>：每日前 "+TRIAL_LIMIT+" 檔、自有 "+ownStockCount()+"/"+TRIAL_OWN_LIMIT+" 檔、日誌 "+state.trades.length+"/"+TRIAL_TRADE_LIMIT+" 筆、搜尋篩選排序開放。輸入序號解鎖全部，資料保留。";
   else if(ls === "expired") info.innerHTML = "⌛ 試用已結束，資料保留中。輸入序號即可解鎖全部。";
   else info.innerHTML = "尚未啟用。開始試用或輸入序號後即可使用。";
   var badge = document.getElementById("licenseBadge");
@@ -1928,7 +2016,7 @@ function renderSettings(){
   else if(ls === "expired"){ badge.textContent = "試用已結束"; badge.className = "badge trial"; }
   else { badge.textContent = "未啟用"; badge.className = "badge"; }
   document.querySelectorAll("[data-lock]").forEach(function(el){
-    el.classList.toggle("hidden", isFull());
+    el.classList.toggle("hidden", isFull() || isTrial());
   });
 }
 function clearSamples(){
@@ -1993,7 +2081,7 @@ function applyDaily(data){
         currentPrice:(keepPrice[s.code]!=null ? keepPrice[s.code] : num(s.refPrice)),
         daily:true, dailyDate:batch.date, rank:s.rank||null };
     }).filter(function(s){ return s.code; });
-    /* 每日名單排最前（試用版前 3 檔即台股前三名），自有標的在後 */
+    /* 每日名單排最前（試用版前 5 檔即台股前五名），自有標的在後 */
     var own = state.stocks;
     state.stocks = (batch.market==="TW" ? fresh.concat(own) : own.concat(fresh));
     state.dailySync.batches[batch.market] =
@@ -2028,7 +2116,7 @@ function syncDaily(manual){
 
 /* ---------------- 分頁 ---------------- */
 function switchTab(tab){
-  if(tab === "journal" && !requireFull("交易日誌")) return;
+  if(tab === "journal" && !isFull() && !isTrial() && !requireFull("交易日誌")) return;
   hideSplash();
   ui.tab = tab;
   document.querySelectorAll("#bottomNav button").forEach(function(b){
@@ -2074,7 +2162,7 @@ function bindSplashButtons(){
     state.license.mode = "trial";
     state.license.trialStart = Date.now();
     save(); renderAll(); hideSplash();
-    toast("試用開始：3 天內可檢視前 "+TRIAL_LIMIT+" 檔");
+    toast("試用開始：每日前 "+TRIAL_LIMIT+" 檔＋搜尋篩選＋自加 "+TRIAL_OWN_LIMIT+" 檔＋日誌 "+TRIAL_TRADE_LIMIT+" 筆，3 天內盡情體驗");
   };
   document.getElementById("btnActivate").onclick = function(){
     activateSerial(document.getElementById("serialInput").value);
@@ -2134,14 +2222,13 @@ function init(){
   });
   ["searchBox","styleFilter","statusFilter","sortSel"].forEach(function(id){
     var el = document.getElementById(id);
-    el.addEventListener("input", function(){
-      if(!isFull()){ lockedModal("篩選與搜尋"); el.value = id==="searchBox"?"":el.options?el.options[0].value:""; return; }
-      renderStocks();
-    });
+    el.addEventListener("input", function(){ renderStocks(); });
   });
 
   document.getElementById("btnAddStock").onclick = function(){
-    if(requireFull("新增股票")) stockForm(null);
+    if(isFull() || (isTrial() && ownStockCount() < TRIAL_OWN_LIMIT)) stockForm(null);
+    else if(isTrial()) lockedModal("自有標的超過試用上限（"+TRIAL_OWN_LIMIT+" 檔）");
+    else requireFull("新增股票");
   };
   document.getElementById("btnExportWatchCsv").onclick = function(){
     if(requireFull("CSV 匯出")) exportWatchCsv();
@@ -2160,10 +2247,16 @@ function init(){
   document.getElementById("btnClearSamples").onclick = clearSamples;
   document.getElementById("btnClearSamples2").onclick = clearSamples;
 
-  document.getElementById("btnAddTrade").onclick = function(){ tradeForm(null); };
-  document.getElementById("btnExportJournalCsv").onclick = exportJournalCsv;
+  document.getElementById("btnAddTrade").onclick = function(){
+    if(isFull() || (isTrial() && state.trades.length < TRIAL_TRADE_LIMIT)) tradeForm(null);
+    else if(isTrial()) lockedModal("交易日誌超過試用上限（"+TRIAL_TRADE_LIMIT+" 筆）");
+    else requireFull("交易日誌");
+  };
+  document.getElementById("btnExportJournalCsv").onclick = function(){
+    if(requireFull("交易日誌 CSV 匯出")) exportJournalCsv();
+  };
   document.getElementById("btnImportJournalCsv").onclick = function(){
-    document.getElementById("fileJournalCsv").click();
+    if(requireFull("交易日誌 CSV 匯入")) document.getElementById("fileJournalCsv").click();
   };
   document.getElementById("fileJournalCsv").addEventListener("change", function(){
     readFile(this, importJournalCsv);
