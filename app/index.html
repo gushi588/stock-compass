@@ -510,7 +510,7 @@ table.cmp .no{color:var(--faint)}
       </div>
       <div>
         <h1>台股美股觀察清單</h1>
-        <p>單機版 v1.x・離線可用・手動輸入價格</p>
+        <p>備援線上版 v1.x・每日名單自動同步・手動輸入價格</p>
       </div>
     </div>
     <div class="top-actions">
@@ -527,7 +527,8 @@ table.cmp .no{color:var(--faint)}
 
   <!-- ================= 觀察清單 ================= -->
   <section id="tab-watch">
-    <div class="note" style="margin-bottom:14px">單機版沒有即時報價：請在每檔卡片手動輸入現價，或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
+    <div class="note" style="margin-bottom:14px">每日名單開啟時自動同步（台股＋美股最新批次）；沒有即時報價，請在每檔卡片手動輸入現價，或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
+    <div class="note blue" id="dailySyncNote" style="margin-bottom:14px">每日名單同步中…</div>
     <div class="stats" id="watchStats"></div>
     <div class="toolbar">
       <div class="seg" role="tablist" aria-label="市場">
@@ -762,6 +763,7 @@ function defaultState(){
     stocks:sampleStocks(),
     trades:[],
     manualPrices:{},
+    dailySync:{batches:{},lastSyncAt:null},
     settings:{purchaseUrl:"",newsletterUrl:"",gumroadProductId:""},
     deviceName:null,
     license:{mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:2,activationUsage:null,revalidateRequired:false}
@@ -777,6 +779,8 @@ function load(){
     if(!Array.isArray(s.stocks)) s.stocks = d.stocks;
     if(!Array.isArray(s.trades)) s.trades = [];
     if(!s.manualPrices) s.manualPrices = {};
+    if(!s.dailySync || typeof s.dailySync!=="object") s.dailySync = {batches:{},lastSyncAt:null};
+    if(!s.dailySync.batches) s.dailySync.batches = {};
     var oldSettings = s.settings || {};
     s.settings = { purchaseUrl:oldSettings.purchaseUrl || "",
                    newsletterUrl:oldSettings.newsletterUrl || "",
@@ -910,6 +914,7 @@ function renderMorningBrief(){
       "<span class='bname'>" + esc(s.name) + "</span>" +
       "<span class='tag'>" + (s.market === "US" ? "美股" : "台股") + "</span>" +
       (s.sample ? "<span class='tag sample'>範例</span>" : "") +
+      (s.daily ? "<span class='tag'>每日名單</span>" : "") +
       "<span class='status st-" + st.key + "'>" + esc(st.label) + "</span>" +
       "<span class='bconf'>信心 " + Math.max(0, Math.min(100, s.confidence||0)) + " / 100</span></div>";
   }).join("");
@@ -1335,6 +1340,7 @@ function showSplash(){
   if(compare) compare.classList.toggle("hidden", ls === "full");
   renderCountdown();
   renderMorningBrief();
+  renderDailySyncNote();
   document.getElementById("app").classList.add("hidden");
   document.getElementById("splash").classList.remove("hidden");
   window.scrollTo({top:0});
@@ -1436,6 +1442,7 @@ function renderStocks(){
         "<span class='tag style'>"+esc(s.style||"未分類")+"</span>"+
         "<span class='tag'>"+(s.market==="US"?"美股 USD":"台股 TWD")+"</span>"+
         (s.sample?"<span class='tag sample'>範例資料・非行情</span>":"")+
+        (s.daily?"<span class='tag'>每日名單 #"+esc(s.rank||"")+"・"+esc(s.dailyDate||"")+"</span>":"")+
         "</div></div>"+
         "<span class='status st-"+st.key+"'>"+esc(st.label)+"</span></div>"+
       "<div class='price-row'><label for='px-"+s.id+"'>現價（手動）</label>"+
@@ -1533,7 +1540,7 @@ function stockForm(id){
     if(data.buyLow!=null && data.buyHigh!=null && data.buyLow>data.buyHigh){
       toast("設定目標區下緣不可大於上緣"); return;
     }
-    if(s){ Object.assign(s, data); delete s.sample; }
+    if(s){ Object.assign(s, data); delete s.sample; delete s.daily; delete s.dailyDate; delete s.rank; }
     else state.stocks.push(Object.assign({id:uid()}, data));
     ui.market = data.market;
     save(); closeModal(); renderAll();
@@ -1948,6 +1955,92 @@ function clearSamples(){
   });
 }
 
+
+/* ---------------- 每日名單同步（備援版） ----------------
+   開啟時讀取同目錄 daily.json（GitHub Pages）；下載的單機檔改讀
+   官方備援網址。只取代標記 daily 的股票：使用者自加標的（編輯過
+   的每日名單會轉為自有）、交易日誌、設定、授權與手動現價都不受影響。
+   離線或讀取失敗時保留本機上次名單，不清空。 */
+var DAILY_URLS = ["daily.json", "https://gushi588.github.io/stock-compass/app/daily.json"];
+function renderDailySyncNote(msg){
+  var el = document.getElementById("dailySyncNote");
+  if(!el) return;
+  var b = (state.dailySync && state.dailySync.batches) || {};
+  var parts = [];
+  if(b.TW) parts.push("台股 " + b.TW.date + "（" + b.TW.count + " 檔）");
+  if(b.US) parts.push("美股 " + b.US.date + "（" + b.US.count + " 檔）");
+  var concl = [b.TW && b.TW.conclusion, b.US && b.US.conclusion].filter(Boolean);
+  el.innerHTML = (parts.length
+      ? "📋 每日名單已同步：" + esc(parts.join("・")) + "。信心分數非回測勝率、非獲利保證。"
+      : "📋 尚未同步每日名單（連網開啟即可自動同步；離線時保留本機資料）。") +
+    (msg ? "<br>" + esc(msg) : "") +
+    concl.map(function(c){ return "<br>・" + esc(c); }).join("") +
+    "<br><button type='button' class='btn small' id='btnSyncDaily' style='margin-top:8px'>立即同步名單</button>";
+  var btn = document.getElementById("btnSyncDaily");
+  if(btn) btn.onclick = function(){ syncDaily(true); };
+}
+function applyDaily(data){
+  if(!data || !Array.isArray(data.batches) || !data.batches.length) return 0;
+  var changed = 0;
+  data.batches.forEach(function(batch){
+    if(!batch || (batch.market!=="TW" && batch.market!=="US") ||
+       !Array.isArray(batch.stocks) || !batch.stocks.length) return;
+    var prev = state.dailySync.batches[batch.market];
+    if(prev && prev.date === batch.date && prev.updatedAt === data.updatedAt) return;
+    /* 保留使用者在舊每日名單上輸入的現價 */
+    var keepPrice = {};
+    state.stocks.forEach(function(s){
+      if(s.daily && s.market===batch.market && s.currentPrice!=null &&
+         s.currentPrice !== s.refPrice) keepPrice[s.code] = s.currentPrice;
+    });
+    /* 只移除該市場舊每日名單與範例資料，自有標的不動 */
+    state.stocks = state.stocks.filter(function(s){
+      return !(s.sample || (s.daily && s.market===batch.market));
+    });
+    var fresh = batch.stocks.map(function(s){
+      return { id:uid(), market:batch.market, code:String(s.code||""), name:String(s.name||""),
+        style:STYLES.indexOf(s.style)>=0 ? s.style : "穩健",
+        refPrice:num(s.refPrice), watchLow:num(s.watchLow), watchHigh:num(s.watchHigh),
+        buyLow:num(s.buyLow), buyHigh:num(s.buyHigh),
+        confidence:Math.max(0,Math.min(100,num(s.confidence)||0)),
+        trigger:String(s.trigger||""), stopLoss:num(s.stopLoss),
+        reason:String(s.reason||""), risk:String(s.risk||""),
+        currentPrice:(keepPrice[s.code]!=null ? keepPrice[s.code] : num(s.refPrice)),
+        daily:true, dailyDate:batch.date, rank:s.rank||null };
+    }).filter(function(s){ return s.code; });
+    /* 每日名單排最前（試用版前 3 檔即台股前三名），自有標的在後 */
+    var own = state.stocks;
+    state.stocks = (batch.market==="TW" ? fresh.concat(own) : own.concat(fresh));
+    state.dailySync.batches[batch.market] =
+      { date:batch.date, count:fresh.length, conclusion:String(batch.conclusion||"").slice(0,400),
+        updatedAt:data.updatedAt||null };
+    changed += fresh.length;
+  });
+  if(changed){ state.dailySync.lastSyncAt = Date.now(); save(); }
+  return changed;
+}
+function syncDaily(manual){
+  var urls = DAILY_URLS.slice();
+  if(location.protocol !== "http:" && location.protocol !== "https:") urls = [DAILY_URLS[1]];
+  var bust = "?t=" + Date.now();
+  function attempt(i){
+    if(i >= urls.length){
+      renderDailySyncNote("本次未能連線同步，顯示的是本機保留的名單。");
+      if(manual) toast("名單同步失敗：請確認網路後再試");
+      return;
+    }
+    fetch(urls[i] + bust, {cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(data){
+      var n = applyDaily(data);
+      renderAll(); renderDailySyncNote();
+      if(manual) toast(n ? "每日名單已更新（" + n + " 檔）" : "每日名單已是最新");
+    }).catch(function(){ attempt(i+1); });
+  }
+  attempt(0);
+}
+
 /* ---------------- 分頁 ---------------- */
 function switchTab(tab){
   if(tab === "journal" && !requireFull("交易日誌")) return;
@@ -2131,6 +2224,7 @@ function init(){
     else hideSplash();
   }catch(e){}
   try{ renderAll(); }catch(e){}
+  try{ syncDaily(false); }catch(e){}
   /* 試用倒數每秒更新（啟動頁倒數框＋清單上方提醒同步） */
   setInterval(renderCountdown, 1000);
   /* Gumroad 序號定期驗證（increment=false 不計次）：開啟時距上次驗證超過 24 小時（或寬限到期）即驗證，之後每 6 小時一次 */
