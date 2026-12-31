@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="https://gushi588.github.io/stock-compass/app/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://gushi588.github.io/stock-compass/app/apple-touch-icon.png">
 <link rel="manifest" href="https://gushi588.github.io/stock-compass/app/manifest.webmanifest">
@@ -513,7 +515,7 @@ table.cmp .no{color:var(--faint)}
           <tr><td>CSV 匯入匯出・列印 PDF</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> Excel 可直接開啟</td></tr>
           <tr><td>JSON 備份還原</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 換裝置不遺失</td></tr>
           <tr><td>使用期限</td><td>3 天，到期鎖定</td><td><span class="yes">✓</span> v1.x 永久使用含小修復</td></tr>
-          <tr><td>啟用方式</td><td>免序號</td><td>Gumroad 序號，買斷後無啟用次數上限，可在自己的多台裝置使用，離線寬限 7 天</td></tr>
+          <tr><td>啟用方式</td><td>免序號</td><td>Gumroad 序號，買斷後無啟用次數上限，可在自己的多台裝置使用，每 7 天連網開啟時自動重新驗證</td></tr>
         </tbody>
       </table>
       <div class="cmp-cta">
@@ -592,7 +594,7 @@ table.cmp .no{color:var(--faint)}
     <div id="previewHint" class="note hidden" style="margin-bottom:12px"><b>按鈕點了沒反應？</b>你可能正在 Unzip／檔案預覽畫面開啟，預覽模式不會執行程式、也無法啟用序號。iPhone／iPad 若「打開方式」沒有 Safari（iOS 系統限制），請改用 Safari 開啟官方線上版 https://gushi588.github.io/stock-compass/app/ 輸入同一組序號啟用；不要直接在預覽畫面操作。</div>
     <noscript><div class="note" style="margin-bottom:12px"><b>目前的開啟方式不執行程式。</b>iPhone／iPad 請改用 Safari 開啟官方線上版 https://gushi588.github.io/stock-compass/app/ ；不要在 Unzip／檔案預覽畫面操作。</div></noscript>
     <p class="sub">⚠️ iPhone／iPad 備註：受 iOS／iPadOS 系統限制，部分版本「檔案」App 解壓後，HTML 檔的「打開方式」只會出現「快速查看」（預覽）或其他 App，沒有 Safari 可選；預覽畫面按鈕不會反應、也無法啟用序號，這不是序號或軟體故障。iPhone／iPad 請直接用 Safari 開啟官方線上版 <b>https://gushi588.github.io/stock-compass/app/</b>，輸入同一組買斷序號即可解鎖完整功能（無啟用次數上限），並可加入主畫面。單機版 zip 主要供電腦（Windows／Mac）與 Android 備份使用。</p>
-    <p class="sub" id="splashLicenseNote">序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 7 天。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。</p>
+    <p class="sub" id="splashLicenseNote">序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，之後每 7 天連網開啟時自動重新驗證（不需重輸序號）。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。</p>
   </div>
 </div>
 
@@ -706,12 +708,12 @@ table.cmp .no{color:var(--faint)}
         <button class="btn" id="btnValidateLicense">立即連網驗證</button>
         <button class="btn danger" id="btnDeactivateLicense">移除本裝置授權</button>
       </div>
-      <p class="sub" style="margin-top:10px">雲端序號經 Gumroad License API 驗證。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。「移除本裝置授權」只清掉這台裝置的授權狀態，不影響你的購買權益，之後隨時可再輸入同一組序號啟用。啟用後離線寬限 7 天，之後需連網重新驗證。</p>
+      <p class="sub" style="margin-top:10px">雲端序號經 Gumroad License API 驗證。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。「移除本裝置授權」只清掉這台裝置的授權狀態，不影響你的購買權益，之後隨時可再輸入同一組序號啟用。每 7 天連網開啟時自動重新驗證（不需重輸序號）；到期暫時無法連線時另寬限 7 天。</p>
     </div>
 
     <div class="panel">
       <h2>資料備份與還原</h2>
-      <p class="sub">資料只存在這台裝置的瀏覽器（localStorage）。清除瀏覽器資料或換裝置前，請先匯出 JSON 備份；換裝置可直接輸入同一組序號啟用，無啟用次數上限。</p>
+      <p class="sub">資料只存在這台裝置的瀏覽器（localStorage）。清除瀏覽器資料或換裝置前，請先匯出 JSON 備份（備份檔不含完整序號）；換裝置還原後重新輸入同一組序號啟用，無啟用次數上限。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="btnExportBackup">匯出備份 JSON</button>
         <button class="btn" id="btnImportBackup">還原備份 JSON</button>
@@ -733,7 +735,7 @@ table.cmp .no{color:var(--faint)}
         3. <b>開啟軟體（電腦）：</b>雙擊「台股美股觀察清單單機版.html」即可。<br>
         4. <b>開啟軟體（iPhone／iPad 重要備註）：</b>受 iOS／iPadOS 系統限制，部分版本「檔案」App 解壓後，HTML 檔的「打開方式」只會出現「快速查看」（預覽）或其他 App，沒有 Safari 可選；預覽畫面按鈕不會反應、也無法啟用序號，這不是序號或軟體故障。iPhone／iPad 請直接用 Safari 開啟官方線上版 <b>https://gushi588.github.io/stock-compass/app/</b>，輸入同一組買斷序號即可解鎖完整功能（無啟用次數上限），並可加入主畫面。單機版 zip 主要供電腦（Windows／Mac）與 Android 備份使用。<br>
         5. <b>加入主畫面：</b>在 Safari 開啟後點下方分享圖示 ⬆️ →「加入主畫面」，以後從桌面圖示點開，不用再找檔案。<br>
-        6. <b>啟用：</b>在啟動畫面整串貼上訂單信的序號（勿多加空格），點「啟用序號」；首次啟用需連網，買斷序號無啟用次數上限，可在自己的多台裝置使用，啟用後離線寬限 7 天。<br>
+        6. <b>啟用：</b>在啟動畫面整串貼上訂單信的序號（勿多加空格），點「啟用序號」；首次啟用需連網，買斷序號無啟用次數上限，可在自己的多台裝置使用，每 7 天連網開啟時自動重新驗證。<br>
         7. 啟用問題請加 LINE 官方帳號 @ebu2381r，附上購買 Email 與錯誤畫面截圖（序號勿公開傳送）。
       </p>
     </div>
@@ -741,7 +743,7 @@ table.cmp .no{color:var(--faint)}
     <div class="panel">
       <h2>使用說明</h2>
       <p class="sub" style="line-height:1.9">
-        1. 取得軟體檔案後，用任何瀏覽器開啟即可使用；Gumroad 序號首次啟用需連網，之後離線寬限 7 天；買斷序號無啟用次數上限。<br>
+        1. 取得軟體檔案後，用任何瀏覽器開啟即可使用；Gumroad 序號首次啟用需連網，之後每 7 天連網開啟時自動重新驗證；買斷序號無啟用次數上限。<br>
         2. 觀察清單：新增股票後填觀察／設定目標區與設定警示線，平時只要更新卡片上的「現價」，狀態會自動判斷。<br>
         3. CSV 匯入：先匯出一次當範本，照欄位填好再匯入；檔案為 UTF-8（Excel 可直接開）。<br>
         4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價手動輸入。<br>
@@ -815,7 +817,7 @@ var TRIAL_DAYS = 3, TRIAL_LIMIT = 5, TRIAL_OWN_LIMIT = 3, TRIAL_TRADE_LIMIT = 3;
 var GUMROAD_CONFIG = { productId:"qK2TKhj-OXzJIKP72qwhhg==",
                        purchaseUrl:"https://4974212738028.gumroad.com/l/soogge",
                        newsletterUrl:"",
-                       offlineGraceDays:7 };
+                       revalidateDays:7, offlineGraceDays:7 };
 var DISCLAIMER = "本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧";
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
@@ -1110,6 +1112,7 @@ function gumroadConfig(){
     productId:String(GUMROAD_CONFIG.productId || "").trim(),
     purchaseUrl:String(GUMROAD_CONFIG.purchaseUrl || "").trim(),
     newsletterUrl:String(GUMROAD_CONFIG.newsletterUrl || "").trim(),
+    revalidateDays:GUMROAD_CONFIG.revalidateDays || 7,
     offlineGraceDays:GUMROAD_CONFIG.offlineGraceDays || 7
   };
 }
@@ -1262,7 +1265,15 @@ function activateSerial(raw){
   })
   .then(function(ok){ setActivateBusy(false); return ok; });
 }
+var licenseValidationInFlight = null;
+function licenseRevalidationDue(){
+  if(state.license.licenseType !== "gumroad" || state.license.mode !== "full") return false;
+  var last = state.license.lastValidatedAt || state.license.activatedAt || 0;
+  return !!state.license.revalidateRequired ||
+    Date.now() - last >= gumroadConfig().revalidateDays * 86400000;
+}
 function validateCloudLicense(manual){
+  if(licenseValidationInFlight) return licenseValidationInFlight;
   if(state.license.licenseType !== "gumroad" || state.license.mode !== "full"){
     if(manual) toast("目前不是 Gumroad 雲端序號授權，無需連網驗證");
     return Promise.resolve(false);
@@ -1270,22 +1281,22 @@ function validateCloudLicense(manual){
   var cfg = gumroadConfig();
   function unavailable(msg){
     var last = state.license.lastValidatedAt || state.license.activatedAt || 0;
-    if(Date.now() - last <= cfg.offlineGraceDays * 86400000){
+    if(Date.now() - last <= (cfg.revalidateDays + cfg.offlineGraceDays) * 86400000){
       if(state.license.revalidateRequired){
         state.license.revalidateRequired = false; save(); renderAll();
       }
-      if(manual) toast(msg + "：離線寬限 " + cfg.offlineGraceDays + " 天內可繼續使用");
+      if(manual) toast(msg + "：自動重新驗證到期後另有 " + cfg.offlineGraceDays + " 天寬限，可繼續使用，連網後會自動再驗證");
       return true;
     }
     state.license.revalidateRequired = true;
     save(); renderAll(); showSplash();
-    toast("離線寬限 " + cfg.offlineGraceDays + " 天已到期，請連網後重新驗證序號");
+    toast("序號自動重新驗證與寬限期已到期，請連網後重新驗證序號");
     return false;
   }
   if(!cfg.productId)
     return Promise.resolve(unavailable("Gumroad product_id 尚未設定，暫時無法連網驗證"));
   /* 定期驗證一律 increment_uses_count=false；買斷無啟用次數上限 */
-  return gumroadVerify(state.license.serial, false)
+  licenseValidationInFlight = gumroadVerify(state.license.serial, false)
   .then(function(r){
     if(r.status === 429 || r.status >= 500)
       return unavailable("Gumroad 驗證伺服器暫時無法回應");
@@ -1312,7 +1323,9 @@ function validateCloudLicense(manual){
     return unavailable(typeof navigator !== "undefined" && navigator.onLine === false
       ? "目前裝置離線" : "連線被目前開啟環境封鎖，無法連到 Gumroad（" +
         (err && err.name ? err.name : "network error") + "）");
-  });
+  })
+  .then(function(ok){ licenseValidationInFlight = null; return ok; });
+  return licenseValidationInFlight;
 }
 function deactivateLicense(){
   var lic = state.license;
@@ -1470,7 +1483,7 @@ function showSplash(){
     trialBtn.textContent = "繼續試用（剩 "+trialDaysLeft()+" 天）";
   }else if(ls === "locked"){
     status.className = "note";
-    status.innerHTML = "🔐 離線寬限 7 天已到期，請連網後重新驗證序號即可繼續使用，資料都還保留著。";
+    status.innerHTML = "🔐 序號自動重新驗證與寬限期已到期，請連網後重新驗證序號即可繼續使用，資料都還保留著。";
     trialBtn.textContent = "連網重新驗證序號";
   }else if(ls === "expired"){
     status.className = "note";
@@ -1493,7 +1506,7 @@ function showSplash(){
     var missing = [];
     if(!cfg.productId) missing.push("Gumroad product_id");
     if(!cfg.purchaseUrl) missing.push("購買連結");
-    note.innerHTML = "序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 " +
+    note.innerHTML = "序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，之後每 " + cfg.revalidateDays + " 天連網開啟時自動重新驗證（不需重輸序號）；到期暫時無法連線時另寬限 " +
       cfg.offlineGraceDays + " 天。<b>買斷序號無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。" +
       (missing.length ? "<br><b>尚未設定：" + missing.join("、") +
         "</b>，賣家建商品後於「設定與備份」或程式常數 GUMROAD_CONFIG 填入；填入前雲端序號與購買按鈕無法使用。" : "");
@@ -1964,7 +1977,9 @@ function tradeForm(id){
 /* ---------------- CSV ---------------- */
 function csvEscape(v){
   var s = v==null ? "" : String(v);
-  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  /* 試算表公式注入防護：文字以 = + - @ 或 Tab/CR 開頭時前置單引號，避免 Excel/Sheets 執行 */
+  if(typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
 }
 function toCsv(headers, rows){
   return "\ufeff" + [headers].concat(rows).map(function(r){
@@ -2081,11 +2096,15 @@ function readFile(input, cb){
 
 /* ---------------- 備份 / 下載 / 列印 ---------------- */
 function exportBackup(){
+  /* 安全強化：備份檔不帶完整序號，避免備份外流等同序號外流。
+     還原後在新裝置重新輸入同一組買斷序號即可（無啟用次數上限）。 */
+  var safeState = JSON.parse(JSON.stringify(state));
+  if(safeState.license) safeState.license.serial = null;
   var payload = { app:"twus-watchlist-standalone", version:1,
-    exportedAt:new Date().toISOString(), state:state };
+    exportedAt:new Date().toISOString(), state:safeState };
   downloadFile("觀察清單備份-"+todayStr()+".json",
     JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-  toast("備份 JSON 已匯出，請妥善保存");
+  toast("備份 JSON 已匯出（不含完整序號），請妥善保存");
 }
 function importBackup(text){
   var data;
@@ -2105,7 +2124,20 @@ function importBackup(text){
       state.license.serial = null; state.license.licenseType = null;
       state.license.revalidateRequired = false;
     }
+    if(state.license.mode === "full" && state.license.licenseType === "gumroad"){
+      if(!state.license.serial){
+        /* 新版備份不含序號：還原資料後請重新輸入同一組買斷序號 */
+        state.license.mode = state.license.trialStart ? "trial" : null;
+        state.license.licenseType = null;
+        state.license.revalidateRequired = false;
+      }else{
+        /* 舊版備份即使帶序號，也不信任備份內的驗證時間，立即連網重新驗證 */
+        state.license.lastValidatedAt = null;
+        state.license.revalidateRequired = true;
+      }
+    }
     save(); renderAll(); toast("✅ 備份已還原");
+    if(state.license.mode === "full") validateCloudLicense(false);
   });
 }
 function buildPrintArea(){
@@ -2145,16 +2177,16 @@ function renderSettings(){
   else news.classList.add("hidden");
   var statusEl = document.getElementById("gumroadConfigStatus");
   statusEl.className = "note blue";
-  statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：購買與序號驗證使用內建官方設定。買斷序號無啟用次數上限，離線寬限 " + cfg.offlineGraceDays + " 天。";
+  statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：購買與序號驗證使用內建官方設定。買斷序號無啟用次數上限，每 " + cfg.revalidateDays + " 天連網開啟時自動重新驗證（不需重輸序號），到期暫時無法連線時另寬限 " + cfg.offlineGraceDays + " 天。";
   var ls = licenseState(), info = document.getElementById("licenseInfo");
   if(ls === "full" && state.license.licenseType === "gumroad"){
     var lastV = state.license.lastValidatedAt ? new Date(state.license.lastValidatedAt).toLocaleString("zh-TW") : "—";
     info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(maskSerial(state.license.serial))+"</b>（僅顯示末 4 碼），全部功能解鎖（v1.x 永久使用）。<br>"+
       "本裝置："+esc(state.license.instanceName||"—")+"・買斷序號無啟用次數上限，可在自己的多台裝置使用"+
-      "・上次連網驗證："+esc(lastV)+"（離線寬限 "+cfg.offlineGraceDays+" 天）";
+      "・上次連網驗證："+esc(lastV)+"（每 "+cfg.revalidateDays+" 天自動重新驗證）";
   }
   else if(ls === "full") info.innerHTML = "✅ 正式版已啟用，全部功能解鎖（v1.x 永久使用）。";
-  else if(ls === "locked") info.innerHTML = "🔐 離線寬限 7 天已到期，請連網後按「立即連網驗證」重新驗證序號。";
+  else if(ls === "locked") info.innerHTML = "🔐 序號自動重新驗證與寬限期已到期，請連網後按「立即連網驗證」重新驗證序號。";
   else if(ls === "trial") info.innerHTML = "⏳ 試用版進行中，剩餘 <b>"+trialDaysLeft()+" 天</b>：每日前 "+TRIAL_LIMIT+" 檔、自有 "+ownStockCount()+"/"+TRIAL_OWN_LIMIT+" 檔、日誌 "+state.trades.length+"/"+TRIAL_TRADE_LIMIT+" 筆、搜尋篩選排序開放。輸入序號解鎖全部，資料保留。";
   else if(ls === "expired") info.innerHTML = "⌛ 試用已結束，資料保留中。輸入序號即可解鎖全部。";
   else info.innerHTML = "尚未啟用。開始試用或輸入序號後即可使用。";
@@ -2447,11 +2479,16 @@ function init(){
   try{ syncDaily(false); }catch(e){}
   /* 試用倒數每秒更新（啟動頁倒數框＋清單上方提醒同步） */
   setInterval(renderCountdown, 1000);
-  /* Gumroad 序號定期驗證（increment=false 不計次）：開啟時距上次驗證超過 24 小時（或寬限到期）即驗證，之後每 6 小時一次 */
+  /* Gumroad 序號安全強化（increment=false 不計次、不需重輸序號）：
+     距上次成功驗證滿 7 天後，連網開啟時自動在背景重新驗證；
+     未滿 7 天不重複打 API。到期暫時離線／伺服器忙碌時另寬限 7 天，
+     期間每小時檢查一次、恢復連線（online 事件）立即重試。 */
   if(state.license.licenseType === "gumroad" && state.license.mode === "full"){
-    var lastV = state.license.lastValidatedAt || 0;
-    if(state.license.revalidateRequired || Date.now() - lastV > 86400000) validateCloudLicense(false);
-    setInterval(function(){ validateCloudLicense(false); }, 6*3600000);
+    if(licenseRevalidationDue()) validateCloudLicense(false);
+    setInterval(function(){ if(licenseRevalidationDue()) validateCloudLicense(false); }, 3600000);
+    window.addEventListener("online", function(){
+      if(licenseRevalidationDue()) validateCloudLicense(false);
+    });
   }
 }
 function boot(){

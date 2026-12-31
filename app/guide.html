@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>股市每日指南針｜正確使用手冊・安裝啟用說明</title>
 <meta name="description" content="從 Gumroad 收信、下載、解壓縮、開啟軟體到貼上序號啟用的圖文步驟說明，含手機與電腦分別操作方式與常見問題。">
 <style>
@@ -133,10 +135,10 @@ footer{color:var(--faint);font-size:13px;text-align:center;line-height:1.8;margi
     <h2>正確使用手冊｜買斷消費者請先看</h2></div>
   <div class="callout info"><b>一、日常使用（所有作業系統都一樣）：</b>iPhone／iPad、Android、Windows、Mac，<b>都請用瀏覽器開啟官方線上版 https://gushi588.github.io/stock-compass/app/</b>，輸入同一組買斷序號啟用完整功能。買斷序號<b>無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；手機可加入主畫面、電腦可加入書籤，之後點圖示／書籤開啟即可。</div>
   <ul>
-    <li><b>二、單機版 zip 的用途：</b>它是<b>備份／備援</b>，主要供 Windows／Mac 電腦保存與離線開啟，Android 也可作備份；不是日常使用前必須先解壓安裝的步驟。連網開啟時會同步最新每日名單，離線時保留上次名單；啟用後離線寬限 7 天。請把 zip 與購買信一起保存。</li>
+    <li><b>二、單機版 zip 的用途：</b>它是<b>備份／備援</b>，主要供 Windows／Mac 電腦保存與離線開啟，Android 也可作備份；不是日常使用前必須先解壓安裝的步驟。連網開啟時會同步最新每日名單，離線時保留上次名單；序號每 7 天連網開啟時自動重新驗證（不需重輸序號），到期暫時無法連線時另寬限 7 天。請把 zip 與購買信一起保存。</li>
     <li><b>三、iPhone／iPad 特別注意：</b>不要從「檔案」App 解壓 HTML 來操作。受 iOS／iPadOS 系統限制，「打開方式」可能只有「快速查看」（預覽）或其他 App、沒有 Safari；即使有網路，預覽畫面按鈕也不會反應、無法啟用序號，這不是序號或軟體故障。請改用 Safari 開啟上方官方線上版。</li>
     <li><b>四、同一組序號通用：</b>線上版與單機備份版使用同一組 Gumroad 買斷序號，換裝置直接在新裝置開啟線上版輸入序號，不需解除綁定、不需聯絡賣家重置。</li>
-    <li><b>五、資料保存：</b>自有標的、交易日誌與設定存在各裝置瀏覽器本機，不會自動跨裝置同步；換裝置或清除瀏覽器資料前，請先在設定頁匯出 JSON 備份，再到新裝置匯入。</li>
+    <li><b>五、資料保存：</b>自有標的、交易日誌與設定存在各裝置瀏覽器本機，不會自動跨裝置同步；換裝置或清除瀏覽器資料前，請先在設定頁匯出 JSON 備份（不含完整序號），再到新裝置匯入並重新輸入同一組序號。</li>
     <li><b>六、線上版暫時打不開時：</b>先確認網路並稍後重開；也可改用電腦開啟單機備份版。只要保留購買信與序號，買斷權益不會因暫時無法連線而喪失。</li>
   </ul>
   <p class="muted small">下方步驟 1～5 是收信、保存備份 zip 與啟用的詳細圖解；日常開啟軟體請優先使用官方線上版連結。</p>
@@ -282,7 +284,7 @@ footer{color:var(--faint);font-size:13px;text-align:center;line-height:1.8;margi
     </div>
     <figcaption>圖 4：啟動畫面貼上序號 → 點「啟用序號」</figcaption>
   </figure>
-  <div class="callout ok"><b>啟用規則一次看懂：</b>買斷序號<b>無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。啟用後可離線使用，離線寬限 <b>7 天</b>，之後連網開啟一次即可重新驗證。</div>
+  <div class="callout ok"><b>啟用規則一次看懂：</b>買斷序號<b>無啟用次數上限</b>，可在自己的手機、平板與電腦重複啟用；重裝、換瀏覽器或換裝置都不需聯絡賣家重置。序號每 <b>7 天</b>連網開啟時自動重新驗證（不需重輸序號）；到期暫時離線或伺服器忙碌時另寬限 7 天，連網後會自動再驗證。</div>
   <p class="muted small">還沒買序號想先試？啟動畫面可選免費試用 3 天：每日名單前 5 檔、搜尋／篩選／排序、自加 3 檔、交易日誌 3 筆、6 張教學圖卡都能用，第一次進入還有 1 分鐘新手導覽；完整 20 檔名單、不限標的與日誌、CSV 與備份需序號解鎖，試用資料購買後保留。</p>
 </section>
 
@@ -292,7 +294,7 @@ footer{color:var(--faint);font-size:13px;text-align:center;line-height:1.8;margi
     <h2><span class="where">啟用成功後</span>開始使用</h2></div>
   <ul>
     <li><b>價格手動輸入：</b>單機版沒有即時報價。在每檔卡片輸入現價，或用 CSV 匯入更新，狀態（觀察區／設定目標區等）會自動判斷。紅色為上漲、綠色為下跌，依台股習慣顯示。</li>
-    <li><b>資料存在本機：</b>你的清單只存在這台裝置的瀏覽器裡。清除瀏覽器資料或換裝置前，先到「設定與備份」匯出 JSON 備份。</li>
+    <li><b>資料存在本機：</b>你的清單只存在這台裝置的瀏覽器裡。清除瀏覽器資料或換裝置前，先到「設定與備份」匯出 JSON 備份（備份檔不含完整序號，還原後重新輸入同一組序號）。</li>
     <li><b>每次開啟：</b>從同一個 HTML 檔案、同一台裝置的同一個瀏覽器開啟，資料與啟用狀態才會延續。</li>
     <li><b>新手導覽：</b>第一次開始試用或啟用正式版會自動出現 6 步導覽，帶你看名單、輸入現價、搜尋加標的、記交易日誌與看教學圖卡；之後可點畫面上方「🧭 新手導覽」重看。</li>
   </ul>
@@ -321,11 +323,11 @@ footer{color:var(--faint);font-size:13px;text-align:center;line-height:1.8;margi
   </details>
   <details>
     <summary>換手機／電腦，資料和啟用怎麼辦？</summary>
-    <p>舊裝置先到「設定與備份」匯出 JSON 備份，新裝置開啟軟體、貼同一組序號啟用（無啟用次數上限）後匯入備份即可。清除瀏覽器資料前也請先備份，否則本機資料會消失。</p>
+    <p>舊裝置先到「設定與備份」匯出 JSON 備份（備份檔不含完整序號，還原後重新輸入同一組序號），新裝置開啟軟體、貼同一組序號啟用（無啟用次數上限）後匯入備份即可。清除瀏覽器資料前也請先備份，否則本機資料會消失。</p>
   </details>
   <details>
     <summary>一定要連網才能用嗎？</summary>
-    <p>首次啟用需連網驗證；啟用後可離線使用，離線寬限 7 天，之後連網開啟一次重新驗證即可；買斷序號無啟用次數上限。</p>
+    <p>首次啟用需連網驗證；序號每 7 天連網開啟時自動重新驗證（不需重輸序號），到期暫時無法連線時另寬限 7 天；買斷序號無啟用次數上限。</p>
   </details>
   <details>
     <summary>為什麼沒有即時股價？</summary>
