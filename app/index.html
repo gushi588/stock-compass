@@ -401,6 +401,8 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
 .enh-posbar{height:8px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden}
 .enh-posbar i{position:absolute;top:0;bottom:0;background:var(--amber);opacity:.75}
 .enh-posbar em{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--blue)}
+.vc-row{display:flex;gap:10px;justify-content:space-between;align-items:baseline;font-size:13.5px;padding:3px 0}
+.vc-k{color:var(--faint);white-space:nowrap}.vc-v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;line-height:1.55}
 .teach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr));gap:14px}
 .teach-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
 .teach-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -4421,8 +4423,110 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，熱力圖自動更新完整 20 檔每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新</td></tr><tr><td>報價走勢圖與同步方式</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片走勢圖；報價同步自己選：每日收盤自動（預設免費）／盤中報價（自備 FinMind token，訂閱費另付 FinMind）／手動模式，手動覆寫永遠保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗，輸入代碼自動套入名稱</td><td>✓ 不限筆數，含損益與個人紀錄勝率；代碼自動套入名稱，可手動修改保留</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。卡片估值／籌碼檢查會自動代入公開資料（台股本益比／殖利率／淨值比與法人買賣超／融資餘額，美股市值／產業），免手動查證；公開源缺值時誠實標示，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，熱力圖自動更新完整 20 檔每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新；卡片估值／籌碼檢查自動代入公開資料，免手動查證</td></tr><tr><td>報價走勢圖與同步方式</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片走勢圖；報價同步自己選：每日收盤自動（預設免費）／盤中報價（自備 FinMind token，訂閱費另付 FinMind）／手動模式，手動覆寫永遠保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗，輸入代碼自動套入名稱</td><td>✓ 不限筆數，含損益與個人紀錄勝率；代碼自動套入名稱，可手動修改保留</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;document.getElementById("helpTheme").onclick=openThemePicker;}
+
+/* ===== 估值／籌碼自動代入：卡片開啟即查 FinMind 公開資料，免手動查證 =====
+   台股：本益比／殖利率／淨值比（TaiwanStockPER）＋法人買賣超／融資融券；
+   美股：市值／產業（USStockInfo），法人籌碼公開源未提供就誠實標示。
+   結果快取本機 6 小時、分批查詢避免資料源壅塞；讀不到顯示友善訊息不留白。
+   試用版顯示鎖定誘因，正式版自動代入。缺值不編造。 */
+var vcCache={},vcQueue=[],vcActive=0,vcQueued={},vcFailAt={};
+try{var _vc=JSON.parse(localStorage.getItem("twus-vc-cache-v1")||"{}");
+ Object.keys(_vc).forEach(function(k){if(_vc[k]&&Date.now()-_vc[k].at<21600000)vcCache[k]=_vc[k];});}catch(e){}
+function vcKey(s){return s.market+":"+String(s.code).toUpperCase();}
+function vcSave(){try{localStorage.setItem("twus-vc-cache-v1",JSON.stringify(vcCache));}catch(e){}}
+function vcLots(v){if(v==null)return "待補";var n=Math.round(v/1000);
+ return "<span class='"+(n>0?"up":n<0?"down":"")+"'>"+(n>0?"+":"")+n.toLocaleString()+" 張</span>";}
+function vcPaintCard(card,s){
+ var val=card.querySelector("[data-vc-val]"),chip=card.querySelector("[data-vc-chip]");
+ if(!val||!chip)return;
+ if(!isFull()){val.innerHTML="🔒 正式版自動代入";chip.innerHTML="🔒 正式版自動代入";return;}
+ var c=vcCache[vcKey(s)];
+ if(c){val.innerHTML=c.val;chip.innerHTML=c.chip;return;}
+ val.textContent="自動查詢中…";chip.textContent="自動查詢中…";
+ vcObserve(card,s);
+}
+var vcObserver=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
+ es.forEach(function(e){if(e.isIntersecting){vcObserver.unobserve(e.target);
+  var s=state.stocks.find(function(x){return x.id===e.target.dataset.id;});
+  if(s)vcEnqueue(s);}});},{rootMargin:"500px"}):null;
+function vcObserve(card,s){
+ var k=vcKey(s);
+ if(vcCache[k]||vcQueued[k])return;
+ if(vcFailAt[k]&&Date.now()-vcFailAt[k]<300000){vcPaintFail(s);return;}
+ if(vcObserver)vcObserver.observe(card);else vcEnqueue(s);
+}
+function vcEnqueue(s){
+ var k=vcKey(s);
+ if(vcCache[k]||vcQueued[k])return;
+ if(vcFailAt[k]&&Date.now()-vcFailAt[k]<300000)return;
+ vcQueued[k]=1;vcQueue.push(s);vcPump();
+}
+function vcPump(){
+ while(vcActive<3&&vcQueue.length){
+  var s=vcQueue.shift();vcActive++;
+  vcFetch(s).then(function(){vcActive--;delete vcQueued[vcKey(s)];vcPump();},
+   function(){vcActive--;delete vcQueued[vcKey(s)];vcPump();});
+ }
+}
+function vcPaintAll(s){
+ document.querySelectorAll("#stockGrid .card").forEach(function(card){
+  var x=state.stocks.find(function(y){return y.id===card.dataset.id;});
+  if(x&&vcKey(x)===vcKey(s))vcPaintCard(card,x);});
+}
+function vcPaintFail(s){
+ document.querySelectorAll("#stockGrid .card").forEach(function(card){
+  var x=state.stocks.find(function(y){return y.id===card.dataset.id;});
+  if(!x||vcKey(x)!==vcKey(s))return;
+  var val=card.querySelector("[data-vc-val]"),chip=card.querySelector("[data-vc-chip]");
+  if(val)val.textContent="暫時讀不到公開資料，稍後重開自動再查";
+  if(chip)chip.textContent="暫時讀不到公開資料，稍後重開自動再查";});
+}
+function vcFetch(s){
+ var code=String(s.code).toUpperCase(),isUS=s.market==="US";
+ var jobs=isUS?[srFetch("USStockInfo",code,30)]
+  :[srFetch("TaiwanStockPER",code,30),
+    srFetch("TaiwanStockInstitutionalInvestorsBuySell",code,14),
+    srFetch("TaiwanStockMarginPurchaseShortSale",code,14)];
+ return Promise.all(jobs).then(function(res){
+  var val="",chip="";
+  if(isUS){
+   var info=(res[0]||[])[0]||{};
+   if(!info.MarketCap&&!info.Subsector)throw new Error("empty");
+   val="市值 "+(info.MarketCap?srF(info.MarketCap/1e9,1)+" 十億美元":"待補")+
+    (info.Subsector?"・"+esc(info.Subsector):"");
+   chip="公開源未提供法人籌碼（已自動查詢）";
+  }else{
+   var perRows=res[0]||[],inst=res[1]||[],margin=res[2]||[];
+   if(!perRows.length&&!inst.length&&!margin.length)throw new Error("empty");
+   var per=perRows.length?perRows[perRows.length-1]:null;
+   var parts=[];
+   if(per&&per.PER>0)parts.push("本益比 "+srF(per.PER)+" 倍");
+   if(per&&per.dividend_yield!=null)parts.push("殖利率 "+srF(per.dividend_yield)+"%");
+   if(per&&per.PBR>0)parts.push("淨值比 "+srF(per.PBR)+" 倍");
+   val=parts.length?parts.join("・")+(per&&per.date?"（"+esc(per.date)+"）":"")
+    :"公開源暫無估值資料（已自動查詢）";
+   var cparts=[];
+   if(inst.length){
+    var latest=inst[inst.length-1].date,net={};
+    inst.filter(function(r){return r.date===latest;}).forEach(function(r){
+     net[r.name]=(net[r.name]||0)+(Number(r.buy)||0)-(Number(r.sell)||0);});
+    cparts.push("外資 "+vcLots(net.Foreign_Investor),
+     "投信 "+vcLots(net.Investment_Trust),
+     "自營 "+vcLots((net.Dealer_self||0)+(net.Dealer_Hedging||0)));
+    if(margin.length){var mg=margin[margin.length-1];
+     cparts.push("融資餘額 "+srF(mg.MarginPurchaseTodayBalance,0)+" 張");}
+    chip=cparts.join("・")+"（"+esc(latest)+"）";
+   }else if(margin.length){
+    var mg2=margin[margin.length-1];
+    chip="融資餘額 "+srF(mg2.MarginPurchaseTodayBalance,0)+" 張・融券餘額 "+
+     srF(mg2.ShortSaleTodayBalance,0)+" 張（"+esc(mg2.date||"")+"）";
+   }else chip="公開源暫無籌碼資料（已自動查詢）";
+  }
+  vcCache[vcKey(s)]={at:Date.now(),val:val,chip:chip};vcSave();vcPaintAll(s);
+ }).catch(function(){vcFailAt[vcKey(s)]=Date.now();vcPaintFail(s);});
+}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
  var lo=s.stopLoss!=null?s.stopLoss:s.watchLow,hi=s.watchHigh;var pos="";
@@ -4431,9 +4535,10 @@ function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(f
   var mark=cur==null?"":"<em style='left:"+Math.max(0,Math.min(100,(cur-lo)/(hi-lo)*100))+"%'></em>";
   pos="<div class='enh-advanced'><div class='enh-small'>區間位置（警示線→觀察上緣，黃段為目標區）</div><div class='enh-posbar'><i style='left:"+left+"%;width:"+width+"%'></i>"+mark+"</div></div>";}
  var div=document.createElement("div");div.innerHTML=pos+"<div class='kv enh-advanced'><span class='k'>自選分組</span><span class='v'>"+esc(s.group||"未分組")+"</span>"+
- "<span class='k'>估值檢查</span><span class='v'>待補（手動查證）</span><span class='k'>籌碼檢查</span><span class='v'>待補（手動查證）</span>"+
- "<span class='k'>技術狀態提示</span><span class='v'>"+esc(stockStatus(s).label)+"</span></div>";
- card.insertBefore(div,card.querySelector(".foot"));
+ "<span class='k'>技術狀態提示</span><span class='v'>"+esc(stockStatus(s).label)+"</span></div>"+
+ "<div class='vc-row enh-advanced'><span class='vc-k'>估值檢查（自動代入）</span><span class='vc-v' data-vc-val>自動查詢中…</span></div>"+
+ "<div class='vc-row enh-advanced'><span class='vc-k'>籌碼檢查（自動代入）</span><span class='vc-v' data-vc-chip>自動查詢中…</span></div>";
+ card.insertBefore(div,card.querySelector(".foot"));vcPaintCard(card,s);
  var foot=card.querySelector(".foot");
  var share=document.createElement("button");share.className="btn small";share.textContent="分享";
  share.onclick=function(){copyText(s.code+" "+s.name+"｜信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)+"\n內容僅供參考，非投資建議。\nhttps://gushi588.github.io/stock-compass/app/")};
