@@ -181,7 +181,7 @@ textarea.keys{min-height:170px;resize:vertical}
 .print-only{display:none}
 @media print{
   body{background:#fff;color:#111;padding:0}
-  header.top,nav.tabs,.bottom-nav,.toolbar,.no-print,#toast,#splash,.card .foot,.trade .acts{display:none!important}
+  header.top,nav.tabs,.bottom-nav,.toolbar,.no-print,#toast,#splash,#modalRoot,.card .foot,.trade .acts{display:none!important}
   .wrap{max-width:none;padding:0}
   .panel,.card,.stat,.trade{border-color:#bbb;background:#fff;color:#111;break-inside:avoid}
   .sub,.name,.kv .k,.stat .k,footer.legal{color:#444}
@@ -306,6 +306,26 @@ table.cmp .no{color:var(--faint)}
 .cmp-cta .price b{color:var(--amber2);font-size:19px}
 .cmp-cta .price s{color:var(--faint)}
 .cmp-cta .btn{flex:1 1 190px;padding:12px;font-size:15px}
+/* ---------- 新手導覽 ---------- */
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tour-kicker{color:var(--amber2);font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.tour-dots{display:flex;gap:6px}
+.tour-dots i{width:8px;height:8px;border-radius:99px;background:#2b3d61}
+.tour-dots i.on{width:24px;background:var(--amber)}
+.tour-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:29px;
+  background:linear-gradient(145deg,#22355e,#101b31);border:1px solid var(--line);margin-bottom:13px}
+.tour-body{color:#c6d3ea;font-size:14.5px;line-height:1.75}
+.tour-body p{margin:0 0 10px}
+.tour-points{display:grid;gap:8px;margin:13px 0}
+.tour-point{display:flex;gap:9px;align-items:flex-start;background:#0b1425;border:1px solid var(--line);
+  border-radius:11px;padding:10px 12px;color:#c6d3ea;font-size:13.5px}
+.tour-point b{color:var(--text)}
+.tour-check{color:#5fe3b3;font-weight:900;flex:none}
+.tour-example{border:1px solid #5a4a22;background:#1d1809;color:#ecd9a8;border-radius:11px;
+  padding:11px 13px;font-size:13.5px;margin:12px 0}
+.tour-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.tour-actions .spacer{flex:1}
+@media(max-width:560px){.tour-actions .btn{flex:1 1 auto}.tour-actions .spacer{display:none}}
 @media(max-width:560px){
   table.cmp{font-size:12.5px}
   table.cmp th,table.cmp td{padding:8px 6px}
@@ -341,7 +361,7 @@ table.cmp .no{color:var(--faint)}
     </div>
     <p class="sub" style="margin-top:12px">
       <b style="color:var(--text)">版本邊界：</b>v1.x 永久使用，含 v1 系列小修復；未來大版本（v2）為優惠升級，不承諾終身免費更新。
-      <b style="color:var(--text)">試用：</b>免費試用 3 天：可檢視每日名單前 5 檔、搜尋／篩選／排序、輸入現價看設定價位狀態、自加 3 檔自己的標的、記 3 筆交易日誌、看 6 張教學圖卡。完整每日名單（台股＋美股共 20 檔）、不限標的與日誌、CSV 與備份需序號解鎖；試用期建立的資料購買後完整保留。
+      <b style="color:var(--text)">試用：</b>免費試用 3 天：可檢視每日名單前 5 檔、搜尋／篩選／排序、輸入現價看設定價位狀態、自加 3 檔自己的標的、記 3 筆交易日誌、看 6 張教學圖卡，第一次進入還會有 1 分鐘新手導覽。完整每日名單（台股＋美股共 20 檔）、不限標的與日誌、CSV 與備份需序號解鎖；試用期建立的資料購買後完整保留。
     </p>
 
     <div id="splashStatus" class="note blue hidden" style="margin-bottom:12px"></div>
@@ -586,6 +606,7 @@ table.cmp .no{color:var(--faint)}
     <div class="top-actions">
       <span class="badge" id="licenseBadge">未啟用</span>
       <button type="button" class="btn small primary" id="btnHome">⌂ 首頁</button>
+      <button type="button" class="btn small ghost" id="btnTour">🧭 新手導覽</button>
       <button type="button" class="btn small ghost" id="btnShowSplash">啟動畫面</button>
     </div>
   </header>
@@ -721,8 +742,10 @@ table.cmp .no{color:var(--faint)}
         3. CSV 匯入：先匯出一次當範本，照欄位填好再匯入；檔案為 UTF-8（Excel 可直接開）。<br>
         4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價手動輸入。<br>
         5. 列印／PDF：按「列印 / PDF」整理版面後，用瀏覽器列印功能（Ctrl+P／⌘P）另存為 PDF。<br>
-        6. 版本邊界：v1.x 永久使用含小修復；v2 大版本優惠升級。
+        6. 版本邊界：v1.x 永久使用含小修復；v2 大版本優惠升級。<br>
+        7. 新手導覽：第一次開始試用或啟用正式版會自動出現 6 步導覽；之後可隨時點畫面上方「🧭 新手導覽」重看。
       </p>
+      <button type="button" class="btn" id="btnTourSettings">🧭 重看新手導覽</button>
     </div>
   </section>
 
@@ -1047,7 +1070,11 @@ function openModal(html){
   var first = root.querySelector("input,select,textarea,button");
   if(first) first.focus();
 }
-function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
+function closeModal(){
+  var root=document.getElementById("modalRoot");
+  if(root && root.querySelector("#tourSkip")) markTourSeen();
+  root.innerHTML = "";
+}
 function confirmModal(title, body, okText, onOk){
   openModal("<h2>"+esc(title)+"</h2><p class='sub'>"+esc(body)+"</p>"+
     "<div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
@@ -1307,6 +1334,123 @@ function downloadFile(name, content, type){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
 }
 
+
+/* ---------------- 新手導覽 ---------------- */
+var TOUR_SEEN_KEY = "twus-watchlist-tour-seen-v1";
+var tourStep = 0;
+var TOUR_STEPS = [
+  { icon:"🧭", title:"歡迎使用，先花 1 分鐘搞懂",
+    body:"<p>這套工具幫你把每天的觀察名單整理成<b>看得懂、能執行紀律</b>的清單。你不用先懂很多術語，照順序用就好。</p>",
+    points:["<b>先看名單：</b>知道今天先觀察哪幾檔","<b>再輸入現價：</b>立刻看是否接近你的設定價位","<b>最後記錄：</b>把買賣寫進日誌，之後才有辦法復盤"],
+    example:"提醒：區間與信心分數是整理與紀律工具，不是獲利保證，也不是叫你立刻買進。" },
+  { icon:"📋", title:"第 1 步：先看今日名單",
+    body:"<p>觀察清單會同步台股與美股最新批次。試用期先看每日名單前 "+TRIAL_LIMIT+" 檔，正式版看完整 20 檔。</p>",
+    points:["<b>排名：</b>今天優先觀察順序","<b>技術信心分數：</b>綜合技術條件的整理分數，不是勝率","<b>理由與風險：</b>買之前先看為什麼選、什麼情況要小心"],
+    example:"新手做法：先挑 1～2 檔看懂，不要一次追全部名單。",
+    action:"看觀察清單", act:function(){ switchTab("watch"); } },
+  { icon:"✍️", title:"第 2 步：輸入現價，看狀態",
+    body:"<p>本工具沒有即時報價。請在股票卡片的「現價（手動）」輸入你券商 App 看到的價格，狀態會自動判斷。</p>",
+    points:["<b>進入設定目標區：</b>價格落在事先規劃的區間","<b>接近設定價位：</b>可以開始密切觀察","<b>觸及設定警示線：</b>原本假設可能失效，先停下來檢查"],
+    example:"重點不是猜最低點，而是價格到你事先想好的位置時，不慌、不亂追。",
+    action:"去輸入現價", act:function(){
+      switchTab("watch");
+      setTimeout(function(){
+        var input=document.querySelector(".price-row input");
+        if(input){ input.scrollIntoView({behavior:"smooth",block:"center"}); input.focus(); input.select(); }
+      },80);
+    } },
+  { icon:"🔎", title:"第 3 步：搜尋或加入自己的股票",
+    body:"<p>上方搜尋欄可查清單內股票；輸入不在名單中的代碼，也能直接新增成自己的標的。試用期可自加 "+TRIAL_OWN_LIMIT+" 檔。</p>",
+    points:["輸入 <b>0056</b> 這類代碼，就會出現新增入口","新增時填觀察區間、設定目標區與警示線","自己加的標的不會被每日名單同步洗掉"],
+    example:"可以先把你已經持有或長期關注的股票加進來，用同一套紀律管理。",
+    action:"試搜尋 0056", act:function(){
+      switchTab("watch");
+      var box=document.getElementById("searchBox");
+      if(box){ box.value="0056"; renderStocks(); box.scrollIntoView({behavior:"smooth",block:"center"}); box.focus(); }
+    } },
+  { icon:"📒", title:"第 4 步：把買賣記進交易日誌",
+    body:"<p>真正買賣後，到交易日誌新增紀錄。試用期可先記 "+TRIAL_TRADE_LIMIT+" 筆，正式版不限筆數。</p>",
+    points:["系統幫你算<b>平均成本</b>與持倉","賣出後自動整理<b>已實現損益</b>","之後回頭看，才知道自己是紀律操作還是情緒操作"],
+    example:"新手先記一筆範例也沒關係，重點是熟悉流程；試用資料購買後會保留。",
+    action:"看交易日誌", act:function(){ switchTab("journal"); } },
+  { icon:"🎓", title:"第 5 步：邊用邊學，3 天試好試滿",
+    body:"<p>啟動畫面有 6 張教學圖卡，先看懂區間、信心分數、估值、量價籌碼與警示線，再回來操作會更有感覺。</p>",
+    points:["試用期把<b>搜尋、自加標的、日誌</b>都實際用一次","覺得合用再買斷，<b>試用資料完整保留</b>","正式版解鎖完整 20 檔、不限標的與日誌、CSV 與備份"],
+    example:"之後想重看，點畫面上方「🧭 新手導覽」即可。",
+    action:"看教學圖卡", act:function(){
+      showSplash();
+      setTimeout(function(){
+        var el=document.getElementById("teachPromo");
+        if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+      },80);
+    } }
+];
+function markTourSeen(){ storeSet(TOUR_SEEN_KEY, "1"); }
+function tourSeen(){ return storeGet(TOUR_SEEN_KEY) === "1"; }
+function renderTour(){
+  var step = TOUR_STEPS[tourStep];
+  var dots = TOUR_STEPS.map(function(_,i){
+    return "<i class='"+(i===tourStep?"on":"")+"'></i>";
+  }).join("");
+  var points = step.points.map(function(x){
+    return "<div class='tour-point'><span class='tour-check'>✓</span><span>"+x+"</span></div>";
+  }).join("");
+  openModal(
+    "<div class='tour-top'><span class='tour-kicker'>新手導覽 "+(tourStep+1)+" / "+TOUR_STEPS.length+"</span>"+
+    "<span class='tour-dots' aria-hidden='true'>"+dots+"</span></div>"+
+    "<div class='tour-icon' aria-hidden='true'>"+step.icon+"</div>"+
+    "<h2>"+esc(step.title)+"</h2>"+
+    "<div class='tour-body'>"+step.body+
+    "<div class='tour-points'>"+points+"</div>"+
+    (step.example ? "<div class='tour-example'>"+esc(step.example)+"</div>" : "")+
+    "</div>"+
+    "<div class='tour-actions'>"+
+      "<button type='button' class='btn ghost' id='tourSkip'>先跳過</button>"+
+      (tourStep>0 ? "<button type='button' class='btn' id='tourBack'>上一步</button>" : "")+
+      "<span class='spacer'></span>"+
+      (step.action ? "<button type='button' class='btn' id='tourAction'>"+esc(step.action)+"</button>" : "")+
+      "<button type='button' class='btn primary' id='tourNext'>"+
+        (tourStep===TOUR_STEPS.length-1 ? "完成，開始使用" : "下一步")+"</button>"+
+    "</div>");
+  document.getElementById("tourSkip").onclick = function(){ markTourSeen(); closeModal(); };
+  var back=document.getElementById("tourBack");
+  if(back) back.onclick=function(){ tourStep--; renderTour(); };
+  var action=document.getElementById("tourAction");
+  if(action) action.onclick=function(){
+    markTourSeen(); closeModal();
+    if(step.act) step.act();
+  };
+  document.getElementById("tourNext").onclick=function(){
+    if(tourStep>=TOUR_STEPS.length-1){
+      markTourSeen(); closeModal();
+      toast("導覽完成：先看名單、輸入現價，再決定要不要行動");
+    }else{
+      tourStep++; renderTour();
+    }
+  };
+}
+function openTour(){
+  if(!isFull() && !isTrial()){
+    toast("開始試用或啟用序號後，就能看新手導覽");
+    return;
+  }
+  hideSplash();
+  tourStep=0;
+  renderTour();
+}
+var tourAutoTimer=null;
+function maybeShowTour(){
+  if(tourSeen() || (!isFull() && !isTrial())) return;
+  clearTimeout(tourAutoTimer);
+  tourAutoTimer=setTimeout(function(){
+    var splash=document.getElementById("splash");
+    var modal=document.getElementById("modalRoot");
+    if(tourSeen() || !splash || !splash.classList.contains("hidden")) return;
+    if(modal && modal.innerHTML.trim()) return;
+    openTour();
+  },450);
+}
+
 /* ---------------- 啟動畫面 ---------------- */
 function showSplash(){
   var ls = licenseState();
@@ -1372,6 +1516,7 @@ function hideSplash(){
   document.getElementById("splash").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
   var bn=document.getElementById("bottomNav"); if(bn) bn.classList.remove("hidden");
+  maybeShowTour();
 }
 function goHome(){
   hideSplash();
@@ -2187,6 +2332,8 @@ function bindSplashButtons(){
     if(url) window.open(url, "_blank", "noopener");
     else toast("電子報連結尚未設定");
   };
+  document.getElementById("btnTour").onclick = openTour;
+  document.getElementById("btnTourSettings").onclick = openTour;
   document.getElementById("btnShowSplash").onclick = showSplash;
   document.getElementById("btnHome").onclick = goHome;
   document.getElementById("btnSplashHome").onclick = goHome;
@@ -2280,6 +2427,7 @@ function init(){
     confirmModal("清除全部資料？","觀察清單、交易日誌、設定與授權都會被清除，無法復原。請先匯出備份。","全部清除",function(){
       state = defaultState();
       state.stocks = [];
+      storeSet(TOUR_SEEN_KEY, "");
       save(); renderAll(); showSplash();
       toast("全部資料已清除");
     });
