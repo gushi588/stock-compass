@@ -1957,7 +1957,42 @@ function srFetch(dataset,code,days){
  var start=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
  var url="https://api.finmindtrade.com/api/v4/data?dataset="+dataset+"&data_id="+encodeURIComponent(code)+"&start_date="+start;
  return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(j){return (j&&j.data)||[];}).catch(function(){return [];});
+  .then(function(j){return (j&&j.data)||[];})
+  .catch(function(){var a=[];a.failed=true;return a;});
+}
+/* 指標補齊：PER 資料集對 ETF 多半無資料、虧損股 PER 為 0，過去一律顯示「待補」。
+   改為：殖利率用近一年現金配息自行計算、本益比用近四季 EPS 自行計算，
+   ETF／虧損明確標「不適用」，讀取失敗標「暫時讀不到」，不再只有「待補」。 */
+function srMergePer(rows){
+ var out={date:null,PER:null,dividend_yield:null,PBR:null};
+ (rows||[]).forEach(function(r){
+  if(r.PER>0){out.PER=r.PER;out.date=r.date;}
+  if(r.dividend_yield!=null){out.dividend_yield=r.dividend_yield;if(!out.date)out.date=r.date;}
+  if(r.PBR>0){out.PBR=r.PBR;if(!out.date)out.date=r.date;}
+ });
+ return (out.PER!=null||out.dividend_yield!=null||out.PBR!=null)?out:null;
+}
+function srDivYield(rows,price,asOf){
+ if(!rows||!rows.length||!(price>0))return null;
+ var end=asOf?new Date(asOf+"T00:00:00"):new Date();
+ var start=new Date(end.getTime()-365*864e5),total=0,count=0;
+ rows.forEach(function(r){
+  var dstr=r.CashExDividendTradingDate||r.date;if(!dstr)return;
+  var d=new Date(dstr+"T00:00:00");
+  if(d>start&&d<=end){total+=(Number(r.CashEarningsDistribution)||0)+(Number(r.CashStatutorySurplus)||0);count++;}
+ });
+ if(!count||total<=0)return null;
+ return {yield:total/price*100,total:total,count:count};
+}
+function srTtmEps(fin){
+ var seen={},eps=[];
+ (fin||[]).filter(function(r){return r.type==="EPS"&&r.date;})
+  .sort(function(a,b){return a.date<b.date?-1:1;})
+  .forEach(function(r){seen[r.date]=Number(r.value);});
+ Object.keys(seen).sort().forEach(function(d){eps.push({date:d,value:seen[d]});});
+ if(eps.length<4)return null;
+ var last4=eps.slice(-4);
+ return {eps:last4.reduce(function(a,r){return a+r.value;},0),date:last4[3].date};
 }
 function srCompute(rows){
  var closes=rows.map(function(r){return r.close;});
@@ -2163,12 +2198,14 @@ function srRender(d){
   srChart(d.rows,d.cur);
  if(full){
   html+="<div class='sr-sec'><h3>關鍵指標</h3><div class='sr-grid'>"+d.indicators.map(function(x){return srBox(x[0],x[1]);}).join("")+"</div>"+
-   "<p class='enh-small'>指標為公開資料整理，缺值顯示待補，不編造；下單前請以券商／官方來源為準。</p></div>";
+   "<p class='enh-small'>指標為公開資料整理，不編造：官方估值表沒有的欄位，會用近一年現金配息算殖利率、用近四季 EPS 算本益比（欄位名有註明計算口徑，與官方口徑可能略有差異）；ETF 沒有本益比／淨值比、虧損股本益比不適用，會直接標示原因，不再只顯示「待補」。下單前請以券商／官方來源為準。</p>"+
+   (d.partial?"<p class='enh-small'>⚠ 部分指標暫時讀不到（網路或資料源忙碌／查詢太頻繁），稍等一下再查通常就會出現。</p>"+
+    "<div class='sr-actions' style='margin-top:8px'><button class='btn small primary' id='srRetryInd'>↻ 重新查詢指標</button></div>":"")+"</div>";
   if(d.chip)html+="<div class='sr-sec'><h3>法人籌碼</h3><div class='sr-grid'>"+d.chip.map(function(x){return srBox(x[0],x[1]);}).join("")+"</div>"+
    "<p class='enh-small'>單位：張（買賣超）；融資餘額為張。籌碼僅供整理參考，非買賣建議。</p></div>";
   html+="<div class='sr-sec'><h3>四維評級與技術信心分數　綜合 "+srGrade(overall)+
    (overall!=null?"（"+overall+" 分，依可計算維度平均）":"")+"　簡化版信心分數 "+m.conf+"</h3>"+
-   "<div class='sr-dim'>"+dims.map(function(x){return srBox(x[0],srGrade(x[1])+(x[1]!=null?" <small>"+x[1]+"</small>":""));}).join("")+"</div>"+
+   "<div class='sr-dim'>"+dims.map(function(x){return srBox(x[0],x[1]!=null?srGrade(x[1])+" <small>"+x[1]+"</small>":"— <small>公開源未提供</small>");}).join("")+"</div>"+
    "<p class='enh-small'>評級依據（A≥80、B≥65、C≥50、D&lt;50）；信心分數依趨勢／均線／量價／動能／區間／乖離簡化計算，非歷史回測勝率、非獲利保證。</p></div>";
  }else{
   html+="<div class='sr-lock'>🔒 正式版解鎖：關鍵指標、法人籌碼、四維評級、同類比較與完整技術訊號。"+
@@ -2183,8 +2220,8 @@ function srRender(d){
   html+="<div class='sr-sec'><h3>同類比較</h3><div style='overflow-x:auto'><table class='sr-table'>"+
    "<thead><tr><th>代碼</th><th>價格</th><th>漲跌幅</th><th>殖利率</th></tr></thead><tbody>"+
    d.peers.map(function(x){return "<tr><td><b>"+esc(x.code)+"</b> "+esc(x.name)+(x.self?"（本檔）":"")+"</td><td>"+d.cur+srF(x.price)+
-    "</td><td class='"+srCls(x.chg)+"'>"+srPct(x.chg)+"</td><td>"+(x.yield!=null?srF(x.yield)+"%":"待補")+"</td></tr>";}).join("")+
-   "</tbody></table></div><p class='enh-small'>同類標的與數字來自公開資料，殖利率口徑可能不同，缺值顯示待補；僅供整理比較、非買賣建議。</p></div>";
+    "</td><td class='"+srCls(x.chg)+"'>"+srPct(x.chg)+"</td><td>"+(x.yield!=null?srF(x.yield)+"%":"公開源未提供")+"</td></tr>";}).join("")+
+   "</tbody></table></div><p class='enh-small'>同類標的與數字來自公開資料；殖利率官方表沒有時以近一年現金配息計算，口徑可能略有差異；僅供整理比較、非買賣建議。</p></div>";
  }
  html+="<div class='sr-sec'><h3>技術訊號</h3><ul class='sr-sig'>"+
   m.signals.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>"+
@@ -2205,6 +2242,8 @@ function srRender(d){
  };
  var inl=document.getElementById("srInList");
  if(inl)inl.onclick=function(){var g=document.getElementById("stockGrid");if(g)g.scrollIntoView({behavior:"smooth"});};
+ var rt=document.getElementById("srRetryInd");
+ if(rt)rt.onclick=function(){delete srCache[srKey];srLoad(d.pre);};
  document.getElementById("srPng").onclick=function(){srSharePng(d);};
  document.getElementById("srCopy").onclick=function(){copyText(srShareText(d),this);};
  document.getElementById("srClose").onclick=function(){
@@ -2222,14 +2261,15 @@ function srLoad(pre){
  var isTW=market!=="US";
  var priceDs=isTW?"TaiwanStockPrice":"USStockPrice";
  var jobs=[srFetch(priceDs,code,210),srFetch(isTW?"TaiwanStockInfo":"USStockInfo",code,30)];
- if(isTW)jobs=jobs.concat([srFetch("TaiwanStockPER",code,30),
+ if(isTW)jobs=jobs.concat([srFetch("TaiwanStockPER",code,90),
   srFetch("TaiwanStockInstitutionalInvestorsBuySell",code,14),
   srFetch("TaiwanStockMarginPurchaseShortSale",code,14),
   srFetch("TaiwanStockMonthRevenue",code,430),
-  srFetch("TaiwanStockFinancialStatements",code,560)]);
+  srFetch("TaiwanStockFinancialStatements",code,560),
+  srFetch("TaiwanStockDividend",code,800)]);
  var peerCodes=SR_PEERS[code]||[];
  peerCodes.forEach(function(pc){jobs.push(srFetch(priceDs,pc,15));
-  if(isTW)jobs.push(srFetch("TaiwanStockPER",pc,15));});
+  if(isTW)jobs.push(srFetch("TaiwanStockPER",pc,90),srFetch("TaiwanStockDividend",pc,800));});
  Promise.all(jobs).then(function(res){
   if(seq!==srSeq||srKey!==key)return;
   var raw=res[0]||[];
@@ -2249,24 +2289,42 @@ function srLoad(pre){
   var isEtf=/^00/.test(code)||/ETF/i.test(name)||industry==="ETF";
   var m=srCompute(rows);
   var cur=isTW?"NT$ ":"US$ ";
-  var indicators=[],chip=null,valuation=null,growth=null,financial=null,per=null;
+  var indicators=[],chip=null,valuation=null,growth=null,financial=null,per=null,partial=false;
   if(isTW){
-   var perRows=res[2]||[];per=perRows.length?perRows[perRows.length-1]:null;
-   var inst=res[3]||[],margin=res[4]||[],rev=res[5]||[],fin=res[6]||[];
-   indicators=[["殖利率",per&&per.dividend_yield!=null?srF(per.dividend_yield)+"%":"待補"],
-    ["本益比",per&&per.PER>0?srF(per.PER)+" 倍":"待補"],
-    ["股價淨值比",per&&per.PBR>0?srF(per.PBR)+" 倍":"待補"],
-    ["RSI(14)",m.rsi!=null?m.rsi.toFixed(0):"待補"],
-    ["量能比（vs 20日均量）",m.volRatio!=null?m.volRatio.toFixed(2)+" 倍":"待補"],
-    ["近20日漲跌",m.ret20!=null?srPct(m.ret20):"待補"]];
-   if(per&&per.PER>0){valuation=per.PER<12?85:per.PER<18?75:per.PER<25?65:per.PER<35?55:45;
-    if(per.dividend_yield>=4)valuation+=8;else if(per.dividend_yield>=2.5)valuation+=4;
-    if(per.PBR>8)valuation-=8;valuation=Math.max(5,Math.min(95,valuation));}
+   var perRows=res[2]||[];per=srMergePer(perRows);
+   var inst=res[3]||[],margin=res[4]||[],rev=res[5]||[],fin=res[6]||[],divRows=res[7]||[];
+   var perFailed=!!perRows.failed,divFailed=!!divRows.failed;
+   if(perFailed||divFailed)partial=true;
+   var divY=srDivYield(divRows,m.last.close,m.last.date);
+   var ttm=srTtmEps(fin);
+   var effYield=per&&per.dividend_yield!=null?per.dividend_yield:(divY?divY.yield:null);
+   var effPer=per&&per.PER>0?per.PER:(ttm&&ttm.eps>0?m.last.close/ttm.eps:null);
+   var effPbr=per&&per.PBR>0?per.PBR:null;
+   var yieldBox=per&&per.dividend_yield!=null?["殖利率",srF(per.dividend_yield)+"%"]
+    :divY?["殖利率（近一年配息計算）",srF(divY.yield)+"%"]
+    :perFailed||divFailed?["殖利率","暫時讀不到"]
+    :["殖利率","近一年無現金配息／公開源未提供"];
+   var perBox=per&&per.PER>0?["本益比",srF(per.PER)+" 倍"]
+    :isEtf?["本益比","不適用（ETF）"]
+    :ttm&&ttm.eps>0?["本益比（近四季EPS計算）",srF(m.last.close/ttm.eps)+" 倍"]
+    :ttm?["本益比","不適用（近四季虧損）"]
+    :perFailed?["本益比","暫時讀不到"]:["本益比","公開源未提供"];
+   var pbrBox=effPbr?["股價淨值比",srF(effPbr)+" 倍"]
+    :isEtf?["股價淨值比","不適用（ETF）"]
+    :perFailed?["股價淨值比","暫時讀不到"]:["股價淨值比","公開源未提供"];
+   indicators=[yieldBox,perBox,pbrBox,
+    ["RSI(14)",m.rsi!=null?m.rsi.toFixed(0):"資料不足"],
+    ["量能比（vs 20日均量）",m.volRatio!=null?m.volRatio.toFixed(2)+" 倍":"資料不足"],
+    ["近20日漲跌",m.ret20!=null?srPct(m.ret20):"資料不足"]];
+   if(effPer){valuation=effPer<12?85:effPer<18?75:effPer<25?65:effPer<35?55:45;
+    if(effYield>=4)valuation+=8;else if(effYield>=2.5)valuation+=4;
+    if(effPbr>8)valuation-=8;valuation=Math.max(5,Math.min(95,valuation));}
+   else if(isEtf&&effYield!=null){valuation=effYield>=6?85:effYield>=4?75:effYield>=2.5?65:effYield>=1?55:45;}
    if(inst.length){
     var latest=inst[inst.length-1].date;
     var net={};inst.filter(function(r){return r.date===latest;}).forEach(function(r){
      net[r.name]=(net[r.name]||0)+(Number(r.buy)||0)-(Number(r.sell)||0);});
-    function lots(v){if(v==null)return "待補";var n=Math.round(v/1000);
+    function lots(v){if(v==null)return "公開源未提供";var n=Math.round(v/1000);
      return "<span class='"+srCls(n)+"'>"+(n>0?"+":"")+n.toLocaleString()+" 張</span>";}
     chip=[["外資買賣超（"+latest+"）",lots(net.Foreign_Investor)],
      ["投信買賣超",lots(net.Investment_Trust)],
@@ -2280,40 +2338,43 @@ function srLoad(pre){
     var rPrev=rev.find(function(r){return r.revenue_year===rLast.revenue_year-1&&r.revenue_month===rLast.revenue_month;});
     var yoy=rPrev&&rPrev.revenue?(rLast.revenue/rPrev.revenue-1)*100:null;
     indicators.push(["月營收（"+rLast.revenue_year+"/"+rLast.revenue_month+"）",srF(rLast.revenue/1e8,1)+" 億元"],
-     ["月營收年增",yoy!=null?srPct(yoy):"待補"]);
+     ["月營收年增",yoy!=null?srPct(yoy):"資料不足"]);
     if(yoy!=null)growth=Math.round(Math.max(5,Math.min(95,50+yoy*1.1)));
    }
    if(fin.length){
     function finVal(type){var a=fin.filter(function(r){return r.type===type;});
      return a.length?a[a.length-1]:null;}
     var eps=finVal("EPS"),gp=finVal("GrossProfit"),rv=finVal("Revenue");
-    if(eps)indicators.push(["EPS（"+eps.date+"）",srF(eps.value)+" 元"]);
+    if(eps)indicators.push(["EPS（最新一季 "+eps.date+"）",srF(eps.value)+" 元"]);
     if(gp&&rv&&rv.value){var gm=gp.value/rv.value*100;
      indicators.push(["毛利率（"+gp.date+"）",srF(gm,1)+"%"]);
      financial=Math.round(Math.max(5,Math.min(95,35+gm*1.1)));}
    }
   }else{
-   indicators=[["市值",info.MarketCap?srF(info.MarketCap/1e9,1)+" 十億美元":"待補"],
-    ["產業",esc(industry||"待補")],
-    ["RSI(14)",m.rsi!=null?m.rsi.toFixed(0):"待補"],
-    ["量能比（vs 20日均量）",m.volRatio!=null?m.volRatio.toFixed(2)+" 倍":"待補"],
-    ["近20日漲跌",m.ret20!=null?srPct(m.ret20):"待補"],
-    ["估值／成長／財務","待補（公開源未提供）"]];
+   indicators=[["市值",info.MarketCap?srF(info.MarketCap/1e9,1)+" 十億美元":"公開源未提供"],
+    ["產業",esc(industry||"公開源未提供")],
+    ["RSI(14)",m.rsi!=null?m.rsi.toFixed(0):"資料不足"],
+    ["量能比（vs 20日均量）",m.volRatio!=null?m.volRatio.toFixed(2)+" 倍":"資料不足"],
+    ["近20日漲跌",m.ret20!=null?srPct(m.ret20):"資料不足"],
+    ["近60日區間位置","約 "+Math.round(m.pos60)+"%（低 "+srF(m.lo60)+" / 高 "+srF(m.hi60)+"）"]];
   }
-  var peers=[],idx=isTW?7:2;
+  var peers=[],idx=isTW?8:2;
   peerCodes.forEach(function(pc){
    var pr=(res[idx++]||[]).map(function(r){return isTW?srNum(r.close):srNum(r.Close);})
     .filter(function(v){return v>0;});
-   var pp=null;if(isTW){var parr=res[idx++]||[];pp=parr.length?parr[parr.length-1]:null;}
-   if(pr.length>=2)peers.push({code:pc,name:(KNOWN_STOCKS[pc]||[pc])[0],price:pr[pr.length-1],
-    chg:(pr[pr.length-1]/pr[pr.length-2]-1)*100,yield:pp?pp.dividend_yield:null});
+   var pp=null,pdiv=null;
+   if(isTW){pp=srMergePer(res[idx++]||[]);pdiv=res[idx++]||[];}
+   if(pr.length>=2){var py=pp&&pp.dividend_yield!=null?pp.dividend_yield:null;
+    if(py==null){var pdv=srDivYield(pdiv,pr[pr.length-1],m.last.date);if(pdv)py=pdv.yield;}
+    peers.push({code:pc,name:(KNOWN_STOCKS[pc]||[pc])[0],price:pr[pr.length-1],
+    chg:(pr[pr.length-1]/pr[pr.length-2]-1)*100,yield:py});}
   });
   if(peers.length)peers.unshift({code:code,name:name,price:m.last.close,chg:m.chg,
-   yield:per?per.dividend_yield:null,self:true});
+   yield:(typeof effYield!=="undefined"?effYield:(per?per.dividend_yield:null)),self:true});
   var d={code:code,name:name,market:market,cur:cur,rows:rows,m:m,industry:industry,isEtf:isEtf,
    indicators:indicators,chip:chip,valuation:valuation,growth:growth,financial:financial,
-   momentum:m.momentum,peers:peers};
-  srCache[key]={at:Date.now(),data:d};
+   momentum:m.momentum,peers:peers,partial:partial,pre:pre};
+  srCache[key]={at:Date.now()-(partial?540000:0),data:d};
   srRender(d);
  });
 }
@@ -4709,7 +4770,7 @@ try{var _vc=JSON.parse(localStorage.getItem("twus-vc-cache-v1")||"{}");
  Object.keys(_vc).forEach(function(k){if(_vc[k]&&Date.now()-_vc[k].at<21600000)vcCache[k]=_vc[k];});}catch(e){}
 function vcKey(s){return s.market+":"+String(s.code).toUpperCase();}
 function vcSave(){try{localStorage.setItem("twus-vc-cache-v1",JSON.stringify(vcCache));}catch(e){}}
-function vcLots(v){if(v==null)return "待補";var n=Math.round(v/1000);
+function vcLots(v){if(v==null)return "公開源未提供";var n=Math.round(v/1000);
  return "<span class='"+(n>0?"up":n<0?"down":"")+"'>"+(n>0?"+":"")+n.toLocaleString()+" 張</span>";}
 function vcPaintCard(card,s){
  var val=card.querySelector("[data-vc-val]"),chip=card.querySelector("[data-vc-chip]");
@@ -4759,7 +4820,7 @@ function vcPaintFail(s){
 function vcFetch(s){
  var code=String(s.code).toUpperCase(),isUS=s.market==="US";
  var jobs=isUS?[srFetch("USStockInfo",code,30)]
-  :[srFetch("TaiwanStockPER",code,30),
+  :[srFetch("TaiwanStockPER",code,90),
     srFetch("TaiwanStockInstitutionalInvestorsBuySell",code,14),
     srFetch("TaiwanStockMarginPurchaseShortSale",code,14)];
  return Promise.all(jobs).then(function(res){
@@ -4767,20 +4828,39 @@ function vcFetch(s){
   if(isUS){
    var info=(res[0]||[])[0]||{};
    if(!info.MarketCap&&!info.Subsector)throw new Error("empty");
-   val="市值 "+(info.MarketCap?srF(info.MarketCap/1e9,1)+" 十億美元":"待補")+
+   val="市值 "+(info.MarketCap?srF(info.MarketCap/1e9,1)+" 十億美元":"公開源未提供")+
     (info.Subsector?"・"+esc(info.Subsector):"");
    chip="公開源未提供法人籌碼（已自動查詢）";
   }else{
    var perRows=res[0]||[],inst=res[1]||[],margin=res[2]||[];
    if(!perRows.length&&!inst.length&&!margin.length)throw new Error("empty");
-   var per=perRows.length?perRows[perRows.length-1]:null;
+   var per=srMergePer(perRows);
    var parts=[];
    if(per&&per.PER>0)parts.push("本益比 "+srF(per.PER)+" 倍");
    if(per&&per.dividend_yield!=null)parts.push("殖利率 "+srF(per.dividend_yield)+"%");
    if(per&&per.PBR>0)parts.push("淨值比 "+srF(per.PBR)+" 倍");
-   val=parts.length?parts.join("・")+(per&&per.date?"（"+esc(per.date)+"）":"")
-    :"公開源暫無估值資料（已自動查詢）";
-   var cparts=[];
+   val=parts.length?parts.join("・")+(per&&per.date?"（"+esc(per.date)+"）":""):"";
+   if(!val){
+    /* ETF 等官方估值表無資料：用近一年現金配息計算殖利率，並標明不適用原因 */
+    var isEtf=/^00/.test(code)||/ETF/i.test(s.name||"");
+    var price=num(s.currentPrice)||num(s.refPrice);
+    return Promise.all([srFetch("TaiwanStockDividend",code,800),
+     price?Promise.resolve([]):srFetch("TaiwanStockPrice",code,15)]).then(function(fb){
+     var pr=price;
+     if(!pr&&fb[1]&&fb[1].length)pr=srNum(fb[1][fb[1].length-1].close);
+     var dv=srDivYield(fb[0]||[],pr,null);
+     val=(dv?"殖利率（近一年配息計算）"+srF(dv.yield)+"%・":"")+
+      (isEtf?"本益比／淨值比不適用（ETF）":"公開源暫無估值資料（已自動查詢）");
+     return vcFinish(s,val,chipFrom(inst,margin));
+    });
+   }
+   chip=chipFrom(inst,margin);
+  }
+  return vcFinish(s,val,chip);
+ }).catch(function(){vcFailAt[vcKey(s)]=Date.now();vcPaintFail(s);});
+}
+function chipFrom(inst,margin){
+   var chip="",cparts=[];
    if(inst.length){
     var latest=inst[inst.length-1].date,net={};
     inst.filter(function(r){return r.date===latest;}).forEach(function(r){
@@ -4796,9 +4876,10 @@ function vcFetch(s){
     chip="融資餘額 "+srF(mg2.MarginPurchaseTodayBalance,0)+" 張・融券餘額 "+
      srF(mg2.ShortSaleTodayBalance,0)+" 張（"+esc(mg2.date||"")+"）";
    }else chip="公開源暫無籌碼資料（已自動查詢）";
-  }
+   return chip;
+}
+function vcFinish(s,val,chip){
   vcCache[vcKey(s)]={at:Date.now(),val:val,chip:chip};vcSave();vcPaintAll(s);
- }).catch(function(){vcFailAt[vcKey(s)]=Date.now();vcPaintFail(s);});
 }
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
