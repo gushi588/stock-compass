@@ -338,7 +338,7 @@ table.cmp .no{color:var(--faint)}
     <div class="splash-actions">
       <button type="button" class="btn primary" id="btnTrial">開始 3 天免費試用</button>
       <div class="serial-row">
-        <input type="text" id="serialInput" placeholder="輸入 Gumroad 序號" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="授權序號">
+        <input type="password" id="serialInput" placeholder="輸入 Gumroad 序號" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="授權序號">
         <button type="button" class="btn primary" id="btnActivate">啟用序號</button>
       </div>
       <button type="button" class="btn" id="btnBuy">購買正式版序號</button>
@@ -591,22 +591,10 @@ table.cmp .no{color:var(--faint)}
   <!-- ================= 設定與備份 ================= -->
   <section id="tab-settings" class="hidden">
     <div class="panel">
-      <h2>販售設定（Gumroad）</h2>
-      <p class="sub">Gumroad 商品連結與序號驗證已內建於程式常數 <span class="keys">GUMROAD_CONFIG</span>（product_id 使用 Gumroad 商品唯一 ID，非網址 permalink；2023-01-09 後建立的商品以 permalink 驗證會被 License API 拒絕），開啟檔案即可購買與啟用，不需自行設定。下方欄位僅供賣家在本機覆寫測試，留空即使用內建值，覆寫只存在這台裝置的瀏覽器。</p>
+      <h2>購買與客服</h2>
+      <p class="sub">購買連結與序號驗證已內建，開啟即可購買與啟用，不需自行設定。序號畫面僅顯示末 4 碼，截圖求助時也請勿傳送完整序號。</p>
       <div id="gumroadConfigStatus" class="note blue" style="margin-bottom:14px">✅ Gumroad 已設定：購買按鈕直接前往商品頁，序號透過 Gumroad License API 驗證。</div>
-      <div class="form-grid">
-        <div class="field"><label for="setGumroadProductId">Gumroad product_id（覆寫用）</label>
-          <input type="text" id="setGumroadProductId" autocomplete="off" placeholder="留空使用內建 product_id">
-          <div class="hint">留空即使用內建值；填入後僅覆寫本機的序號驗證目標。</div></div>
-        <div class="field"><label for="setPurchaseUrl">購買連結（覆寫用）</label>
-          <input type="url" id="setPurchaseUrl" placeholder="留空使用內建 Gumroad 商品頁">
-          <div class="hint">留空即使用內建商品連結；填入後僅覆寫本機的購買按鈕前往網址。</div></div>
-        <div class="field"><label for="setNewsletterUrl">電子報訂閱連結（保留名單入口）</label>
-          <input type="url" id="setNewsletterUrl" placeholder="https://…"></div>
-      </div>
-      <p class="sub" style="margin-top:12px">軟性啟用上限與離線寬限由集中常數 <span class="keys">GUMROAD_CONFIG</span> 控制（預設同一序號啟用 2 次、離線寬限 7 天），不在此開放修改，避免客戶自行放寬。序號啟用與驗證一律透過 Gumroad License API。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-        <button class="btn primary" id="btnSaveSettings">儲存設定</button>
         <a class="btn hidden" id="setBuyLink" href="#" target="_blank" rel="noopener">前往 Gumroad 購買頁</a>
         <a class="btn hidden" id="setNewsLink" href="#" target="_blank" rel="noopener">電子報訂閱</a>
       </div>
@@ -615,7 +603,7 @@ table.cmp .no{color:var(--faint)}
       <h2>授權狀態</h2>
       <p class="sub" id="licenseInfo"></p>
       <div class="serial-row">
-        <input type="text" id="serialInput2" placeholder="輸入 Gumroad 序號" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="授權序號">
+        <input type="password" id="serialInput2" placeholder="輸入 Gumroad 序號" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="授權序號">
         <button type="button" class="btn primary" id="btnActivate2">啟用序號</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -719,7 +707,7 @@ var TRIAL_DAYS = 3, TRIAL_LIMIT = 3;
    "That license does not exist for the provided product."（與線上版相同，2026-12-30 實測確認）。
    purchaseUrl：Gumroad 商品頁連結（permalink 僅用於購買網址）。newsletterUrl：電子報訂閱連結（尚未設定）。
    softActivationLimit：同一序號軟性啟用次數上限（Gumroad 無裝置上限，以 uses 計次）。
-   設定區欄位可覆寫 productId／purchaseUrl（僅存本機，供賣家測試），留空即用此處內建值。 */
+   客戶版固定使用內建值，不提供本機覆寫欄位。 */
 var GUMROAD_CONFIG = { productId:"qK2TKhj-OXzJIKP72qwhhg==",
                        purchaseUrl:"https://4974212738028.gumroad.com/l/soogge",
                        newsletterUrl:"",
@@ -729,6 +717,7 @@ var DISCLAIMER = "本軟體僅供個人數據整理與技術分析參考，無�
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function maskSerial(v){ var t=String(v||"").trim(); return t ? "••••"+t.slice(-4) : "—"; }
 function num(v){ var n = parseFloat(v); return isFinite(n) ? n : null; }
 function fmt(n, dec){
   if(n==null || !isFinite(n)) return "—";
@@ -782,9 +771,7 @@ function load(){
     if(!s.dailySync || typeof s.dailySync!=="object") s.dailySync = {batches:{},lastSyncAt:null};
     if(!s.dailySync.batches) s.dailySync.batches = {};
     var oldSettings = s.settings || {};
-    s.settings = { purchaseUrl:oldSettings.purchaseUrl || "",
-                   newsletterUrl:oldSettings.newsletterUrl || "",
-                   gumroadProductId:oldSettings.gumroadProductId || "" };
+    s.settings = { purchaseUrl:"", newsletterUrl:"", gumroadProductId:"" };
     s.license = Object.assign({}, d.license, s.license||{});
     if(s.license.mode === "full" && s.license.licenseType !== "gumroad"){
       /* 正式版僅認 Gumroad 雲端授權；舊版或其他來源的本機授權不再生效 */
@@ -982,7 +969,7 @@ function confirmModal(title, body, okText, onOk){
 function lockedModal(what){
   openModal("<h2>🔒 "+esc(what)+"為正式版功能</h2>"+
     "<p class='sub'>序號經 Gumroad 雲端驗證，同一序號最多啟用 "+gumroadConfig().softActivationLimit+" 次（軟性控管、非硬性裝置綁定）。試用版可檢視前 "+TRIAL_LIMIT+" 檔並輸入現價看設定價位狀態。輸入序號即可解鎖完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份。</p>"+
-    "<div class='serial-row'><input type='text' id='mSerial' placeholder='輸入 Gumroad 序號' autocomplete='off'>"+
+    "<div class='serial-row'><input type='password' id='mSerial' placeholder='輸入 Gumroad 序號' autocomplete='off'>"+
     "<button class='btn primary' id='mActivate'>啟用序號</button></div>"+
     (gumroadConfig().purchaseUrl ? "<p style='margin-top:14px'><a class='btn' target='_blank' rel='noopener' href='"+esc(gumroadConfig().purchaseUrl)+"'>前往 Gumroad 購買正式版序號</a></p>"
       : "<p class='sub' style='margin-top:14px'>購買連結尚未設定（Gumroad 上架後填入）。</p>")+
@@ -998,15 +985,11 @@ function requireFull(what){
   return false;
 }
 function gumroadConfig(){
-  var s = state.settings || {};
-  /* 舊版曾誤導填入 permalink「soogge」作 product_id，License API 會拒絕；
-     本機若存有此覆寫值，一律忽略並改用內建商品唯一 ID。 */
-  var overrideId = String(s.gumroadProductId || "").trim();
-  if(overrideId === "soogge") overrideId = "";
+  /* 客戶版固定使用內建值，忽略舊版或備份匯入的本機覆寫，避免被誘導改成假連結。 */
   return {
-    productId:String(overrideId || GUMROAD_CONFIG.productId || "").trim(),
-    purchaseUrl:String(s.purchaseUrl || GUMROAD_CONFIG.purchaseUrl || "").trim(),
-    newsletterUrl:String(s.newsletterUrl || GUMROAD_CONFIG.newsletterUrl || "").trim(),
+    productId:String(GUMROAD_CONFIG.productId || "").trim(),
+    purchaseUrl:String(GUMROAD_CONFIG.purchaseUrl || "").trim(),
+    newsletterUrl:String(GUMROAD_CONFIG.newsletterUrl || "").trim(),
     softActivationLimit:GUMROAD_CONFIG.softActivationLimit || 2,
     offlineGraceDays:GUMROAD_CONFIG.offlineGraceDays || 7
   };
@@ -1138,7 +1121,7 @@ function activateSerial(raw){
      state.license.serial === key)
     return validateCloudLicense(true);
   if(!cfg.productId){
-    toast("Gumroad product_id 尚未設定，雲端序號暫時無法驗證，請聯絡賣家（賣家：於「設定與備份」或程式常數 GUMROAD_CONFIG 填入）");
+    toast("序號驗證設定異常，請聯絡客服 LINE @ebu2381r");
     return Promise.resolve(false);
   }
   setActivateBusy(true);
@@ -1295,7 +1278,7 @@ function showSplash(){
   var trialBtn = document.getElementById("btnTrial");
   if(ls === "full"){
     status.className = "note blue";
-    status.innerHTML = "✅ 已啟用正式版（序號 "+esc(state.license.serial||"")+"），全部功能解鎖。";
+    status.innerHTML = "✅ 已啟用正式版（序號 "+esc(maskSerial(state.license.serial))+"），全部功能解鎖。";
     trialBtn.textContent = "進入觀察清單";
   }else if(ls === "trial"){
     status.className = "note blue";
@@ -1856,9 +1839,7 @@ function importBackup(text){
     state = s;
     if(!state.manualPrices) state.manualPrices = {};
     var bkSettings = state.settings || {};
-    state.settings = { purchaseUrl:bkSettings.purchaseUrl || "",
-                       newsletterUrl:bkSettings.newsletterUrl || "",
-                       gumroadProductId:bkSettings.gumroadProductId || "" };
+    state.settings = { purchaseUrl:"", newsletterUrl:"", gumroadProductId:"" };
     state.license = Object.assign({mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:2,activationUsage:null,revalidateRequired:false}, state.license||{});
     if(state.license.mode === "full" && state.license.licenseType !== "gumroad"){
       state.license.mode = state.license.trialStart ? "trial" : null;
@@ -1897,9 +1878,6 @@ function buildPrintArea(){
 
 /* ---------------- 設定 / 授權顯示 ---------------- */
 function renderSettings(){
-  document.getElementById("setGumroadProductId").value = state.settings.gumroadProductId || "";
-  document.getElementById("setPurchaseUrl").value = state.settings.purchaseUrl || "";
-  document.getElementById("setNewsletterUrl").value = state.settings.newsletterUrl || "";
   var cfg = gumroadConfig();
   var buy = document.getElementById("setBuyLink"), news = document.getElementById("setNewsLink");
   if(cfg.purchaseUrl){ buy.href = cfg.purchaseUrl; buy.classList.remove("hidden"); }
@@ -1907,26 +1885,13 @@ function renderSettings(){
   if(cfg.newsletterUrl){ news.href = cfg.newsletterUrl; news.classList.remove("hidden"); }
   else news.classList.add("hidden");
   var statusEl = document.getElementById("gumroadConfigStatus");
-  var missing = [];
-  if(!cfg.productId) missing.push("Gumroad product_id");
-  if(!cfg.purchaseUrl) missing.push("Gumroad 購買連結");
-  if(missing.length){
-    statusEl.className = "note";
-    statusEl.innerHTML = "⚠ <b>尚未設定：" + missing.join("、") + "</b>。未設定前，Gumroad 雲端序號無法驗證、購買按鈕無法前往。賣家在 Gumroad 建好商品並開啟 License key 後，把 product_id 與商品頁連結填在下方測試；正式發行檔案請填入程式常數 GUMROAD_CONFIG。";
-  }else{
-    statusEl.className = "note blue";
-    statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：product_id（來源：" +
-      (state.settings.gumroadProductId ? "本機設定區" : "程式常數 GUMROAD_CONFIG") +
-      "）、購買連結（來源：" +
-      (state.settings.purchaseUrl ? "本機設定區" : "程式常數 GUMROAD_CONFIG") +
-      "）。軟性啟用上限 " + cfg.softActivationLimit + " 次／序號，離線寬限 " +
-      cfg.offlineGraceDays + " 天。";
-  }
+  statusEl.className = "note blue";
+  statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：購買與序號驗證使用內建官方設定。軟性啟用上限 " + cfg.softActivationLimit + " 次／序號，離線寬限 " + cfg.offlineGraceDays + " 天。";
   var ls = licenseState(), info = document.getElementById("licenseInfo");
   if(ls === "full" && state.license.licenseType === "gumroad"){
     var lastV = state.license.lastValidatedAt ? new Date(state.license.lastValidatedAt).toLocaleString("zh-TW") : "—";
     var usesNow = (state.license.uses != null) ? state.license.uses : state.license.activationUsage;
-    info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(state.license.serial||"")+"</b>，全部功能解鎖（v1.x 永久使用）。<br>"+
+    info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(maskSerial(state.license.serial))+"</b>（僅顯示末 4 碼），全部功能解鎖（v1.x 永久使用）。<br>"+
       "本裝置："+esc(state.license.instanceName||"—")+"・啟用次數："+
       (usesNow!=null ? usesNow+" / " : "上限 ")+(state.license.activationLimit||cfg.softActivationLimit)+" 次（軟性控管、非硬性裝置綁定）"+
       "・上次連網驗證："+esc(lastV)+"（離線寬限 "+cfg.offlineGraceDays+" 天，定期驗證不計次）";
@@ -2070,7 +2035,7 @@ function renderAll(){
 function openPurchase(){
   var url = gumroadConfig().purchaseUrl;
   if(url) window.open(url, "_blank", "noopener");
-  else toast("Gumroad 購買連結尚未設定：賣家建商品後於「設定與備份」或程式常數 GUMROAD_CONFIG 填入");
+  else toast("購買連結異常，請聯絡客服 LINE @ebu2381r");
 }
 function bindSplashButtons(){
   /* 啟動畫面 */
@@ -2171,29 +2136,6 @@ function init(){
     readFile(this, importJournalCsv);
   });
 
-  /* 設定 */
-  document.getElementById("btnSaveSettings").onclick = function(){
-    var buy = document.getElementById("setPurchaseUrl").value.trim();
-    var news = document.getElementById("setNewsletterUrl").value.trim();
-    if((buy && !/^https?:\/\//i.test(buy)) || (news && !/^https?:\/\//i.test(news))){
-      toast("連結請以 https:// 開頭"); return;
-    }
-    var productId = document.getElementById("setGumroadProductId").value.trim();
-    if(productId === "soogge"){
-      toast("「soogge」是購買網址 permalink，不是 product_id，License API 會拒絕；請留空使用內建商品唯一 ID"); return;
-    }
-    if(productId && !/^[A-Za-z0-9_\-+=]+$/.test(productId)){
-      toast("Gumroad product_id 格式不正確，請確認完整複製商品唯一 ID（勿填網址 permalink）"); return;
-    }
-    state.settings.purchaseUrl = buy;
-    state.settings.newsletterUrl = news;
-    state.settings.gumroadProductId = productId;
-    save(); renderSettings();
-    var cfgNow = gumroadConfig();
-    toast(cfgNow.productId && cfgNow.purchaseUrl
-      ? "Gumroad 設定已儲存，序號驗證與購買按鈕已就緒"
-      : "設定已儲存（仍有未設定項目，見上方提示）");
-  };
   document.getElementById("btnActivate2").onclick = function(){
     activateSerial(document.getElementById("serialInput2").value);
   };
