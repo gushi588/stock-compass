@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101e">
+<meta name="app-version" content="20270101f">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -5322,10 +5322,18 @@ function bindBatch(root){
 
 var IDX_CANDIDATES=[
  ["TW","TAIEX","加權指數"],["TW","TPEx","櫃買指數"],["TW","0050","台灣50"],
- ["TW","0056","元大高股息"],["TW","00878","國泰永續高股息"],["TW","006208","富邦台50"],
- ["TW","00692","富邦公司治理"],["US","SPY","S&P 500"],["US","QQQ","Nasdaq 100"],
- ["US","SOXX","費城半導體"],["US","DIA","道瓊工業"],["US","IWM","羅素2000"],
- ["US","GLD","黃金"],["US","TLT","長天期美債"],["US","USO","原油"]];
+ ["TW","006208","富邦台50"],["TW","009816","凱基台灣TOP50"],
+ ["TW","0056","元大高股息"],["TW","00878","國泰永續高股息"],["TW","00919","群益台灣精選高息"],
+ ["TW","00929","復華台灣科技優息"],["TW","00713","元大台灣高息低波"],
+ ["TW","00850","元大臺灣ESG永續"],["TW","00692","富邦公司治理"],
+ ["TW","00881","國泰台灣5G+"],["TW","00757","統一FANG+"],
+ ["US","SPY","S&P 500"],["US","VOO","Vanguard S&P 500"],["US","QQQ","Nasdaq 100"],
+ ["US","DIA","道瓊工業"],["US","IWM","羅素2000"],["US","VTI","全美市場"],["US","VT","全球市場"],
+ ["US","SOXX","費城半導體"],["US","SMH","半導體"],["US","XLK","科技類股"],
+ ["US","XLF","金融類股"],["US","XLE","能源類股"],["US","XLV","醫療類股"],
+ ["US","GLD","黃金"],["US","SLV","白銀"],["US","TLT","長天期美債"],["US","IEF","中期美債"],
+ ["US","USO","原油"],["US","UUP","美元指數"],["US","IBIT","比特幣ETF"],
+ ["US","EEM","新興市場"],["US","FXI","中國大型股"],["US","EWJ","日本"],["US","VGK","歐洲"]];
 var IDX_DEFAULT=[["TW","TAIEX","加權指數"],["TW","TPEx","櫃買指數"],
  ["US","SPY","S&P 500"],["US","QQQ","Nasdaq 100"],["US","SOXX","費城半導體"]];
 function idxDefs(){
