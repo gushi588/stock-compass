@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101b">
+<meta name="app-version" content="20270101c">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -5307,7 +5307,78 @@ function bindBatch(root){
   };});
 }
 
-var IDX_DEFS=[["TW","0050","台灣50"],["US","SPY","S&P 500"],["US","QQQ","Nasdaq 100"],["US","SOXX","費城半導體"]];
+var IDX_CANDIDATES=[
+ ["TW","TAIEX","加權指數"],["TW","TPEx","櫃買指數"],["TW","0050","台灣50"],
+ ["TW","0056","元大高股息"],["TW","00878","國泰永續高股息"],["TW","006208","富邦台50"],
+ ["TW","00692","富邦公司治理"],["US","SPY","S&P 500"],["US","QQQ","Nasdaq 100"],
+ ["US","SOXX","費城半導體"],["US","DIA","道瓊工業"],["US","IWM","羅素2000"],
+ ["US","GLD","黃金"],["US","TLT","長天期美債"],["US","USO","原油"]];
+var IDX_DEFAULT=[["TW","TAIEX","加權指數"],["TW","TPEx","櫃買指數"],
+ ["US","SPY","S&P 500"],["US","QQQ","Nasdaq 100"],["US","SOXX","費城半導體"]];
+function idxDefs(){
+ var list=Array.isArray(pref.idxList)?pref.idxList.filter(function(x){
+   return x&&x[0]&&x[1]&&x[2];}).slice(0,8):[];
+ return list.length?list:IDX_DEFAULT;
+}
+function openIdxPicker(){
+ var cur=idxDefs(),curKeys={};
+ cur.forEach(function(x){curKeys[x[0]+":"+x[1]]=1;});
+ var rows=IDX_CANDIDATES.map(function(x){
+  var k=x[0]+":"+x[1];
+  return "<label class='enh-row' style='cursor:pointer'><input type='checkbox' data-idxpick='"+k+"'"+
+   (curKeys[k]?" checked":"")+" style='width:22px;height:22px'>"+
+   "<span class='grow'><b>"+esc(x[1])+" "+esc(x[2])+"</b> <span class='enh-small'>"+
+   (x[0]==="US"?"美股":"台股")+"</span></span></label>";
+ }).join("");
+ openModal("<h2>自訂市場指數</h2>"+
+  "<p class='sub'>勾選想顯示在總覽的指數／ETF，最多 8 格；順序依下方清單排列。加權指數與櫃買指數為真實指數收盤，其餘以 ETF 代替。設定存在這台裝置。</p>"+
+  "<div class='enh-list'>"+rows+"</div>"+
+  "<h3 style='margin:16px 0 8px'>自己加代碼</h3>"+
+  "<div style='display:flex;gap:8px;flex-wrap:wrap'>"+
+  "<select id='idxCustomMarket' style='padding:10px;border-radius:10px'><option value='TW'>台股</option><option value='US'>美股</option></select>"+
+  "<input type='text' id='idxCustomCode' placeholder='代碼（如 00919）' autocomplete='off' autocapitalize='characters' style='flex:1;min-width:120px;padding:10px;border-radius:10px'>"+
+  "<input type='text' id='idxCustomName' placeholder='顯示名稱' autocomplete='off' style='flex:1;min-width:120px;padding:10px;border-radius:10px'>"+
+  "<button class='btn' id='idxCustomAdd'>＋ 加入</button></div>"+
+  "<div id='idxCustomList' class='enh-small' style='margin-top:8px'></div>"+
+  "<div style='display:flex;gap:8px;margin-top:16px;flex-wrap:wrap'>"+
+  "<button class='btn primary' id='idxSave'>儲存</button>"+
+  "<button class='btn' id='idxReset'>恢復預設</button></div>");
+ var customs=cur.filter(function(x){
+  return !IDX_CANDIDATES.some(function(c){return c[0]===x[0]&&c[1]===x[1];});});
+ function drawCustoms(){
+  document.getElementById("idxCustomList").innerHTML=customs.length?
+   "自加："+customs.map(function(x,i){
+     return esc(x[1])+" "+esc(x[2])+" <button class='btn small danger' data-idxdel='"+i+"'>移除</button>";}).join("　"):"";
+  document.querySelectorAll("[data-idxdel]").forEach(function(b){
+   b.onclick=function(){customs.splice(+b.dataset.idxdel,1);drawCustoms();};});
+ }
+ drawCustoms();
+ document.getElementById("idxCustomAdd").onclick=function(){
+  var m=document.getElementById("idxCustomMarket").value,
+      code=document.getElementById("idxCustomCode").value.trim().toUpperCase(),
+      name=document.getElementById("idxCustomName").value.trim()||code;
+  if(!code){toast("請輸入代碼");return;}
+  if(customs.some(function(x){return x[0]===m&&x[1]===code;})){toast("已加入過");return;}
+  customs.push([m,code,name]);drawCustoms();
+  document.getElementById("idxCustomCode").value="";
+  document.getElementById("idxCustomName").value="";
+ };
+ document.getElementById("idxReset").onclick=function(){
+  pref.idxList=null;savePref();closeModal();renderOverview();toast("市場指數已恢復預設");
+ };
+ document.getElementById("idxSave").onclick=function(){
+  var picked=[];
+  document.querySelectorAll("[data-idxpick]:checked").forEach(function(cb){
+   var c=IDX_CANDIDATES.find(function(x){return x[0]+":"+x[1]===cb.dataset.idxpick;});
+   if(c)picked.push(c);
+  });
+  var all=picked.concat(customs);
+  if(!all.length){toast("至少選 1 格");return;}
+  if(all.length>8){toast("最多 8 格，目前選了 "+all.length+" 格，請減少");return;}
+  pref.idxList=all;savePref();closeModal();renderOverview();
+  toast("市場指數已更新："+all.map(function(x){return x[2];}).join("／"));
+ };
+}
 var idxCache={},idxLoading=false;
 try{var _idx=JSON.parse(localStorage.getItem("twus-idx-v1")||"{}");
  Object.keys(_idx).forEach(function(k){if(_idx[k]&&Date.now()-_idx[k].at<1800000)idxCache[k]=_idx[k];});}catch(e){}
@@ -5321,12 +5392,13 @@ function idxSpark(closes,up){
   "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2' stroke-linejoin='round'/></svg>";
 }
 function idxCellsHtml(){
- return IDX_DEFS.map(function(x){
+ return idxDefs().map(function(x){
   var c=idxCache[x[0]+":"+x[1]];
-  if(!c)return "<div class='idx-cell' data-idx='"+x[1]+"'><div class='n'>"+x[1]+" "+x[2]+"</div>"+
+  if(!c)return "<div class='idx-cell'><div class='n'>"+x[2]+"</div>"+
    "<div class='p'>同步中…</div><div class='c'>每日收盤</div></div>";
   var up=c.chg>=0;
-  return "<div class='idx-cell' data-idx='"+x[1]+"' title='即時查詢 "+x[1]+"'><div class='n'>"+x[1]+" "+x[2]+"</div>"+
+  var isIndex=(x[1]==="TAIEX"||x[1]==="TPEx");
+  return "<div class='idx-cell'"+(isIndex?"":" data-idx='"+x[1]+"' title='即時查詢 "+x[1]+"'")+"><div class='n'>"+(isIndex?x[2]:x[1]+" "+x[2])+"</div>"+
    "<div class='p'>"+srF(c.price)+"</div>"+
    "<div class='c "+(up?"up":"down")+"'>"+(up?"↗ +":"↘ ")+c.chg.toFixed(2)+"% "+(up?"上漲":"下跌")+"</div>"+
    idxSpark(c.closes,up)+
@@ -5343,7 +5415,7 @@ function idxBind(el){
   };});
 }
 function idxEnsure(){
- var missing=IDX_DEFS.filter(function(x){return !idxCache[x[0]+":"+x[1]];});
+ var missing=idxDefs().filter(function(x){return !idxCache[x[0]+":"+x[1]];});
  if(!missing.length||idxLoading)return;
  idxLoading=true;
  Promise.all(missing.map(function(x){
@@ -5383,8 +5455,10 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  "<div class='toolbar'><input type='text' id='ovSearch' placeholder='輸入代碼查詢（如 0050）' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button><button class='btn' id='ovExplainBtn2'>ℹ️ 名單怎麼來／評分說明</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
  "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>";
- mods.index="<div class='panel'><h2>市場指數</h2><div class='idx-strip' id='idxStrip'>"+idxCellsHtml()+"</div>"+
-  "<p class='enh-small' style='margin-top:8px'>以 ETF 代替指數（0050 台灣50、SPY S&P 500、QQQ Nasdaq 100、SOXX 費城半導體），每日收盤自動更新、非即時報價；點任一格可即時查詢。</p></div>";
+ mods.index="<div class='panel'><div class='heat-head'><h2>市場指數</h2>"+
+  "<button class='btn small' id='idxEditBtn'>⚙️ 自訂指數</button></div>"+
+  "<div class='idx-strip' id='idxStrip'>"+idxCellsHtml()+"</div>"+
+  "<p class='enh-small' style='margin-top:8px'>加權／櫃買為真實指數收盤，其餘以 ETF 代替；每日收盤自動更新、非即時報價。點 ETF 格可即時查詢，點「自訂指數」可自己選單或加代碼（最多 8 格）。</p></div>";
  mods.batch="<div id='batchMods'>"+batchPanelsHtml()+"</div>";
  mods.stats="<div class='stats'>"+stat("庫存／觀察天氣",weather,"依目標區與警示線整理")+stat("平均技術信心",avg+" / 100","非回測勝率")+stat("進入目標區",counts.in+" 檔","")+stat("接近價位",counts.near+" 檔","")+stat("觸及警示線",counts.stop+" 檔","先檢視假設")+"</div>";
  mods.heat="<div class='panel'><div class='heat-head'><h2>市場熱力圖</h2>"+
@@ -5403,6 +5477,8 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  "<div class='ov-modules'>"+order.map(function(id){return mods[id]||"";}).join("")+"</div>");
  bindJump(el);bindBatch(el);attachSearchDrop(el.querySelector("#ovSearch"));
  idxBind(el);setTimeout(idxEnsure,0);
+ var idxBtn=el.querySelector("#idxEditBtn");
+ if(idxBtn)idxBtn.onclick=function(){openIdxPicker();};
  el.querySelector("#ovOrderBtn").onclick=function(){openOvOrderPicker();};
  el.querySelector("#ovListBtn").onclick=function(){openListPicker();};
  el.querySelector("#ovExplainBtn").onclick=function(){openDailyExplain();};
