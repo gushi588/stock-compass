@@ -2683,7 +2683,189 @@ function renderTeach(){var cats=["全部","估值","技術","籌碼","基本面"
  el.querySelector("#teachQ").oninput=function(){teachQ=this.value;renderTeach();var q=document.getElementById("teachQ");q.focus();q.setSelectionRange(q.value.length,q.value.length);};
  el.querySelectorAll("[data-cat]").forEach(function(b){b.onclick=function(){teachCat=b.dataset.cat;renderTeach();};});
  el.querySelectorAll("[data-fav]").forEach(function(b){b.onclick=function(){var i=+b.dataset.fav;var k=pref.favs.indexOf(i);if(k>=0)pref.favs.splice(k,1);else pref.favs.push(i);savePref();renderTeach();};});}
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、深淺色與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜完整功能藍圖 vs 正式版 v1.x</h2><p class='sub'>這張表讓已啟用序號的消費者看清楚差異：左欄是內部完整功能藍圖（私人測試版），右欄是目前買斷正式版實際交付內容。正式版以「不依賴 Muse、購買後穩定使用」為優先；報價走勢採第三方延遲資料呈現，未提供的功能就不假裝有。未來增加或移除功能，會在版本更新時同步說明；實際功能以購買時商品頁與本頁為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>完整功能藍圖（私人版）</th><th>消費者正式版 v1.x</th></tr></thead><tbody><tr><td>主分頁與總覽</td><td>總覽、台股、美股、篩選器、自選分組、交易日誌、事件、週六統籌、教學、授權、說明</td><td>✓ 相同主分頁，啟用後預設進入總覽</td></tr><tr><td>每日名單</td><td>台股＋美股前十檔、參考區間、警示線、信心分數</td><td>✓ 完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>報價</td><td>延遲報價約 15–20 分鐘、約每 5 分鐘更新</td><td>✓ 卡片開啟第三方延遲報價走勢圖（TradingView）；狀態判斷現價手動或 CSV</td></tr><tr><td>股票搜尋</td><td>全市場搜尋、清單外結果卡與延遲報價</td><td>△ 搜尋清單與常見代碼（如 0050／0056）並新增；價格需手動輸入</td></tr><tr><td>篩選器／熱力圖／ETF</td><td>篩選、市場熱力圖、ETF 專區、提醒與觀察天氣</td><td>✓ 皆有；提醒為開啟軟體時在本機整理，不推播</td></tr><tr><td>教學圖卡</td><td>20 張，含分類、搜尋、收藏</td><td>✓ 正式版完整 20 張（試用前 6 張）</td></tr><tr><td>交易日誌／分組／事件／週六統籌</td><td>不限筆數、損益、個人紀錄勝率、重新排名</td><td>✓ 皆有，資料存在本機，可 CSV／JSON 備份</td></tr><tr><td>估值／籌碼／四維整理</td><td>有估值、籌碼、反轉與健檢欄位，多項正式資料仍待補</td><td>△ 顯示待補與技術狀態提示，不編造數字</td></tr><tr><td>迷你走勢圖／關鍵指標</td><td>卡片內走勢與指標整理</td><td>✓ 卡片內延遲報價迷你走勢圖（1 個月，可開完整圖表）</td></tr><tr><td>回測</td><td>另有回測勝率整理（與信心分數分開）</td><td>— 僅個人交易紀錄勝率；信心分數非回測勝率</td></tr><tr><td>分享</td><td>分享圖卡、文案與 LINE QR</td><td>△ 單檔／晨報／週六文字摘要分享</td></tr><tr><td>電子報名單管理</td><td>訂閱表單與名單管理</td><td>— 不含名單管理；客服與教學走 LINE @ebu2381r</td></tr><tr><td>資料保存與同步</td><td>Muse 後端保存</td><td>△ 本機保存＋JSON 匯出還原；無雲端多裝置自動同步</td></tr><tr><td>使用方式與備援</td><td>需在 Muse 內使用</td><td>✓ 不需 Muse，官方線上版＋單機 zip 備份，序號無啟用次數上限、每 7 天自動驗證</td></tr></tbody></table></div><p class='sub'>✓＝已提供　△＝簡化版／本機版　—＝目前未提供。內容僅供參考，非投資建議。</p></div>");
+
+/* ---- 回測（本機運算，使用者自備歷史收盤價） ---- */
+var btState={result:null};
+try{btState.cfg=JSON.parse(storeGet("twus-backtest")||"{}");}catch(e){btState.cfg={};}
+function btSave(){try{storeSet("twus-backtest",JSON.stringify(btState.cfg||{}));}catch(e){}}
+function btParse(text){
+ var rows=[];
+ String(text||"").split(/\r?\n/).forEach(function(line){
+  line=line.trim();if(!line)return;
+  var parts=line.split(/[,;\t ]+/).filter(Boolean);
+  var nums=parts.map(function(x){return Number(String(x).replace(/[$,]/g,""))}).filter(function(x){return isFinite(x)&&x>0});
+  if(!nums.length)return;
+  var date=/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(parts[0])?parts[0].replace(/\//g,"-"):"";
+  // date,close 或 date,open,high,low,close：取最後一個數字為收盤
+  rows.push({date:date,close:nums[nums.length-1]});
+ });
+ return rows;
+}
+function btSample(){
+ var rows=[],price=100,d=new Date(2024,0,2);
+ for(var i=0;i<260;i++){
+  var drift=0.0012+0.0009*Math.sin(i/38);
+  var wave=0.012*Math.sin(i/9)+0.008*Math.sin(i/23+1.3);
+  var shock=(i===96||i===171)?-0.055:(i===130?0.045:0);
+  price=Math.max(20,price*(1+drift+wave*0.35+shock));
+  while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+  rows.push(d.toISOString().slice(0,10)+","+price.toFixed(2));
+  d.setDate(d.getDate()+1);
+ }
+ return rows.join("\n");
+}
+function btRun(rows,cfg){
+ var capital=Math.max(1000,+cfg.capital||100000);
+ var cost=Math.max(0,+cfg.cost||0)/100;
+ var fast=Math.max(2,Math.round(+cfg.fast||5)),slow=Math.max(fast+1,Math.round(+cfg.slow||20));
+ var cash=capital,shares=0,entry=null,trades=[],equity=[],exposed=0;
+ function buy(i,reason){
+  if(shares>0||cash<=0)return;
+  var px=rows[i].close*(1+cost);shares=cash/px;entry={i:i,date:rows[i].date||("#"+(i+1)),price:rows[i].close,cost:cash};cash=0;
+ }
+ function sell(i,reason){
+  if(shares<=0)return;
+  var proceeds=shares*rows[i].close*(1-cost);
+  trades.push({buyDate:entry.date,buyPrice:entry.price,sellDate:rows[i].date||("#"+(i+1)),sellPrice:rows[i].close,
+   ret:(proceeds/entry.cost-1)*100,reason:reason||""});
+  cash=proceeds;shares=0;entry=null;
+ }
+ if(cfg.strategy==="dca"){
+  var amount=Math.max(100,+cfg.monthly||10000),every=Math.max(1,Math.round(+cfg.every||20)),invested=0;
+  cash=0;
+  for(var i=0;i<rows.length;i++){
+   if(i%every===0){cash+=amount;invested+=amount;
+    var px=rows[i].close*(1+cost);var add=cash/px;
+    if(!entry)entry={i:i,date:rows[i].date||("#"+(i+1)),price:rows[i].close,cost:invested};
+    shares+=add;cash=0;}
+   if(shares>0)exposed++;
+   equity.push(shares*rows[i].close+cash);
+  }
+  var finalD=equity[equity.length-1];
+  return {strategy:"dca",capital:invested,final:finalD,equity:equity,trades:[],exposure:exposed/rows.length*100,
+   open:shares>0,rows:rows,note:"定期定額共投入 "+invested.toLocaleString()+"，期末市值含未賣出持倉。"};
+ }
+ // 均線交叉：訊號在收盤確認，下一根收盤執行，避免用當根未來資訊
+ var sma=function(end,n){if(end<n-1)return null;var a=0;for(var j=end-n+1;j<=end;j++)a+=rows[j].close;return a/n;};
+ var pending=null;
+ for(var i2=0;i2<rows.length;i2++){
+  if(pending==="buy")buy(i2,"均線黃金交叉");
+  if(pending==="sell")sell(i2,"均線死亡交叉");
+  pending=null;
+  var f=sma(i2,fast),sl=sma(i2,slow),fp=sma(i2-1,fast),sp=sma(i2-1,slow);
+  if(f!=null&&sl!=null&&fp!=null&&sp!=null){
+   if(fp<=sp&&f>sl&&shares===0)pending="buy";
+   if(fp>=sp&&f<sl&&shares>0)pending="sell";
+  }else if(f!=null&&sl!=null&&f>sl&&shares===0&&i2===slow-1){
+   pending="buy"; // 資料一開始短均線已在長均線之上：下一根進場，避免整段空手
+  }
+  if(shares>0)exposed++;
+  equity.push(cash+shares*rows[i2].close);
+ }
+ var finalV=equity[equity.length-1];
+ var openTrade=null;
+ if(shares>0&&entry)openTrade={buyDate:entry.date,buyPrice:entry.price,
+  ret:(shares*rows[rows.length-1].close*(1-cost)/entry.cost-1)*100};
+ return {strategy:"ma",capital:capital,final:finalV,equity:equity,trades:trades,openTrade:openTrade,
+  exposure:exposed/rows.length*100,rows:rows,fast:fast,slow:slow};
+}
+function btMetrics(r){
+ var peak=-Infinity,mdd=0;
+ r.equity.forEach(function(v){peak=Math.max(peak,v);if(peak>0)mdd=Math.min(mdd,(v/peak-1)*100);});
+ var years=r.rows.length/252;
+ var first=r.rows[0].date,last=r.rows[r.rows.length-1].date;
+ if(first&&last){var y=(new Date(last)-new Date(first))/(365.25*864e5);if(y>0.05)years=y;}
+ var total=(r.final/r.capital-1)*100;
+ var cagr=years>0?(Math.pow(Math.max(r.final,0)/r.capital,1/years)-1)*100:0;
+ var bh=(r.rows[r.rows.length-1].close/r.rows[0].close-1)*100;
+ var wins=r.trades.filter(function(t){return t.ret>0}).length;
+ return {total:total,cagr:cagr,mdd:mdd,bh:bh,years:years,
+  winRate:r.trades.length?wins/r.trades.length*100:null,wins:wins};
+}
+function btChart(r){
+ var w=720,h=220,pad=28;
+ var bhEq=r.rows.map(function(x){return r.capital*x.close/r.rows[0].close});
+ var all=r.equity.concat(bhEq),min=Math.min.apply(null,all),max=Math.max.apply(null,all);
+ if(max===min){max+=1;min-=1;}
+ function pts(arr){return arr.map(function(v,i){
+  var x=pad+i/(arr.length-1)*(w-pad*2),y=h-pad-(v-min)/(max-min)*(h-pad*2);
+  return x.toFixed(1)+","+y.toFixed(1);}).join(" ");}
+ return "<svg viewBox='0 0 "+w+" "+h+"' style='width:100%;height:auto;background:var(--panel2,#0d1730);border-radius:12px' role='img' aria-label='回測權益曲線'>"+
+ "<polyline fill='none' stroke='#8aa0c2' stroke-width='2' stroke-dasharray='6 5' points='"+pts(bhEq)+"'/>"+
+ "<polyline fill='none' stroke='#e0aa3e' stroke-width='3' points='"+pts(r.equity)+"'/>"+
+ "<text x='"+pad+"' y='20' fill='#e0aa3e' font-size='14'>— 策略</text>"+
+ "<text x='110' y='20' fill='#8aa0c2' font-size='14'>- - 買入持有</text></svg>";
+}
+function renderBacktest(){
+ var c=Object.assign({symbol:"",capital:100000,strategy:"ma",fast:5,slow:20,cost:0.2,monthly:10000,every:20,data:""},btState.cfg||{});
+ var el=section("tab-backtest",
+ "<div class='panel'><h2>回測</h2><p class='sub'>用你提供的歷史收盤價，在本機模擬策略過去表現。正式版可貼上或匯入自己的 CSV；試用可先用示範資料體驗。回測不是未來保證，也不等同技術信心分數。</p>"+
+ "<div class='toolbar'><input type='text' id='btSymbol' placeholder='標的名稱／代碼（例：0050）' value='"+esc(c.symbol)+"' style='max-width:220px'>"+
+ "<select id='btStrategy' style='width:auto'><option value='ma'"+(c.strategy==="ma"?" selected":"")+">均線交叉</option><option value='dca'"+(c.strategy==="dca"?" selected":"")+">定期定額</option></select>"+
+ "<label class='enh-small'>初始資金 <input type='number' id='btCapital' value='"+c.capital+"' min='1000' style='width:120px'></label>"+
+ "<label class='enh-small'>單邊成本% <input type='number' id='btCost' value='"+c.cost+"' min='0' step='0.01' style='width:80px'></label></div>"+
+ "<div class='toolbar' id='btMaRow'><label class='enh-small'>短均線 <input type='number' id='btFast' value='"+c.fast+"' min='2' style='width:70px'></label>"+
+ "<label class='enh-small'>長均線 <input type='number' id='btSlow' value='"+c.slow+"' min='3' style='width:70px'></label>"+
+ "<span class='enh-small'>訊號收盤確認、下一根收盤執行；全倉進出。</span></div>"+
+ "<div class='toolbar' id='btDcaRow'><label class='enh-small'>每期投入 <input type='number' id='btMonthly' value='"+c.monthly+"' min='100' style='width:110px'></label>"+
+ "<label class='enh-small'>每幾根投入 <input type='number' id='btEvery' value='"+c.every+"' min='1' style='width:80px'></label>"+
+ "<span class='enh-small'>約 20 根≈每月一次（日資料）。</span></div>"+
+ "<p class='sub'>歷史資料格式：每行 <b>日期,收盤價</b>（也可貼日期,開,高,低,收；或只貼收盤價）。資料只存在這台裝置，不上傳。</p>"+
+ "<textarea id='btData' rows='8' style='width:100%;box-sizing:border-box' placeholder='2024-01-02,100&#10;2024-01-03,101.5'>"+esc(c.data)+"</textarea>"+
+ "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'><button class='btn primary' id='btRun'>▶ 執行回測</button>"+
+ "<button class='btn' id='btSample'>載入示範資料</button><button class='btn' id='btImport'>匯入 CSV</button>"+
+ "<input type='file' id='btFile' accept='.csv,text/csv,text/plain' class='hidden'>"+
+ "<button class='btn ghost' id='btClear'>清除資料</button></div>"+
+ "<div id='btOut' style='margin-top:14px'>"+(btState.resultHtml||"<div class='empty'>尚無回測結果。先載入示範資料，或貼上自己的歷史收盤價。</div>")+"</div>"+
+ "<p class='sub' style='margin-top:12px'>⚠️ 回測限制：未計股息、稅負與流動性；成本僅以單邊百分比估算；過去績效不代表未來，參數調到最好看通常是過度配適。請同時看最大回撤與買入持有比較，不要只看報酬率。內容僅供參考，非投資建議。</p></div>");
+ function syncRows(){var v=el.querySelector("#btStrategy").value;
+  el.querySelector("#btMaRow").style.display=v==="ma"?"":"none";
+  el.querySelector("#btDcaRow").style.display=v==="dca"?"":"none";}
+ syncRows();el.querySelector("#btStrategy").onchange=syncRows;
+ el.querySelector("#btSample").onclick=function(){el.querySelector("#btData").value=btSample();
+  el.querySelector("#btSymbol").value="示範資料（非真實行情）";toast("已載入示範資料，可直接執行回測");};
+ el.querySelector("#btClear").onclick=function(){el.querySelector("#btData").value="";btState.resultHtml="";btState.cfg={};btSave();renderBacktest();};
+ el.querySelector("#btImport").onclick=function(){
+  if(!requireFull("回測 CSV 匯入"))return;el.querySelector("#btFile").click();};
+ el.querySelector("#btFile").onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(){el.querySelector("#btData").value=String(rd.result||"");toast("CSV 已載入，請按執行回測");};
+  rd.readAsText(f);};
+ el.querySelector("#btRun").onclick=function(){
+  var data=el.querySelector("#btData").value;
+  var isSample=/示範資料/.test(el.querySelector("#btSymbol").value);
+  if(!isFull()&&!isSample){lockedModal("回測自備資料");return;}
+  var cfg={symbol:el.querySelector("#btSymbol").value.trim(),strategy:el.querySelector("#btStrategy").value,
+   capital:+el.querySelector("#btCapital").value,cost:+el.querySelector("#btCost").value,
+   fast:+el.querySelector("#btFast").value,slow:+el.querySelector("#btSlow").value,
+   monthly:+el.querySelector("#btMonthly").value,every:+el.querySelector("#btEvery").value,data:data};
+  var rows=btParse(data);
+  var need=cfg.strategy==="ma"?Math.max(cfg.slow+2,30):10;
+  if(rows.length<need){toast("資料不足：至少需要 "+need+" 根收盤價，目前 "+rows.length+" 根");return;}
+  var r=btRun(rows,cfg),m=btMetrics(r);
+  btState.cfg=cfg;btSave();
+  var moneyFmt=function(v){return Math.round(v).toLocaleString();};
+  var html="<h3>"+esc(cfg.symbol||"未命名標的")+"｜"+(cfg.strategy==="ma"?("均線交叉 "+r.fast+"/"+r.slow):"定期定額")+
+   "（"+rows.length+" 根"+(rows[0].date?"，"+esc(rows[0].date)+"～"+esc(rows[rows.length-1].date):"")+"）</h3>"+
+   "<div class='stats'>"+stat("期末價值",moneyFmt(r.final),"投入 "+moneyFmt(r.capital))+
+   stat("總報酬",fmtSigned(m.total)+"%",(cfg.strategy==="dca"?"分批投入，年化僅粗估":"年化約 "+fmtSigned(m.cagr)+"%"))+
+   stat("最大回撤",fmtSigned(m.mdd)+"%","權益曲線高點回落")+
+   stat("買入持有",fmtSigned(m.bh)+"%","同期價格漲跌（未計成本）")+
+   stat("交易／勝率",cfg.strategy==="dca"?"定期投入":(r.trades.length+" 次已平倉"),cfg.strategy==="dca"?"期末含未賣出持倉":(m.winRate==null?"尚無已平倉":("勝率 "+Math.round(m.winRate)+"%（"+m.wins+"/"+r.trades.length+"）")))+
+   stat("持倉曝險",Math.round(r.exposure)+"%","有持倉的時間比例")+"</div>"+btChart(r);
+  if(r.note)html+="<p class='sub'>"+esc(r.note)+"</p>";
+  if(r.trades.length)html+="<div style='overflow-x:auto'><table class='cmp'><thead><tr><th>買進</th><th>買價</th><th>賣出</th><th>賣價</th><th>報酬</th></tr></thead><tbody>"+
+   r.trades.map(function(t){return "<tr><td>"+esc(t.buyDate)+"</td><td>"+fmt(t.buyPrice)+"</td><td>"+esc(t.sellDate)+"</td><td>"+fmt(t.sellPrice)+"</td><td class='"+(t.ret>=0?"up":"down")+"'>"+fmtSigned(t.ret)+"%</td></tr>"}).join("")+"</tbody></table></div>";
+  if(r.openTrade)html+="<p class='sub'>期末仍持倉："+esc(r.openTrade.buyDate)+" 買進 "+fmt(r.openTrade.buyPrice)+"，未實現約 "+fmtSigned(r.openTrade.ret)+"%（未平倉，不計入勝率）。</p>";
+  html+="<div style='margin-top:10px'><button class='btn small' id='btCopy'>複製回測摘要</button></div>";
+  btState.resultHtml=html;
+  el.querySelector("#btOut").innerHTML=html;
+  el.querySelector("#btCopy").onclick=function(){copyText("回測摘要｜"+(cfg.symbol||"標的")+" "+(cfg.strategy==="ma"?("均線"+r.fast+"/"+r.slow):"定期定額")+
+   "\n總報酬 "+fmtSigned(m.total)+"%｜年化約 "+fmtSigned(m.cagr)+"%｜最大回撤 "+fmtSigned(m.mdd)+"%｜買入持有 "+fmtSigned(m.bh)+"%"+
+   "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
+ };
+}
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、深淺色與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜完整功能藍圖 vs 正式版 v1.x</h2><p class='sub'>這張表讓已啟用序號的消費者看清楚差異：左欄是內部完整功能藍圖（私人測試版），右欄是目前買斷正式版實際交付內容。正式版以「不依賴 Muse、購買後穩定使用」為優先；報價走勢採第三方延遲資料呈現，未提供的功能就不假裝有。未來增加或移除功能，會在版本更新時同步說明；實際功能以購買時商品頁與本頁為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>完整功能藍圖（私人版）</th><th>消費者正式版 v1.x</th></tr></thead><tbody><tr><td>主分頁與總覽</td><td>總覽、台股、美股、篩選器、自選分組、交易日誌、事件、週六統籌、教學、授權、說明</td><td>✓ 相同主分頁，啟用後預設進入總覽</td></tr><tr><td>每日名單</td><td>台股＋美股前十檔、參考區間、警示線、信心分數</td><td>✓ 完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>報價</td><td>延遲報價約 15–20 分鐘、約每 5 分鐘更新</td><td>✓ 卡片開啟第三方延遲報價走勢圖（TradingView）；狀態判斷現價手動或 CSV</td></tr><tr><td>股票搜尋</td><td>全市場搜尋、清單外結果卡與延遲報價</td><td>△ 搜尋清單與常見代碼（如 0050／0056）並新增；價格需手動輸入</td></tr><tr><td>篩選器／熱力圖／ETF</td><td>篩選、市場熱力圖、ETF 專區、提醒與觀察天氣</td><td>✓ 皆有；提醒為開啟軟體時在本機整理，不推播</td></tr><tr><td>教學圖卡</td><td>20 張，含分類、搜尋、收藏</td><td>✓ 正式版完整 20 張（試用前 6 張）</td></tr><tr><td>交易日誌／分組／事件／週六統籌</td><td>不限筆數、損益、個人紀錄勝率、重新排名</td><td>✓ 皆有，資料存在本機，可 CSV／JSON 備份</td></tr><tr><td>估值／籌碼／四維整理</td><td>有估值、籌碼、反轉與健檢欄位，多項正式資料仍待補</td><td>△ 顯示待補與技術狀態提示，不編造數字</td></tr><tr><td>迷你走勢圖／關鍵指標</td><td>卡片內走勢與指標整理</td><td>✓ 卡片內延遲報價迷你走勢圖（1 個月，可開完整圖表）</td></tr><tr><td>回測</td><td>另有回測勝率整理（與信心分數分開）</td><td>✓ 本機回測：均線交叉／定期定額，自備歷史收盤價或 CSV，含成本、最大回撤與買入持有比較；信心分數仍非回測勝率</td></tr><tr><td>分享</td><td>分享圖卡、文案與 LINE QR</td><td>△ 單檔／晨報／週六文字摘要分享</td></tr><tr><td>電子報名單管理</td><td>訂閱表單與名單管理</td><td>— 不含名單管理；客服與教學走 LINE @ebu2381r</td></tr><tr><td>資料保存與同步</td><td>Muse 後端保存</td><td>△ 本機保存＋JSON 匯出還原；無雲端多裝置自動同步</td></tr><tr><td>使用方式與備援</td><td>需在 Muse 內使用</td><td>✓ 不需 Muse，官方線上版＋單機 zip 備份，序號無啟用次數上限、每 7 天自動驗證</td></tr></tbody></table></div><p class='sub'>✓＝已提供　△＝簡化版／本機版　—＝目前未提供。內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
@@ -2704,7 +2886,7 @@ function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(f
  foot.appendChild(alert);foot.appendChild(share);});}
 var origSwitch=switchTab,origRender=renderAll;
 gohomeFix();function gohomeFix(){goHome=function(){hideSplash();switchTab("overview");window.scrollTo({top:0,behavior:"smooth"});};}
-var ALL=["overview","watch","journal","settings","screener","groups","events","saturday","teach","help"];
+var ALL=["overview","watch","journal","settings","screener","groups","events","saturday","backtest","teach","help"];
 switchTab=function(tab){
  if(tab==="tw"||tab==="us"){ui.market=tab.toUpperCase();tab="watch";}
  if(ALL.indexOf(tab)<0)tab="overview";
@@ -2714,14 +2896,14 @@ switchTab=function(tab){
  ALL.forEach(function(t){var el=document.getElementById("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);});
  if(tab==="journal")renderJournal();if(tab==="overview")renderOverview();if(tab==="screener")renderScreener();
  if(tab==="groups")renderGroups();if(tab==="events")renderEvents();if(tab==="saturday")renderSaturday();
- if(tab==="teach")renderTeach();if(tab==="help")renderHelp();
+ if(tab==="teach")renderTeach();if(tab==="backtest")renderBacktest();if(tab==="help")renderHelp();
  window.scrollTo({top:0});};
 renderAll=function(){origRender();decorateCards();applyPref();
  if(ui.tab==="overview")renderOverview();if(ui.tab==="screener")renderScreener();if(ui.tab==="groups")renderGroups();
  if(ui.tab==="events")renderEvents();if(ui.tab==="saturday")renderSaturday();if(ui.tab==="teach")renderTeach();};
 function build(){
  var nav=document.getElementById("mainTabs");
- nav.innerHTML=[["overview","總覽"],["tw","台股"],["us","美股"],["screener","篩選器"],["groups","自選分組"],["journal","交易日誌"],["events","事件行事曆"],["saturday","週六統籌"],["teach","教學圖卡"],["settings","授權管理"],["help","說明"]]
+ nav.innerHTML=[["overview","總覽"],["tw","台股"],["us","美股"],["screener","篩選器"],["groups","自選分組"],["journal","交易日誌"],["events","事件行事曆"],["saturday","週六統籌"],["backtest","回測"],["teach","教學圖卡"],["settings","授權管理"],["help","說明"]]
   .map(function(x){return "<button data-tab='"+x[0]+"'>"+x[1]+"</button>"}).join("");
  nav.querySelectorAll("button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)};});
  var actions=document.querySelector(".top-actions");
@@ -2731,7 +2913,7 @@ function build(){
  document.getElementById("btnTheme").onclick=function(){pref.theme=pref.theme==="light"?"dark":"light";savePref();applyPref();};
  document.getElementById("btnMask").onclick=function(){pref.mask=!pref.mask;savePref();applyPref();};
  var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・手動輸入價格";
- renderOverview();renderScreener();renderGroups();renderEvents();renderSaturday();renderTeach();renderHelp();
+ renderOverview();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
  applyPref();decorateCards();
  if(isFull()||isTrial())switchTab("overview");
  var sb=document.getElementById("searchBox");sb.addEventListener("change",function(){var q=sb.value.trim();if(q){pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();}});
