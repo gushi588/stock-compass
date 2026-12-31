@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src https://www.tradingview-widget.com https://www.tradingview.com; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="https://gushi588.github.io/stock-compass/app/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://gushi588.github.io/stock-compass/app/apple-touch-icon.png">
@@ -537,17 +537,17 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h1>台股美股觀察清單<br>單機版 v1.x</h1>
-    <p class="lead">單一 HTML 檔案、資料只存在你這台裝置的瀏覽器裡（序號啟用與定期驗證需連網）。卡片可開啟走勢圖（台股為每日收盤走勢、美股為第三方延遲報價圖）；狀態判斷的價格由你手動輸入或匯入 CSV，工具幫你整理觀察區間、設定價位狀態與交易損益。</p>
+    <p class="lead">單一 HTML 檔案、資料只存在你這台裝置的瀏覽器裡（序號啟用與定期驗證需連網）。卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；現價預設自動同步最新收盤，你也可以手動覆寫或匯入 CSV，工具幫你整理觀察區間、設定價位狀態與交易損益。</p>
 
     <div class="feat">
       <div><b>觀察清單</b><span>台股／美股分頁、8 種分類風格、觀察與設定目標區、技術信心分數、設定警示線。</span></div>
-      <div><b>設定價位狀態</b><span>手動輸入現價，立即顯示進入設定目標區／接近設定價位／高於設定價位／觸及設定警示線。</span></div>
+      <div><b>設定價位狀態</b><span>現價自動同步最新收盤（可手動覆寫），立即顯示進入設定目標區／接近設定價位／高於設定價位／觸及設定警示線。</span></div>
       <div><b>交易日誌</b><span>買賣紀錄、平均成本、已實現與未實現損益、個人紀錄勝率，台幣美元分開算。</span></div>
       <div><b>匯出與備份</b><span>CSV 匯出／匯入、列印存 PDF、JSON 備份還原，換裝置不遺失。</span></div>
     </div>
 
     <div class="disclaimer">
-      <b>重要說明：</b>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。卡片內走勢圖資料由第三方資料源提供（台股每日收盤、美股延遲報價），可能延遲或有差異；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。
+      <b>重要說明：</b>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。卡片內走勢圖資料由公開每日收盤資料繪製（台股／美股皆為每日收盤，非即時報價），可能延遲或有差異；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。
     </div>
     <p class="sub" style="margin-top:12px">
       <b style="color:var(--text)">版本與授權邊界：</b>買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。未來大版本（v2）為優惠升級，不強迫升級。
@@ -586,7 +586,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
         <span class="brief-date" id="briefDate"></span>
       </div>
       <div id="morningBody"></div>
-      <p class="brief-note">摘要依你清單中手動輸入的現價即時整理，非即時行情、非投資建議；更新卡片上的現價，摘要會跟著變。</p>
+      <p class="brief-note">摘要依你清單中的現價（自動同步最新收盤或手動覆寫）整理，非即時行情、非投資建議；更新卡片上的現價，摘要會跟著變。</p>
     </section>
 
     <section class="promo" id="teachPromo" aria-label="教學圖卡預覽">
@@ -694,7 +694,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
         <thead><tr><th>功能</th><th>試用版（3 天）</th><th>正式版 v1.x</th></tr></thead>
         <tbody>
           <tr><td>每日名單</td><td>前 5 檔</td><td><span class="yes">✓</span> 完整 20 檔，台股美股都看</td></tr>
-          <tr><td>輸入現價看狀態</td><td><span class="yes">✓</span> 可輸入</td><td><span class="yes">✓</span> 全部標的依手動現價判斷狀態</td></tr>
+          <tr><td>輸入現價看狀態</td><td><span class="yes">✓</span> 可輸入</td><td><span class="yes">✓</span> 全部標的現價自動同步最新收盤判斷狀態（可手動覆寫）</td></tr>
           <tr><td>今日晨報摘要</td><td>試用可見標的摘要</td><td><span class="yes">✓</span> 全清單一次整理</td></tr>
           <tr><td>新增／編輯／刪除股票</td><td><span class="yes">✓</span> 自有標的 3 檔</td><td><span class="yes">✓</span> 不限檔數，8 種分類風格自訂</td></tr>
           <tr><td>搜尋／篩選／排序</td><td><span class="yes">✓</span> 開放使用</td><td><span class="yes">✓</span> 依風格、狀態、信心排序</td></tr>
@@ -794,7 +794,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
       </div>
       <div>
         <h1>台股美股觀察清單</h1>
-        <p>備援線上版 v1.x・每日名單自動同步・手動輸入價格</p>
+        <p>備援線上版 v1.x・每日名單自動同步・現價自動同步最新收盤</p>
       </div>
     </div>
     <div class="top-actions">
@@ -813,7 +813,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
 
   <!-- ================= 觀察清單 ================= -->
   <section id="tab-watch">
-    <div class="note" style="margin-bottom:14px">每日名單開啟時自動同步（台股＋美股最新批次）；點卡片「📈 報價走勢」可看第三方延遲報價與走勢圖；請在每檔卡片手動輸入現價做狀態判斷，或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
+    <div class="note" style="margin-bottom:14px">每日名單開啟時自動同步（台股＋美股最新批次）；點卡片「📈 報價走勢」可看每日收盤走勢圖，現價會自動同步最新收盤做狀態判斷；想用自己的價格可直接改現價欄位手動覆寫（會保留），或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
     <div class="note blue" id="dailySyncNote" style="margin-bottom:14px">每日名單同步中…</div>
     <div class="stats" id="watchStats"></div>
     <div class="toolbar">
@@ -858,7 +858,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
     <div class="stats" id="journalStats"></div>
     <div class="panel">
       <h2>目前持倉</h2>
-      <p class="sub">未實現損益以你手動輸入的現價計算（預設帶入觀察清單的現價，可在此覆寫）。</p>
+      <p class="sub">未實現損益以現價計算（預設帶入觀察清單現價，觀察清單現價自動同步最新收盤；可在此覆寫）。</p>
       <div class="pos-grid" id="posGrid"></div>
     </div>
     <div class="panel">
@@ -935,7 +935,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
         1. 取得軟體檔案後，用任何瀏覽器開啟即可使用；Gumroad 序號首次啟用需連網，之後每 7 天連網開啟時自動重新驗證；買斷序號無啟用次數上限。<br>
         2. 觀察清單：新增股票後填觀察／設定目標區與設定警示線，平時只要更新卡片上的「現價」，狀態會自動判斷。<br>
         3. CSV 匯入：先匯出一次當範本，照欄位填好再匯入；檔案為 UTF-8（Excel 可直接開）。<br>
-        4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價手動輸入。<br>
+        4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價自動同步最新收盤，也可手動覆寫。<br>
         5. 列印／PDF：按「列印 / PDF」整理版面後，用瀏覽器列印功能（Ctrl+P／⌘P）另存為 PDF。<br>
         6. 版本與授權邊界：買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。v2 大版本優惠升級。<br>
         7. 新手導覽：第一次開始試用或啟用正式版會自動出現 6 步導覽；之後可隨時點畫面上方「🧭 新手導覽」重看。
@@ -947,7 +947,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
   <div class="print-only" id="printArea"></div>
 
   <footer class="legal">
-    本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。卡片內走勢圖資料由第三方資料源提供（台股每日收盤、美股延遲報價），可能延遲或有差異；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。<br>台股美股觀察清單單機版 v1.x・價格為使用者手動輸入或 CSV 匯入。
+    本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。卡片內走勢圖資料由公開每日收盤資料繪製（台股／美股皆為每日收盤，非即時報價），可能延遲或有差異；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。<br>台股美股觀察清單單機版 v1.x・價格為使用者手動輸入或 CSV 匯入。
   </footer>
 </div>
 
@@ -1006,7 +1006,7 @@ var GUMROAD_CONFIG = { productId:"qK2TKhj-OXzJIKP72qwhhg==",
                        purchaseUrl:"https://4974212738028.gumroad.com/l/soogge",
                        newsletterUrl:"",
                        revalidateDays:7, offlineGraceDays:7 };
-var DISCLAIMER = "本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。卡片內走勢圖資料由第三方資料源提供（台股每日收盤、美股延遲報價），可能延遲或有差異；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。";
+var DISCLAIMER = "本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。卡片內走勢圖資料由公開每日收盤資料繪製（台股／美股皆為每日收盤，非即時報價），可能延遲或有差異；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。";
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1554,7 +1554,7 @@ var TOUR_STEPS = [
     example:"新手做法：先挑 1～2 檔看懂，不要一次追全部名單。",
     action:"看觀察清單", act:function(){ switchTab("watch"); } },
   { icon:"✍️", title:"第 2 步：輸入現價，看狀態",
-    body:"<p>點「📈 報價走勢」可看走勢圖：台股顯示近 1／3／6 月每日收盤走勢，美股顯示第三方延遲報價圖。請在股票卡片的「現價（手動）」輸入你券商 App 看到的價格，狀態會自動判斷。</p>",
+    body:"<p>點「📈 報價走勢」可看走勢圖：台股／美股都顯示近 1／3／6 月每日收盤走勢，現價預設自動同步最新收盤，狀態會自動判斷；想用券商 App 的價格，也可以改卡片現價欄位手動覆寫，手動值會保留。</p>",
     points:["<b>進入設定目標區：</b>價格落在事先規劃的區間","<b>接近設定價位：</b>可以開始密切觀察","<b>觸及設定警示線：</b>原本假設可能失效，先停下來檢查"],
     example:"重點不是猜最低點，而是價格到你事先想好的位置時，不慌、不亂追。",
     action:"去輸入現價", act:function(){
@@ -1795,7 +1795,7 @@ function renderWatchStats(){
   document.getElementById("watchStats").innerHTML =
     stat("台股觀察", tw+" 檔", isFull()?"":"試用：每日前 "+TRIAL_LIMIT+"＋自有 "+TRIAL_OWN_LIMIT+" 檔") +
     stat("美股觀察", us+" 檔", "") +
-    stat("進入設定目標區", counts.in+" 檔", "依手動現價判斷") +
+    stat("進入設定目標區", counts.in+" 檔", "依現價判斷（自動同步最新收盤或手動覆寫）") +
     stat("接近設定價位", counts.near+" 檔", "設定價位上緣 +3% 內") +
     stat("觸及設定警示線", counts.stop+" 檔", "請檢視原假設");
 }
@@ -2219,13 +2219,13 @@ function renderStocks(){
           "<div class='pc-sub'>依趨勢、均線、量價、動能等綜合整理，非歷史回測勝率、非獲利保證。</div></div>"+
       "</div>"+
       "<div class='pc-quote'>"+
-        "<div class='pc-quote-top'><span class='pc-k'>現價（手動）</span>"+
+        "<div class='pc-quote-top'><span class='pc-k'>現價"+(s.autoPrice===false?"（手動覆寫）":"（自動同步最新收盤）")+"</span>"+
           "<span class='pc-quote-price'>"+(p==null?"尚未輸入":mf(p))+"</span>"+chgTxt+"</div>"+
         (p==null?"":"<span class='pc-badge "+st.key+"'>"+esc(badgeTxt)+"</span>")+
-        "<div class='pc-sub'>點下方「📈 報價走勢」開啟走勢圖（台股每日收盤、美股第三方延遲報價）（可能延遲或與券商有差異，僅供參考、非投資建議）；漲跌幅以參考收盤價計算；狀態判斷以你輸入的現價為準，可把圖上價格填回下方欄位。</div>"+
+        "<div class='pc-sub'>點下方「📈 報價走勢」開啟近 1／3／6 月每日收盤走勢（台股／美股皆由公開每日收盤資料繪製，可能延遲或與券商有差異，僅供參考、非投資建議）；現價預設自動同步最新收盤"+(s.priceDate?"（"+esc(s.priceDate)+" 收盤）":"")+"，你也可以直接改下方欄位手動覆寫，手動值會保留、不被自動同步蓋掉；在走勢圖按「↻ 同步最新收盤」可恢復自動。漲跌幅以參考收盤價計算。</div>"+
         "<div class='price-row'><label for='px-"+s.id+"'>現價</label>"+
           "<input id='px-"+s.id+"' type='number' step='any' inputmode='decimal' data-price='"+s.id+"' "+
-          "value='"+(p==null?"":p)+"' placeholder='輸入現價' aria-label='"+esc(s.code)+" 現價'>"+
+          "value='"+(p==null?"":p)+"' placeholder='自動同步，可手動改' aria-label='"+esc(s.code)+" 現價'>"+
           (chgPct!=null ? "<span class='chg "+cls(chgPct)+"'>"+fmtSigned(chgPct)+"%</span>" : "")+
         "</div>"+
       "</div>"+
@@ -2243,22 +2243,17 @@ function renderStocks(){
       var s = state.stocks.find(function(x){ return x.id === inp.dataset.price; });
       if(!s) return;
       s.currentPrice = num(inp.value);
+      if(s.currentPrice==null){ s.autoPrice=true; s.priceDate=null; }
+      else { s.autoPrice=false; s.priceDate=null; }
       save(); renderStocks();
-      toast(s.code+" 現價已更新："+stockStatus(s).label.replace(/^[●⚠]\s*/,""));
+      toast(s.currentPrice==null ? s.code+" 已恢復自動同步最新收盤（開啟走勢圖或總覽熱力圖即套入）"
+        : s.code+" 現價已手動覆寫並保留："+stockStatus(s).label.replace(/^[●⚠]\s*/,""));
     });
   });
 
-  function tvSymbol(s){
+  function chartApiCode(s){
     var code=String(s.code||"").trim().toUpperCase().replace(/\.(TW|TWO)$/,"");
-    if(s.market==="US"){
-      var nasdaq={AAPL:1,MSFT:1,NVDA:1,AMZN:1,META:1,GOOGL:1,GOOG:1,AVGO:1,TSLA:1,AMD:1,NFLX:1,COST:1,QQQ:1};
-      var nyse={JPM:1,XOM:1,UNH:1,BRK:1,"BRK.B":1,SPY:1,VOO:1,WMT:1,V:1,MA:1};
-      if(nasdaq[code]) return "NASDAQ:"+code;
-      if(nyse[code]) return "NYSE:"+code;
-      return code;
-    }
-    var tpex={"3653":1,"5274":1,"6147":1,"8069":1,"3105":1,"6488":1,"8299":1,"3529":1,"3260":1,"4966":1,"6223":1,"6515":1};
-    return (tpex[code]?"TPEX:":"TWSE:")+code;
+    return s.market==="US" ? code.replace(/\./g,"-") : code;
   }
   var chartCache={};
   function chartEsc(x){return esc(String(x==null?"":x));}
@@ -2304,30 +2299,45 @@ function renderStocks(){
       "<span style='color:"+col+";font-weight:900'>期間 "+(chg>=0?"+":"")+chg.toFixed(2)+"% "+(chg>=0?"上漲":"下跌")+"</span>"+
       "<span class='pc-sub'>最新收盤 "+chartEsc(last.date)+"・近 "+data.length+" 個交易日・藍虛線為 20 日均線</span></div>"+svg+
       "<div class='chart-ranges'>"+[22,66,132].map(function(d){return "<button type='button' data-days='"+d+"' class='"+(d===days?"on":"")+"'>"+(d===22?"近 1 月":d===66?"近 3 月":"近 6 月")+"</button>";}).join("")+
-      "<button type='button' data-fill-close='"+chartEsc(Math.round(last.close*100)/100)+"'>填入最新收盤價</button></div>"+
-      "<div class='tv-note'>台股走勢由本軟體依 FinMind 公開每日收盤資料繪製（TradingView 小工具未授權顯示台股上市股，故改用此方式）；資料可能延遲或有差異，僅供參考、非投資建議，下單前請以券商或官方來源為準。金色帶為你的設定目標區。</div>";
+      "<button type='button' data-fill-close='"+chartEsc(Math.round(last.close*100)/100)+"' data-fill-date='"+chartEsc(last.date)+"'>↻ 同步最新收盤到現價</button></div>"+
+      "<div class='tv-note'>"+(s.market==="US"?"美股":"台股")+"走勢由本軟體依 FinMind 公開每日收盤資料繪製，不再嵌入第三方小工具（避免部分代碼顯示「無效商品」）；資料為每日收盤、可能延遲或與券商有差異，非即時報價，僅供參考、非投資建議，下單前請以券商或官方來源為準。金色帶為你的設定目標區。現價預設自動同步最新收盤；手動改過的現價會保留，按上方按鈕才會恢復自動同步。</div>";
     slot.querySelectorAll("[data-days]").forEach(function(btn){btn.onclick=function(){drawOwnChart(slot,s,rows,Number(btn.dataset.days));};});
+    /* 自動同步：未手動覆寫時，最新收盤即時套入現價（不強迫手動輸入）；手動值保留彈性 */
+    if(s.autoPrice!==false && !s.sample){
+      var lp=Math.round(last.close*100)/100;
+      if(s.currentPrice!==lp || s.priceDate!==last.date){
+        s.currentPrice=lp; s.priceDate=last.date; save();
+        var inp=document.getElementById("px-"+s.id); if(inp)inp.value=lp;
+        var card=slot.closest?slot.closest(".card"):null;
+        var qp=card?card.querySelector(".pc-quote-price"):null;
+        if(qp)qp.textContent=(s.market==="US"?"US$ ":"NT$ ")+lp;
+      }
+    }
     var fill=slot.querySelector("[data-fill-close]");
-    if(fill)fill.onclick=function(){s.currentPrice=Number(fill.dataset.fillClose);save();renderStocks();toast(s.code+" 已填入最新收盤價 "+fill.dataset.fillClose);};
+    if(fill)fill.onclick=function(){s.autoPrice=true;s.currentPrice=Number(fill.dataset.fillClose);s.priceDate=fill.dataset.fillDate||null;save();renderStocks();
+      var b=document.querySelector("[data-chart='"+s.id+"']"); if(b)b.click();
+      toast(s.code+" 已同步最新收盤 "+fill.dataset.fillClose+" 到現價（之後自動更新）");};
   }
-  function loadTwChart(slot,s){
-    var code=String(s.code||"").trim().toUpperCase().replace(/\.(TW|TWO)$/,"");
-    slot.innerHTML="<div class='tv-wrap'><div class='chart-body'><div class='chart-loading'>📈 正在讀取 "+chartEsc(code)+" 每日收盤走勢…</div></div></div>";
-    function useRows(rows){chartCache[code]=rows;drawOwnChart(slot,s,rows,66);}
-    if(chartCache[code]){useRows(chartCache[code]);return;}
-    try{var cached=JSON.parse(localStorage.getItem("chart:"+code)||"null");
+  function loadOwnChart(slot,s){
+    var isUS=s.market==="US";
+    var code=chartApiCode(s);
+    var cacheKey=(isUS?"US:":"TW:")+code;
+    slot.innerHTML="<div class='tv-wrap'><div class='chart-body'><div class='chart-loading'>📈 正在讀取 "+chartEsc(s.code)+" 每日收盤走勢…</div></div></div>";
+    function useRows(rows){chartCache[cacheKey]=rows;drawOwnChart(slot,s,rows,66);}
+    if(chartCache[cacheKey]){useRows(chartCache[cacheKey]);return;}
+    try{var cached=JSON.parse(localStorage.getItem("chart:"+cacheKey)||"null");
       if(cached&&cached.day===new Date().toISOString().slice(0,10)&&cached.rows&&cached.rows.length>5){useRows(cached.rows);return;}}catch(e){}
     var start=new Date(Date.now()-210*864e5).toISOString().slice(0,10);
-    var url="https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id="+encodeURIComponent(code)+"&start_date="+start;
+    var url="https://api.finmindtrade.com/api/v4/data?dataset="+(isUS?"USStockPrice":"TaiwanStockPrice")+"&data_id="+encodeURIComponent(code)+"&start_date="+start;
     fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
-      var rows=((j&&j.data)||[]).map(function(r){return {date:r.date,close:Number(r.close)};})
+      var rows=((j&&j.data)||[]).map(function(r){return {date:r.date,close:Number(isUS?r.Close:r.close)};})
         .filter(function(r){return r.date&&isFinite(r.close)&&r.close>0;})
         .sort(function(a,b){return a.date<b.date?-1:1;});
       if(rows.length<5)throw new Error("no data");
-      try{localStorage.setItem("chart:"+code,JSON.stringify({day:new Date().toISOString().slice(0,10),rows:rows}));}catch(e){}
+      try{localStorage.setItem("chart:"+cacheKey,JSON.stringify({day:new Date().toISOString().slice(0,10),rows:rows}));}catch(e){}
       useRows(rows);
     }).catch(function(){
-      slot.querySelector(".chart-body").innerHTML=rangeFallbackHtml(s,"歷史走勢資料暫時讀不到（網路或資料源忙碌）。");
+      slot.querySelector(".chart-body").innerHTML=rangeFallbackHtml(s,"歷史走勢資料暫時讀不到（網路、資料源忙碌，或代碼查無公開收盤資料；請確認代碼與市場別）。");
     });
   }
   grid.querySelectorAll("[data-chart]").forEach(function(b){
@@ -2336,14 +2346,7 @@ function renderStocks(){
       var slot=document.getElementById("tv-"+s.id); if(!slot) return;
       if(!slot.hidden){ slot.hidden=true; slot.innerHTML=""; b.textContent="📈 報價走勢"; return; }
       slot.hidden=false; b.textContent="收起走勢圖";
-      if(s.market!=="US"){ loadTwChart(slot,s); return; }
-      var sym=tvSymbol(s);
-      var light=document.documentElement.classList.contains("light");
-      var cfg={symbol:sym,width:"100%",height:230,locale:"zh_TW",dateRange:"1M",colorTheme:light?"light":"dark",trendLineColor:"rgba(224,170,62,1)",underLineColor:"rgba(224,170,62,0.25)",underLineBottomColor:"rgba(224,170,62,0)",isTransparent:false,autosize:true};
-      var src="https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/?locale=zh_TW#"+encodeURIComponent(JSON.stringify(cfg));
-      var page="https://www.tradingview.com/symbols/"+sym.replace(":","-")+"/";
-      slot.innerHTML="<div class='tv-wrap'><iframe title='"+esc(s.code)+" 報價走勢圖' loading='lazy' src='"+src+"'></iframe>"+
-        "<div class='tv-note'>美股延遲報價與走勢圖由 TradingView 提供，可能延遲或與券商有差異，僅供參考、非投資建議；下單前請以券商或官方來源為準。若圖表空白，請點完整圖表查證。狀態判斷仍以你輸入的現價為準，可把圖上價格填回上方「現價」。 <a target='_blank' rel='noopener' href='"+page+"'>開啟完整圖表 ↗</a></div></div>";
+      loadOwnChart(slot,s);
     };
   });
   grid.querySelectorAll("[data-alert-read],[data-alert-ignore]").forEach(function(b){
@@ -2399,7 +2402,7 @@ function stockForm(id, prefill){
       STYLES.map(function(x){ return "<option"+(x===v.style?" selected":"")+">"+x+"</option>"; }).join("")+
       "</select></div>"+
     field("參考價","fRef",v.refPrice,"type='number' step='any' inputmode='decimal'")+
-    field("現價（手動輸入）","fCur",v.currentPrice,"type='number' step='any' inputmode='decimal'")+
+    field("現價（留空自動同步最新收盤；填寫＝手動覆寫保留）","fCur",v.currentPrice,"type='number' step='any' inputmode='decimal'")+
     field("觀察區間下緣","fWatchLow",v.watchLow,"type='number' step='any'")+
     field("觀察區間上緣","fWatchHigh",v.watchHigh,"type='number' step='any'")+
     field("設定目標區下緣","fBuyLow",v.buyLow,"type='number' step='any'")+
@@ -2432,7 +2435,10 @@ function stockForm(id, prefill){
       toast("試用自有標的已達上限 "+TRIAL_OWN_LIMIT+" 檔，輸入序號可不限新增"); return;
     }
     if(s && !canEditStock(s)){ toast("試用版可編輯自有標的，每日名單標的需正式版"); return; }
-    if(s){ Object.assign(s, data); delete s.sample; delete s.daily; delete s.dailyDate; delete s.rank; }
+    data.autoPrice = data.currentPrice==null;
+    if(data.currentPrice==null) data.priceDate=null;
+    if(s){ if(data.currentPrice!=null && data.currentPrice===s.currentPrice && s.autoPrice!==false){data.autoPrice=true;data.priceDate=s.priceDate||null;}
+      Object.assign(s, data); delete s.sample; delete s.daily; delete s.dailyDate; delete s.rank; }
     else state.stocks.push(Object.assign({id:uid()}, data));
     ui.market = data.market;
     save(); closeModal(); renderAll();
@@ -2513,7 +2519,7 @@ function renderJournal(){
         (p.market==="US"?"美股 USD":"台股 TWD")+"</span></div></div>"+
         "<span class='chg "+(un==null?"flat":cls(un))+"'>"+(un==null?"—":money(p.market,un))+
         (unPct!=null?"（"+fmtSigned(unPct)+"%）":"")+"</span></div>"+
-        "<div class='price-row'><label>現價（手動）</label>"+
+        "<div class='price-row'><label>現價（可覆寫）</label>"+
         "<input type='number' step='any' inputmode='decimal' data-pos-price='"+esc(key)+"' value='"+(px==null?"":px)+"' placeholder='輸入現價' aria-label='"+esc(p.code)+" 現價'></div>"+
         "<div class='kv'>"+
         "<span class='k'>持有股數</span><span class='v'>"+fmt(p.qty, p.qty%1?2:0)+"</span>"+
@@ -2797,7 +2803,7 @@ function buildPrintArea(){
       "</td><td>"+(un==null?"—":money(p.market,un))+"</td><td>"+money(p.market,p.realized)+"</td></tr>";
   }).join("");
   document.getElementById("printArea").innerHTML =
-    "<h2>台股美股觀察清單（單機版 v1.x）</h2><p>列印日期："+todayStr()+"・價格為手動輸入，非即時或延遲行情</p>"+
+    "<h2>台股美股觀察清單（單機版 v1.x）</h2><p>列印日期："+todayStr()+"・價格為最新收盤自動同步或手動覆寫，非即時行情</p>"+
     "<h3>觀察清單</h3><table><thead><tr><th>市場</th><th>代碼</th><th>名稱</th><th>風格</th><th>現價</th>"+
     "<th>觀察區間</th><th>設定目標區</th><th>設定警示線</th><th>信心</th><th>狀態</th></tr></thead><tbody>"+
     (rows||"<tr><td colspan='10'>無資料</td></tr>")+"</tbody></table>"+
@@ -2881,11 +2887,11 @@ function applyDaily(data){
        !Array.isArray(batch.stocks) || !batch.stocks.length) return;
     var prev = state.dailySync.batches[batch.market];
     if(prev && prev.date === batch.date && prev.updatedAt === data.updatedAt) return;
-    /* 保留使用者在舊每日名單上輸入的現價 */
+    /* 保留現價與手動覆寫狀態：手動值不被每日同步／自動收盤蓋掉；自動值保留到下次收盤同步 */
     var keepPrice = {};
     state.stocks.forEach(function(s){
-      if(s.daily && s.market===batch.market && s.currentPrice!=null &&
-         s.currentPrice !== s.refPrice) keepPrice[s.code] = s.currentPrice;
+      if(s.daily && s.market===batch.market && s.currentPrice!=null)
+        keepPrice[s.code] = {price:s.currentPrice,auto:s.autoPrice!==false,date:s.priceDate||null};
     });
     /* 只移除該市場舊每日名單與範例資料，自有標的不動 */
     state.stocks = state.stocks.filter(function(s){
@@ -2899,7 +2905,9 @@ function applyDaily(data){
         confidence:Math.max(0,Math.min(100,num(s.confidence)||0)),
         trigger:String(s.trigger||""), stopLoss:num(s.stopLoss),
         reason:String(s.reason||""), risk:String(s.risk||""),
-        currentPrice:(keepPrice[s.code]!=null ? keepPrice[s.code] : num(s.refPrice)),
+        currentPrice:(keepPrice[s.code] ? keepPrice[s.code].price : num(s.refPrice)),
+        autoPrice:(keepPrice[s.code] ? keepPrice[s.code].auto : true),
+        priceDate:(keepPrice[s.code] ? keepPrice[s.code].date : null),
         daily:true, dailyDate:batch.date, rank:s.rank||null };
     }).filter(function(s){ return s.code; });
     /* 每日名單排最前（試用版前 5 檔即台股前五名），自有標的在後 */
@@ -3391,7 +3399,7 @@ function openOvOrderPicker(){
 }
 
 /* 市場熱力圖自動更新：開啟總覽自動讀 FinMind 公開每日收盤，依當日漲跌紅漲綠跌著色；
-   30 分鐘快取存本機，讀不到保留信心顯示不留白；不覆寫使用者手動現價。 */
+   30 分鐘快取存本機，讀不到保留信心顯示不留白；自動套入未手動覆寫者的現價，手動覆寫值保留。 */
 var heatData={},heatAt=0,heatLoading=false,heatFailAt=0;
 try{var _heatSaved=JSON.parse(localStorage.getItem("heat:v1")||"null");
  if(_heatSaved&&_heatSaved.data){heatData=_heatSaved.data;heatAt=_heatSaved.at||0;}}catch(e){}
@@ -3460,7 +3468,14 @@ function heatEnsure(list,force){
      ok++;
     }
    }).catch(function(){});
-  })).then(function(){done+=batch.length;heatPaint(visible());next();});
+  })).then(function(){done+=batch.length;
+   /* 熱力圖抓到的最新收盤同步套入現價（未手動覆寫者）；手動值保留 */
+   var changed=false;
+   state.stocks.forEach(function(s){var d=heatData[heatKey(s)];
+    if(d&&d.price>0&&s.autoPrice!==false&&!s.sample&&(s.currentPrice!==d.price||s.priceDate!==d.date)){
+     s.currentPrice=d.price;s.priceDate=d.date;changed=true;}});
+   if(changed)save();
+   heatPaint(visible());next();});
  }
  next();
 }
@@ -3476,7 +3491,7 @@ function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high
  var order=ovOrder();
  var mods={};
  mods.morning="<div class='panel'><p class='sub'>每日名單整理：穩健 5 檔＋成長動能 5 檔；另有價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
- "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。卡片可開啟走勢圖（台股每日收盤、美股延遲報價）；狀態判斷現價請手動輸入或 CSV 更新。</p>"+
+ "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。卡片可開啟走勢圖（台股／美股每日收盤）；現價自動同步最新收盤，可手動覆寫或 CSV 更新。</p>"+
  "<div class='toolbar'><input type='text' id='ovSearch' placeholder='點選清單，或搜尋代碼／名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
  "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>";
@@ -3541,7 +3556,7 @@ function scrCard(s){var p=num(s.currentPrice),pc=pct(s),cur=s.market==="US"?"US$
   (s.dailyDate?" ・ "+esc(s.dailyDate)+wk:" ・ 自有標的")+(s.rank?" 批次 #"+esc(s.rank):"")+"</span></h3>"+
   "<span class='tag style'>● "+esc(s.style||"未分類")+"</span> <span class='tag'>觀察中</span> <span class='tag'>"+esc(scrStatusBadge(s))+"</span>"+
   "<div class='scr-grid'>"+
-  "<div><div class='k'>"+(p!=null?"現價（手動輸入）":"參考收盤價")+"</div><div class='v'>"+cur+fmt(p!=null?p:s.refPrice)+
+  "<div><div class='k'>"+(p!=null?(s.autoPrice===false?"現價（手動覆寫）":"現價（自動同步最新收盤）"):"參考收盤價")+"</div><div class='v'>"+cur+fmt(p!=null?p:s.refPrice)+
    (pc!=null?" <span class='"+(pc>0?"up":pc<0?"down":"")+"'>"+(pc>0?"+":"")+pc.toFixed(2)+"% "+(pc>0?"上漲":pc<0?"下跌":"持平")+"</span>":"")+"</div></div>"+
   "<div><div class='k'>設定目標區</div><div class='v'>"+cur+rangeText(s.buyLow,s.buyHigh)+"</div></div>"+
   "<div><div class='k'>技術信心分數</div><div class='v'>"+(s.confidence||0)+" / 100</div></div>"+
@@ -3947,7 +3962,7 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股為每日收盤走勢、美股為第三方延遲報價圖）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，熱力圖自動更新完整 20 檔每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價手動輸入或 CSV 更新</td></tr><tr><td>報價走勢圖</td><td>試用可見卡片可開啟走勢圖（台股每日收盤、美股延遲報價）</td><td>✓ 全部卡片可開啟走勢圖：台股近 1／3／6 月收盤走勢（含目標區與警示線），美股 TradingView 延遲報價圖</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗</td><td>✓ 不限筆數，含損益與個人紀錄勝率</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，熱力圖自動更新完整 20 檔每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新</td></tr><tr><td>報價走勢圖</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片可開啟走勢圖：台股／美股近 1／3／6 月收盤走勢（含目標區與警示線），現價自動同步最新收盤、手動覆寫保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗</td><td>✓ 不限筆數，含損益與個人紀錄勝率</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;document.getElementById("helpTheme").onclick=openThemePicker;}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
@@ -3994,7 +4009,7 @@ function build(){
  document.getElementById("btnMode").onclick=function(){pref.mode=pref.mode==="simple"?"pro":"simple";savePref();applyPref();toast(pref.mode==="simple"?"簡易模式":"專業模式");};
  document.getElementById("btnTheme").onclick=openThemePicker;
  document.getElementById("btnMask").onclick=function(){pref.mask=!pref.mask;savePref();applyPref();};
- var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・手動輸入價格";
+ var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・現價自動同步最新收盤";
  renderOverview();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
  applyPref();decorateCards();
  if(isFull()||isTrial()){var _rt="";try{_rt=new URLSearchParams(location.search).get("tab")||""}catch(e){}switchTab(ALL.indexOf(_rt)>=0?_rt:"overview");if(_rt){try{history.replaceState(null,"",location.pathname)}catch(e){}}}
