@@ -862,7 +862,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
         <button data-market="TW" class="on">台股</button>
         <button data-market="US">美股</button>
       </div>
-      <input type="text" id="searchBox" placeholder="點選清單，或搜尋代碼／名稱（如 0056）…" aria-label="搜尋">
+      <input type="text" id="searchBox" placeholder="點選清單，或搜尋代碼／名稱（如 0056）…" aria-label="搜尋" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
       <select id="styleFilter" aria-label="分類風格篩選"></select>
       <select id="statusFilter" aria-label="設定價位狀態篩選">
         <option value="">全部狀態</option>
@@ -5127,7 +5127,7 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  var mods={};
  mods.morning="<div class='panel'><p class='sub'>每日名單是精選觀察短名單：台股 10 檔＋美股 10 檔，各穩健 5 檔＋成長動能 5 檔，依技術評分整理排序；不是全市場清單，你可再搜尋任何代碼加入自有標的。其他風格（價值型、高股息等）是分類自有標的用，當日名單為 0 屬正常。想自己決定組成，點上方「🧭 名單顯示／自訂」建立「⭐ 我的自訂名單」，每日同步不會覆寫它。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
  "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。卡片可開啟走勢圖（台股／美股每日收盤）；現價自動同步最新收盤，可手動覆寫或 CSV 更新。</p>"+
- "<div class='toolbar'><input type='text' id='ovSearch' placeholder='點選清單，或搜尋代碼／名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button><button class='btn' id='ovExplainBtn2'>ℹ️ 名單怎麼來／評分說明</button></div>"+
+ "<div class='toolbar'><input type='text' id='ovSearch' placeholder='點選清單，或搜尋代碼／名稱（如 0050）' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button><button class='btn' id='ovExplainBtn2'>ℹ️ 名單怎麼來／評分說明</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
  "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>";
  mods.batch="<div id='batchMods'>"+batchPanelsHtml()+"</div>";
@@ -5217,7 +5217,10 @@ function renderScreener(){
  var statuses=[["in","進入目標區"],["near","接近設定價位"],["below","低於目標區"],["high","高於設定價位"],["stop","觸及警示線"],["none","未輸入現價"]];
  var el=section("tab-screener","<div class='panel'><h2>篩選器</h2><p class='sub'>依批次、市場、分類風格與設定價位狀態縮小範圍；狀態依手動現價判斷，結果僅供整理參考、非投資建議。</p>"+
  "<div class='enh-chips'>"+presets.map(function(x){return "<button class='enh-chip' data-preset='"+x[0]+"'>"+x[1]+"</button>";}).join("")+"</div>"+
- "<div class='toolbar'><input type='text' id='scrQ' placeholder='搜尋代碼／名稱' value='"+esc(scr.q)+"'></div>"+
+ " <div class='toolbar'><input type='text' id='scrQ' placeholder='篩選清單內代碼／名稱，或輸入完整代碼即時查詢' value='"+esc(scr.q)+"' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false'></div>"+
+ (/^[0-9]{4,6}[A-Za-z]?$/.test(scr.q)||/^[A-Za-z]{1,5}([.-][A-Za-z])?$/.test(scr.q)
+  ?"<div style='margin:8px 0'><button class='btn primary' id='scrGoInstant'>🔎 即時查詢 "+esc(scr.q.toUpperCase())+" 走勢與指標</button></div>"
+  :"<p class='sub' style='margin:4px 0 8px'>這裡先篩選清單內標的；輸入完整代碼（如 0056、AAPL）會出現「即時查詢」按鈕，可看清單外標的的走勢與指標。</p>")+
  "<select class='scr-sort' id='scrSort'>"+sorts.map(function(x){return "<option value='"+x[0]+"'"+(scr.sort===x[0]?" selected":"")+">"+x[1]+"</option>";}).join("")+"</select>"+
  "<div class='enh-chips'>"+[["all","全部市場"],["TW","台股"],["US","美股"]].map(function(x){return "<button class='enh-chip"+(scr.market===x[0]?" on":"")+"' data-scrmarket='"+x[0]+"'>"+x[1]+"</button>";}).join("")+"</div>"+
  "<label class='scr-check'><input type='checkbox' id='scrLatest'"+(scr.latest?" checked":"")+"> 只看最新批次（台股＋美股各一份）</label>"+
@@ -5244,6 +5247,13 @@ function renderScreener(){
  el.querySelector("#scrQ").oninput=function(){scr.q=this.value.trim();var pos=this.selectionStart;renderScreener();
   var n=document.getElementById("scrQ");n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
  el.querySelector("#scrSort").onchange=function(){scr.sort=this.value;renderScreener();};
+ var scrGo=el.querySelector("#scrGoInstant");
+ if(scrGo)scrGo.onclick=function(){
+  document.getElementById("searchBox").value=scr.q.toUpperCase();
+  switchTab("watch");renderAll();
+  setTimeout(function(){var r=document.getElementById("searchResult");
+   if(r)r.scrollIntoView({behavior:"smooth"});},80);
+ };
  el.querySelectorAll("[data-scrmarket]").forEach(function(b){b.onclick=function(){scr.market=b.dataset.scrmarket;renderScreener();};});
  el.querySelector("#scrLatest").onchange=function(){scr.latest=this.checked;renderScreener();};
  el.querySelector("#scrEtf").onchange=function(){scr.etf=this.checked;renderScreener();};
