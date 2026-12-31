@@ -349,20 +349,20 @@ table.cmp .no{color:var(--faint)}
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h1>台股美股觀察清單<br>單機版 v1.x</h1>
-    <p class="lead">單一 HTML 檔案、資料只存在你這台裝置的瀏覽器裡（序號啟用與定期驗證需連網）。沒有即時報價——價格由你手動輸入或匯入 CSV，工具幫你整理觀察區間、設定價位狀態與交易損益。</p>
+    <p class="lead">單一 HTML 檔案、資料只存在你這台裝置的瀏覽器裡（序號啟用與定期驗證需連網）。不提供即時或延遲報價——價格由你手動輸入或匯入 CSV，工具幫你整理觀察區間、設定價位狀態與交易損益。</p>
 
     <div class="feat">
-      <div><b>觀察清單</b><span>台股／美股分頁、8 種選股風格、觀察與設定目標區、技術信心分數、設定警示線。</span></div>
+      <div><b>觀察清單</b><span>台股／美股分頁、8 種分類風格、觀察與設定目標區、技術信心分數、設定警示線。</span></div>
       <div><b>設定價位狀態</b><span>手動輸入現價，立即顯示進入設定目標區／接近設定價位／高於設定價位／觸及設定警示線。</span></div>
-      <div><b>交易日誌</b><span>買賣紀錄、平均成本、已實現與未實現損益、勝率，台幣美元分開算。</span></div>
+      <div><b>交易日誌</b><span>買賣紀錄、平均成本、已實現與未實現損益、個人紀錄勝率，台幣美元分開算。</span></div>
       <div><b>匯出與備份</b><span>CSV 匯出／匯入、列印存 PDF、JSON 備份還原，換裝置不遺失。</span></div>
     </div>
 
     <div class="disclaimer">
-      <b>免責聲明：</b>本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧。畫面中的區間、信心分數與狀態皆為使用者自行輸入的整理結果，不代表任何報酬保證。
+      <b>重要說明：</b>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時或延遲報價、不連接券商、不代為下單，價格請以券商或官方來源為準。
     </div>
     <p class="sub" style="margin-top:12px">
-      <b style="color:var(--text)">版本邊界：</b>v1.x 永久使用，含 v1 系列小修復；未來大版本（v2）為優惠升級，不承諾終身免費更新。
+      <b style="color:var(--text)">版本與授權邊界：</b>買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。未來大版本（v2）為優惠升級，不強迫升級。
       <b style="color:var(--text)">試用：</b>免費試用 3 天：可檢視每日名單前 5 檔、搜尋／篩選／排序、輸入現價看設定價位狀態、自加 3 檔自己的標的、記 3 筆交易日誌、看 6 張教學圖卡，第一次進入還會有 1 分鐘新手導覽。完整每日名單（台股＋美股共 20 檔）、不限標的與日誌、CSV 與備份需序號解鎖；試用期建立的資料購買後完整保留。
     </p>
 
@@ -420,7 +420,7 @@ table.cmp .no{color:var(--faint)}
               <div class="rrow"><span class="rk">相對強弱</span><span class="bar"><i style="width:40%"></i></span><span class="rv">10</span></div>
               <div class="rrow"><span class="rk">乖離風險</span><span class="bar"><i style="width:40%"></i></span><span class="rv">10</span></div>
             </div>
-            <p>分數是把趨勢、均線、量價等面向整理成一個可比較的數字，方便排序與追蹤變化。<b>它不是回測勝率</b>，分數高也不代表會漲；用法是「同風格標的之間比強弱、同一檔比自己過去」。</p>
+            <p>分數是把趨勢、均線、量價等面向整理成一個可比較的數字，方便排序與追蹤變化。<b>它不是回測勝率</b>，分數高也不代表會漲或適合買進；僅供同分類之間與同一標的過去紀錄的整理比較。</p>
           </div>
         </article>
         <article class="teach-card">
@@ -447,7 +447,7 @@ table.cmp .no{color:var(--faint)}
             <ol>
               <li><b>看狀態變化：</b>先掃晨報摘要，哪幾檔進入目標區、哪幾檔觸及警示線。</li>
               <li><b>對照觸發條件：</b>回到卡片確認自訂觸發是否成立，沒觸發就不動作。</li>
-              <li><b>記錄與復盤：</b>有買賣就寫進交易日誌，週末看勝率與損益，修正下週區間。</li>
+              <li><b>記錄與復盤：</b>有買賣就寫進交易日誌，週末看個人紀錄勝率與損益，修正下週區間。</li>
             </ol>
             <p style="margin-top:8px">紀律的重點不是每天交易，而是每天用同一套規則檢查。</p>
           </div>
@@ -490,7 +490,7 @@ table.cmp .no{color:var(--faint)}
           <div class="teach-detail">
             <ol>
               <li><b>進場前寫好警示線：</b>觸及就檢視理由，不臨場改劇本攤平。</li>
-              <li><b>每筆都記日誌：</b>買賣理由、股數、價格寫下來，勝率才算得出來。</li>
+              <li><b>每筆都記日誌：</b>買賣理由、股數、價格寫下來，個人紀錄勝率才算得出來。</li>
               <li><b>週末復盤 15 分鐘：</b>哪些觸發有效、哪些區間太寬太窄，下週只改一件事。</li>
             </ol>
             <p style="margin-top:8px">試用期就能先記 3 筆交易日誌，感受復盤流程；正式版不限筆數。</p>
@@ -501,20 +501,20 @@ table.cmp .no{color:var(--faint)}
 
     <section class="promo" id="comparePromo" aria-label="試用版與正式版比較">
       <h2>試用版 vs 正式版</h2>
-      <p class="pintro">試用先確認工具合不合用；正式版一次買斷，v1.x 永久使用。</p>
+      <p class="pintro">試用先確認工具合不合用；正式版一次買斷，v1.x 買斷授權（無訂閱到期日，不承諾終身更新）。</p>
       <table class="cmp">
         <thead><tr><th>功能</th><th>試用版（3 天）</th><th>正式版 v1.x</th></tr></thead>
         <tbody>
           <tr><td>每日名單</td><td>前 5 檔</td><td><span class="yes">✓</span> 完整 20 檔，台股美股都看</td></tr>
-          <tr><td>輸入現價看狀態</td><td><span class="yes">✓</span> 可輸入</td><td><span class="yes">✓</span> 全部標的即時判斷</td></tr>
+          <tr><td>輸入現價看狀態</td><td><span class="yes">✓</span> 可輸入</td><td><span class="yes">✓</span> 全部標的依手動現價判斷狀態</td></tr>
           <tr><td>今日晨報摘要</td><td>試用可見標的摘要</td><td><span class="yes">✓</span> 全清單一次整理</td></tr>
-          <tr><td>新增／編輯／刪除股票</td><td><span class="yes">✓</span> 自有標的 3 檔</td><td><span class="yes">✓</span> 不限檔數，8 種選股風格自訂</td></tr>
+          <tr><td>新增／編輯／刪除股票</td><td><span class="yes">✓</span> 自有標的 3 檔</td><td><span class="yes">✓</span> 不限檔數，8 種分類風格自訂</td></tr>
           <tr><td>搜尋／篩選／排序</td><td><span class="yes">✓</span> 開放使用</td><td><span class="yes">✓</span> 依風格、狀態、信心排序</td></tr>
-          <tr><td>交易日誌與損益</td><td><span class="yes">✓</span> 先記 3 筆體驗</td><td><span class="yes">✓</span> 不限筆數，成本、已／未實現損益、勝率</td></tr>
-          <tr><td>教學圖卡</td><td><span class="yes">✓</span> 6 張核心圖卡</td><td><span class="yes">✓</span> 6 張核心圖卡＋持續更新</td></tr>
+          <tr><td>交易日誌與損益</td><td><span class="yes">✓</span> 先記 3 筆體驗</td><td><span class="yes">✓</span> 不限筆數，成本、已／未實現損益、個人紀錄勝率</td></tr>
+          <tr><td>教學圖卡</td><td><span class="yes">✓</span> 6 張核心圖卡</td><td><span class="yes">✓</span> 6 張核心圖卡</td></tr>
           <tr><td>CSV 匯入匯出・列印 PDF</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> Excel 可直接開啟</td></tr>
           <tr><td>JSON 備份還原</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 換裝置不遺失</td></tr>
-          <tr><td>使用期限</td><td>3 天，到期鎖定</td><td><span class="yes">✓</span> v1.x 永久使用含小修復</td></tr>
+          <tr><td>使用期限</td><td>3 天，到期鎖定</td><td><span class="yes">✓</span> v1.x 買斷授權（無訂閱到期日，含小修復）</td></tr>
           <tr><td>啟用方式</td><td>免序號</td><td>Gumroad 序號，買斷後無啟用次數上限，可在自己的多台裝置使用，每 7 天連網開啟時自動重新驗證</td></tr>
         </tbody>
       </table>
@@ -625,7 +625,7 @@ table.cmp .no{color:var(--faint)}
 
   <!-- ================= 觀察清單 ================= -->
   <section id="tab-watch">
-    <div class="note" style="margin-bottom:14px">每日名單開啟時自動同步（台股＋美股最新批次）；沒有即時報價，請在每檔卡片手動輸入現價，或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
+    <div class="note" style="margin-bottom:14px">每日名單開啟時自動同步（台股＋美股最新批次）；不提供即時或延遲報價，請在每檔卡片手動輸入現價，或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
     <div class="note blue" id="dailySyncNote" style="margin-bottom:14px">每日名單同步中…</div>
     <div class="stats" id="watchStats"></div>
     <div class="toolbar">
@@ -634,7 +634,7 @@ table.cmp .no{color:var(--faint)}
         <button data-market="US">美股</button>
       </div>
       <input type="text" id="searchBox" placeholder="搜尋清單，或輸入代碼新增（如 0056）…" aria-label="搜尋">
-      <select id="styleFilter" aria-label="選股風格篩選"></select>
+      <select id="styleFilter" aria-label="分類風格篩選"></select>
       <select id="statusFilter" aria-label="設定價位狀態篩選">
         <option value="">全部狀態</option>
         <option value="in">進入設定目標區</option>
@@ -748,7 +748,7 @@ table.cmp .no{color:var(--faint)}
         3. CSV 匯入：先匯出一次當範本，照欄位填好再匯入；檔案為 UTF-8（Excel 可直接開）。<br>
         4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價手動輸入。<br>
         5. 列印／PDF：按「列印 / PDF」整理版面後，用瀏覽器列印功能（Ctrl+P／⌘P）另存為 PDF。<br>
-        6. 版本邊界：v1.x 永久使用含小修復；v2 大版本優惠升級。<br>
+        6. 版本與授權邊界：買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。v2 大版本優惠升級。<br>
         7. 新手導覽：第一次開始試用或啟用正式版會自動出現 6 步導覽；之後可隨時點畫面上方「🧭 新手導覽」重看。
       </p>
       <button type="button" class="btn" id="btnTourSettings">🧭 重看新手導覽</button>
@@ -758,8 +758,7 @@ table.cmp .no{color:var(--faint)}
   <div class="print-only" id="printArea"></div>
 
   <footer class="legal">
-    本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧。<br>
-    台股美股觀察清單單機版 v1.x・價格為使用者手動輸入或 CSV 匯入，非即時行情。
+    本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時或延遲報價、不連接券商、不代為下單，價格請以券商或官方來源為準。<br>台股美股觀察清單單機版 v1.x・價格為使用者手動輸入或 CSV 匯入。
   </footer>
 </div>
 
@@ -818,7 +817,7 @@ var GUMROAD_CONFIG = { productId:"qK2TKhj-OXzJIKP72qwhhg==",
                        purchaseUrl:"https://4974212738028.gumroad.com/l/soogge",
                        newsletterUrl:"",
                        revalidateDays:7, offlineGraceDays:7 };
-var DISCLAIMER = "本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧";
+var DISCLAIMER = "本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時或延遲報價、不連接券商、不代為下單，價格請以券商或官方來源為準。";
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1362,11 +1361,11 @@ var TOUR_STEPS = [
     example:"提醒：區間與信心分數是整理與紀律工具，不是獲利保證，也不是叫你立刻買進。" },
   { icon:"📋", title:"第 1 步：先看今日名單",
     body:"<p>觀察清單會同步台股與美股最新批次。試用期先看每日名單前 "+TRIAL_LIMIT+" 檔，正式版看完整 20 檔。</p>",
-    points:["<b>排名：</b>今天優先觀察順序","<b>技術信心分數：</b>綜合技術條件的整理分數，不是勝率","<b>理由與風險：</b>買之前先看為什麼選、什麼情況要小心"],
+    points:["<b>排名：</b>整理排序，非買賣優先順序","<b>技術信心分數：</b>綜合技術條件的整理分數，不是勝率","<b>理由與風險：</b>先看整理理由、風險與查證事項"],
     example:"新手做法：先挑 1～2 檔看懂，不要一次追全部名單。",
     action:"看觀察清單", act:function(){ switchTab("watch"); } },
   { icon:"✍️", title:"第 2 步：輸入現價，看狀態",
-    body:"<p>本工具沒有即時報價。請在股票卡片的「現價（手動）」輸入你券商 App 看到的價格，狀態會自動判斷。</p>",
+    body:"<p>本工具不提供即時或延遲報價。請在股票卡片的「現價（手動）」輸入你券商 App 看到的價格，狀態會自動判斷。</p>",
     points:["<b>進入設定目標區：</b>價格落在事先規劃的區間","<b>接近設定價位：</b>可以開始密切觀察","<b>觸及設定警示線：</b>原本假設可能失效，先停下來檢查"],
     example:"重點不是猜最低點，而是價格到你事先想好的位置時，不慌、不亂追。",
     action:"去輸入現價", act:function(){
@@ -1755,7 +1754,7 @@ function stockForm(id, prefill){
       "<option value='US'"+(v.market==="US"?" selected":"")+">美股（USD）</option></select></div>"+
     field("代碼 *","fCode",v.code,"type='text' placeholder='例：2330 / AAPL'")+
     field("名稱","fName",v.name,"type='text'")+
-    "<div class='field'><label for='fStyle'>選股風格</label><select id='fStyle'>"+
+    "<div class='field'><label for='fStyle'>分類風格</label><select id='fStyle'>"+
       STYLES.map(function(x){ return "<option"+(x===v.style?" selected":"")+">"+x+"</option>"; }).join("")+
       "</select></div>"+
     field("參考價","fRef",v.refPrice,"type='number' step='any' inputmode='decimal'")+
@@ -1852,9 +1851,9 @@ function renderJournal(){
     return r.total ? Math.round(r.wins/r.total*100)+"%（"+r.wins+"/"+r.total+" 次賣出獲利）" : "尚無賣出紀錄";
   }
   document.getElementById("journalStats").innerHTML =
-    "<div class='stat'><div class='k'>台股已實現損益</div><div class='v "+cls(summary.TW.realized)+"'>"+money("TW",summary.TW.realized)+"</div><div class='d'>勝率 "+winText("TW")+"</div></div>"+
+    "<div class='stat'><div class='k'>台股已實現損益</div><div class='v "+cls(summary.TW.realized)+"'>"+money("TW",summary.TW.realized)+"</div><div class='d'>個人紀錄勝率 "+winText("TW")+"</div></div>"+
     "<div class='stat'><div class='k'>台股未實現損益</div><div class='v "+cls(summary.TW.unrealized)+"'>"+money("TW",summary.TW.unrealized)+"</div><div class='d'>持倉成本 "+money("TW",summary.TW.cost).replace("+","")+"</div></div>"+
-    "<div class='stat'><div class='k'>美股已實現損益</div><div class='v "+cls(summary.US.realized)+"'>"+money("US",summary.US.realized)+"</div><div class='d'>勝率 "+winText("US")+"</div></div>"+
+    "<div class='stat'><div class='k'>美股已實現損益</div><div class='v "+cls(summary.US.realized)+"'>"+money("US",summary.US.realized)+"</div><div class='d'>個人紀錄勝率 "+winText("US")+"</div></div>"+
     "<div class='stat'><div class='k'>美股未實現損益</div><div class='v "+cls(summary.US.unrealized)+"'>"+money("US",summary.US.unrealized)+"</div><div class='d'>持倉成本 "+money("US",summary.US.cost).replace("+","")+"</div></div>";
 
   var held = j.positions.filter(function(p){ return p.qty > 0; });
@@ -2007,7 +2006,7 @@ function parseCsv(text){
   if(row.length > 1 || row[0] !== "") rows.push(row);
   return rows;
 }
-var WATCH_HEADERS = ["市場","代碼","名稱","選股風格","參考價","現價","觀察區間下緣","觀察區間上緣","設定目標區下緣","設定目標區上緣","設定警示線","技術信心分數","自訂觸發條件","理由","風險"];
+var WATCH_HEADERS = ["市場","代碼","名稱","分類風格","參考價","現價","觀察區間下緣","觀察區間上緣","設定目標區下緣","設定目標區上緣","設定警示線","技術信心分數","自訂觸發條件","理由","風險"];
 function exportWatchCsv(){
   var rows = state.stocks.map(function(s){
     return [s.market==="US"?"美股":"台股",s.code,s.name,s.style,s.refPrice,s.currentPrice,
@@ -2022,7 +2021,7 @@ function importWatchCsv(text){
   var head = rows[0].map(function(h){ return h.trim(); });
   function idx(names){ for(var i=0;i<names.length;i++){ var k=head.indexOf(names[i]); if(k>=0) return k; } return -1; }
   var col = { market:idx(["市場","market"]), code:idx(["代碼","code"]), name:idx(["名稱","name"]),
-    style:idx(["選股風格","風格","style"]), ref:idx(["參考價"]), cur:idx(["現價"]),
+    style:idx(["分類風格","選股風格","風格","style"]), ref:idx(["參考價"]), cur:idx(["現價"]),
     wl:idx(["觀察區間下緣"]), wh:idx(["觀察區間上緣"]), bl:idx(["設定目標區下緣"]),
     bh:idx(["設定目標區上緣"]), stop:idx(["設定警示線"]), conf:idx(["技術信心分數","信心分數"]),
     trigger:idx(["自訂觸發條件"]), reason:idx(["理由"]), risk:idx(["風險"]) };
@@ -2157,7 +2156,7 @@ function buildPrintArea(){
       "</td><td>"+(un==null?"—":money(p.market,un))+"</td><td>"+money(p.market,p.realized)+"</td></tr>";
   }).join("");
   document.getElementById("printArea").innerHTML =
-    "<h2>台股美股觀察清單（單機版 v1.x）</h2><p>列印日期："+todayStr()+"・價格為手動輸入，非即時行情</p>"+
+    "<h2>台股美股觀察清單（單機版 v1.x）</h2><p>列印日期："+todayStr()+"・價格為手動輸入，非即時或延遲行情</p>"+
     "<h3>觀察清單</h3><table><thead><tr><th>市場</th><th>代碼</th><th>名稱</th><th>風格</th><th>現價</th>"+
     "<th>觀察區間</th><th>設定目標區</th><th>設定警示線</th><th>信心</th><th>狀態</th></tr></thead><tbody>"+
     (rows||"<tr><td colspan='10'>無資料</td></tr>")+"</tbody></table>"+
@@ -2181,11 +2180,11 @@ function renderSettings(){
   var ls = licenseState(), info = document.getElementById("licenseInfo");
   if(ls === "full" && state.license.licenseType === "gumroad"){
     var lastV = state.license.lastValidatedAt ? new Date(state.license.lastValidatedAt).toLocaleString("zh-TW") : "—";
-    info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(maskSerial(state.license.serial))+"</b>（僅顯示末 4 碼），全部功能解鎖（v1.x 永久使用）。<br>"+
+    info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(maskSerial(state.license.serial))+"</b>（僅顯示末 4 碼），全部功能解鎖（v1.x 買斷授權，無訂閱到期日）。<br>"+
       "本裝置："+esc(state.license.instanceName||"—")+"・買斷序號無啟用次數上限，可在自己的多台裝置使用"+
       "・上次連網驗證："+esc(lastV)+"（每 "+cfg.revalidateDays+" 天自動重新驗證）";
   }
-  else if(ls === "full") info.innerHTML = "✅ 正式版已啟用，全部功能解鎖（v1.x 永久使用）。";
+  else if(ls === "full") info.innerHTML = "✅ 正式版已啟用，全部功能解鎖（v1.x 買斷授權，無訂閱到期日）。";
   else if(ls === "locked") info.innerHTML = "🔐 序號自動重新驗證與寬限期已到期，請連網後按「立即連網驗證」重新驗證序號。";
   else if(ls === "trial") info.innerHTML = "⏳ 試用版進行中，剩餘 <b>"+trialDaysLeft()+" 天</b>：每日前 "+TRIAL_LIMIT+" 檔、自有 "+ownStockCount()+"/"+TRIAL_OWN_LIMIT+" 檔、日誌 "+state.trades.length+"/"+TRIAL_TRADE_LIMIT+" 筆、搜尋篩選排序開放。輸入序號解鎖全部，資料保留。";
   else if(ls === "expired") info.innerHTML = "⌛ 試用已結束，資料保留中。輸入序號即可解鎖全部。";
