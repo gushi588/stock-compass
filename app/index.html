@@ -341,6 +341,23 @@ html.light input[type=text],html.light input[type=number],html.light input[type=
 html.light .note{background:#fff7df;color:#6b4e08} html.light .note.blue{background:#eaf2ff;color:#24508f}
 html.light .why{color:#334155} html.light .risk{color:#9a3412} html.light #splash{background:#f4f6fb}
 .enh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:13px;margin-bottom:16px}
+/* 總覽版面順序 */
+.ov-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 14px}
+.ov-head .ov-mods{color:var(--muted);font-size:14px}
+.ov-head .ov-mods b{color:var(--text)}
+.btn.ov-order{border-radius:999px;color:var(--amber2);border-color:var(--amber);background:transparent;padding:8px 18px}
+.ov-modules{display:flex;flex-direction:column}
+.ov-modules>.panel,.ov-modules>.stats{margin-bottom:16px}
+.ov-sort{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ov-sort-row{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ov-sort-row .grip{color:var(--faint);font-weight:800;letter-spacing:2px}
+.ov-sort-row .grow{flex:1;min-width:0}
+.ov-sort-row .grow b{display:block}
+.ov-sort-row .grow span{color:var(--muted);font-size:12.5px}
+.ov-sort-row .btn{min-width:44px;padding:8px 10px}
+.ov-sort-row.dragging{opacity:.45}
+.ov-sort-row.dragover{border-color:var(--amber);box-shadow:0 0 0 2px rgba(224,170,62,.35)}
+
 .enh-heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .enh-cell{border-radius:11px;padding:11px;border:1px solid var(--line);background:var(--panel);text-align:left;color:var(--text)}
 .enh-cell b{display:block;font-size:16px}.enh-cell span{color:var(--muted);font-size:12px}
@@ -2720,7 +2737,7 @@ else boot();
 (function(){
 "use strict";
 var LS="twus-enh-v2";
-var pref={theme:"dark",mode:"pro",mask:false,favs:[],recent:[]};
+var pref={theme:"dark",mode:"pro",mask:false,favs:[],recent:[],ovOrder:[]};
 try{Object.assign(pref,JSON.parse(storeGet(LS)||"{}"));}catch(e){}
 function savePref(){storeSet(LS,JSON.stringify(pref));}
 if(!Array.isArray(state.groups))state.groups=["核心觀察","ETF","待回測"];
@@ -2906,27 +2923,85 @@ function attachSearchDrop(input){
   else if(e.key==="Enter"&&items.length){e.preventDefault();pick(items[active>=0?active:0]);}
  });
 }
+/* 總覽版面順序：模組可上下移／拖曳排序，順序存本機 */
+var OV_MODULES=[
+ {id:"morning",name:"晨報",desc:"開盤前觀察重點、搜尋與分享晨報摘要"},
+ {id:"stats",name:"統計",desc:"觀察天氣、平均信心、目標區／接近／警示統計"},
+ {id:"heat",name:"熱力圖",desc:"市場熱力圖，點格子跳到該檔卡片"},
+ {id:"alerts",name:"提醒",desc:"提醒中心：進入目標區、接近價位、觸及警示線"},
+ {id:"rank",name:"信心排行",desc:"技術信心分數前 5 名"},
+ {id:"etf",name:"ETF 專區",desc:"清單內 ETF 與搜尋新增提示"}];
+var OV_DEFAULT=OV_MODULES.map(function(m){return m.id;});
+function ovOrder(){
+ var saved=Array.isArray(pref.ovOrder)?pref.ovOrder:[];
+ var out=[];
+ saved.forEach(function(id){if(OV_DEFAULT.indexOf(id)>=0&&out.indexOf(id)<0)out.push(id);});
+ OV_DEFAULT.forEach(function(id){if(out.indexOf(id)<0)out.push(id);});
+ return out;
+}
+function ovName(id){var m=OV_MODULES.find(function(x){return x.id===id;});return m?m.name:id;}
+function openOvOrderPicker(){
+ var order=ovOrder();
+ openModal("<h2>調整版面順序</h2>"+
+  "<p class='sub'>用 ↑ ↓ 按鈕（或拖曳列）調整總覽模組的先後順序，調整後立即套用並存在這台裝置，下次開啟自動沿用。</p>"+
+  "<div class='ov-sort' id='ovSort'>"+order.map(function(id,i){
+   var m=OV_MODULES.find(function(x){return x.id===id;});
+   return "<div class='ov-sort-row' draggable='true' data-ovrow='"+id+"'>"+
+    "<span class='grip' aria-hidden='true'>⠿</span>"+
+    "<div class='grow'><b>"+(i+1)+"・"+esc(m.name)+"</b><span>"+esc(m.desc)+"</span></div>"+
+    "<button class='btn small' data-ovup='"+id+"' "+(i===0?"disabled":"")+" aria-label='上移"+esc(m.name)+"'>↑</button>"+
+    "<button class='btn small' data-ovdown='"+id+"' "+(i===order.length-1?"disabled":"")+" aria-label='下移"+esc(m.name)+"'>↓</button></div>";
+  }).join("")+"</div>"+
+  "<div class='actions'><button class='btn' id='ovReset'>恢復預設順序</button><button class='btn primary' id='ovDone'>完成</button></div>");
+ function apply(next){pref.ovOrder=next;savePref();renderOverview();openOvOrderPicker();}
+ document.querySelectorAll("[data-ovup]").forEach(function(b){b.onclick=function(){
+  var o=ovOrder(),i=o.indexOf(b.dataset.ovup);if(i<=0)return;
+  o.splice(i,1);o.splice(i-1,0,b.dataset.ovup);apply(o);};});
+ document.querySelectorAll("[data-ovdown]").forEach(function(b){b.onclick=function(){
+  var o=ovOrder(),i=o.indexOf(b.dataset.ovdown);if(i<0||i>=o.length-1)return;
+  o.splice(i,1);o.splice(i+1,0,b.dataset.ovdown);apply(o);};});
+ var dragId=null;
+ document.querySelectorAll("[data-ovrow]").forEach(function(row){
+  row.addEventListener("dragstart",function(e){dragId=row.dataset.ovrow;row.classList.add("dragging");
+   if(e.dataTransfer)e.dataTransfer.effectAllowed="move";});
+  row.addEventListener("dragend",function(){row.classList.remove("dragging");
+   document.querySelectorAll(".ov-sort-row.dragover").forEach(function(r){r.classList.remove("dragover");});});
+  row.addEventListener("dragover",function(e){e.preventDefault();row.classList.add("dragover");});
+  row.addEventListener("dragleave",function(){row.classList.remove("dragover");});
+  row.addEventListener("drop",function(e){e.preventDefault();row.classList.remove("dragover");
+   var target=row.dataset.ovrow;if(!dragId||dragId===target)return;
+   var o=ovOrder();o.splice(o.indexOf(dragId),1);o.splice(o.indexOf(target),0,dragId);apply(o);});
+ });
+ document.getElementById("ovReset").onclick=function(){apply(OV_DEFAULT.slice());};
+ document.getElementById("ovDone").onclick=function(){closeModal();toast("總覽順序："+ovOrder().map(ovName).join("／"));};
+}
 function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high:0};
  list.forEach(function(s){var k=stockStatus(s).key;if(counts[k]!=null)counts[k]++;});
  var avg=list.length?Math.round(list.reduce(function(a,s){return a+(s.confidence||0)},0)/list.length):0;
  var weather=counts.stop?"⛈ 警示優先":counts.in?"☀️ 有標的進入目標區":counts.near?"🌤 接近設定價位":"☁️ 等待觸發";
  var etfs=list.filter(function(s){return /^00/.test(s.code)||/ETF/i.test(s.name||"")});
  var alerts=list.filter(function(s){return ["in","near","stop"].indexOf(stockStatus(s).key)>=0||state.alerts.indexOf(s.code)>=0});
- var el=section("tab-overview",
- "<div class='panel'><p class='sub'>每日名單整理：穩健 5 檔＋成長動能 5 檔；另有價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
+ var order=ovOrder();
+ var mods={};
+ mods.morning="<div class='panel'><p class='sub'>每日名單整理：穩健 5 檔＋成長動能 5 檔；另有價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
  "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。卡片可開啟第三方延遲報價走勢圖；狀態判斷現價請手動輸入或 CSV 更新。</p>"+
  "<div class='toolbar'><input type='text' id='ovSearch' placeholder='點選清單，或搜尋代碼／名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
- "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>"+
- "<div class='stats'>"+stat("庫存／觀察天氣",weather,"依目標區與警示線整理")+stat("平均技術信心",avg+" / 100","非回測勝率")+stat("進入目標區",counts.in+" 檔","")+stat("接近價位",counts.near+" 檔","")+stat("觸及警示線",counts.stop+" 檔","先檢視假設")+"</div>"+
- "<div class='enh-grid'><div class='panel'><h2>市場熱力圖</h2><p class='sub'>依手動現價相對參考價與信心分數著色；未輸入現價以信心呈現。</p><div class='enh-heat'>"+
+ "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>";
+ mods.stats="<div class='stats'>"+stat("庫存／觀察天氣",weather,"依目標區與警示線整理")+stat("平均技術信心",avg+" / 100","非回測勝率")+stat("進入目標區",counts.in+" 檔","")+stat("接近價位",counts.near+" 檔","")+stat("觸及警示線",counts.stop+" 檔","先檢視假設")+"</div>";
+ mods.heat="<div class='panel'><h2>市場熱力圖</h2><p class='sub'>依手動現價相對參考價與信心分數著色；未輸入現價以信心呈現。點任一格跳到該檔卡片。</p><div class='enh-heat'>"+
  list.map(function(s){var p=pct(s);var c=p==null?(s.confidence>=70?"warm":"cold"):p>=2?"hot":p>0?"warm":p<=-2?"cool":"cold";
-  return "<button class='enh-cell "+c+"' data-jump='"+esc(s.code)+"'><b>"+esc(s.code)+"</b><span>"+esc(s.name)+"</span><br><span>"+(p==null?"信心 "+(s.confidence||0):fmtSigned(p)+"%")+"</span></button>"}).join("")+"</div></div>"+
- "<div class='panel'><h2>提醒中心</h2><p class='sub'>進入目標區、接近價位、觸及警示線或自訂提醒。</p><div class='enh-list'>"+
- (alerts.length?alerts.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前沒有提醒</div>")+"</div></div></div>"+
- "<div class='enh-grid'><div class='panel'><h2>信心排行</h2><div class='enh-list'>"+list.slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5).map(function(s){return stockRow(s)}).join("")+"</div></div>"+
- "<div class='panel'><h2>ETF 專區</h2><p class='sub'>清單內 ETF；清單外可搜尋代碼新增。</p><div class='enh-list'>"+(etfs.length?etfs.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前名單沒有 ETF，搜尋 0050 / 0056 可新增</div>")+"</div></div></div>");
+  return "<button class='enh-cell "+c+"' data-jump='"+esc(s.code)+"'><b>"+esc(s.code)+"</b><span>"+esc(s.name)+"</span><br><span>"+(p==null?"信心 "+(s.confidence||0):fmtSigned(p)+"%")+"</span></button>"}).join("")+"</div></div>";
+ mods.alerts="<div class='panel'><h2>提醒中心</h2><p class='sub'>進入目標區、接近價位、觸及警示線或自訂提醒。</p><div class='enh-list'>"+
+ (alerts.length?alerts.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前沒有提醒</div>")+"</div></div>";
+ mods.rank="<div class='panel'><h2>信心排行</h2><div class='enh-list'>"+list.slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5).map(function(s){return stockRow(s)}).join("")+"</div></div>";
+ mods.etf="<div class='panel'><h2>ETF 專區</h2><p class='sub'>清單內 ETF；清單外可搜尋代碼新增。</p><div class='enh-list'>"+(etfs.length?etfs.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前名單沒有 ETF，搜尋 0050 / 0056 可新增</div>")+"</div></div>";
+ var el=section("tab-overview",
+ "<div class='ov-head'><div class='ov-mods'>總覽模組：<b>"+order.map(ovName).join("／")+"</b></div>"+
+ "<button class='btn ov-order' id='ovOrderBtn'>調整版面順序</button></div>"+
+ "<div class='ov-modules'>"+order.map(function(id){return mods[id]||"";}).join("")+"</div>");
  bindJump(el);attachSearchDrop(el.querySelector("#ovSearch"));
+ el.querySelector("#ovOrderBtn").onclick=function(){openOvOrderPicker();};
  el.querySelector("#ovGo").onclick=function(){var q=el.querySelector("#ovSearch").value.trim();if(!q)return;
   pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();
   document.getElementById("searchBox").value=q;switchTab("watch");renderAll();};
@@ -3301,7 +3376,7 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器、熱力圖與 ETF 專區（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價手動輸入或 CSV 更新</td></tr><tr><td>報價走勢圖</td><td>試用可見卡片可開啟第三方延遲報價走勢圖</td><td>✓ 全部卡片可開啟 TradingView 延遲報價迷你走勢圖與完整圖表</td></tr><tr><td>搜尋／篩選／排序</td><td>✓ 開放，含搜尋下拉清單</td><td>✓ 開放，完整清單皆可搜尋、篩選與排序</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗</td><td>✓ 不限筆數，含損益與個人紀錄勝率</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的市場搜尋與報價整理、估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器、熱力圖與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂並存本機</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價手動輸入或 CSV 更新</td></tr><tr><td>報價走勢圖</td><td>試用可見卡片可開啟第三方延遲報價走勢圖</td><td>✓ 全部卡片可開啟 TradingView 延遲報價迷你走勢圖與完整圖表</td></tr><tr><td>搜尋／篩選／排序</td><td>✓ 開放，含搜尋下拉清單</td><td>✓ 開放，完整清單皆可搜尋、篩選與排序</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗</td><td>✓ 不限筆數，含損益與個人紀錄勝率</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更完整的市場搜尋與報價整理、估值／籌碼資料欄位、更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;document.getElementById("helpTheme").onclick=openThemePicker;}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
