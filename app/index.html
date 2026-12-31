@@ -1,0 +1,2158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>台股美股觀察清單單機版 v1.x</title>
+<style>
+:root{
+  --bg:#0a0f1a; --bg2:#0e1626; --panel:#121c30; --panel2:#16233c; --line:#243453;
+  --text:#e8eef9; --muted:#94a6c4; --faint:#64769a;
+  --amber:#e0aa3e; --amber2:#f2c66d; --up:#ff5257; --down:#1fc98b; --blue:#4f9cf9;
+  --danger:#ff7a59; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 500px at 85% -10%,#1a2c52 0,var(--bg) 55%);color:var(--text);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:42px}
+a{color:var(--amber2)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.hidden{display:none!important}
+/* ---------- header ---------- */
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#22355e,#101b31);border:1px solid var(--line);
+  display:grid;place-items:center;flex:none}
+.brand h1{font-size:19px;margin:0;letter-spacing:.02em}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);white-space:nowrap}
+.badge.full{color:#0c1424;background:var(--amber);border-color:var(--amber);font-weight:700}
+.badge.trial{color:var(--amber2);border-color:#5a4a22;background:#221c0e}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:600;text-decoration:none}
+.btn:hover{border-color:#3a5484}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#171106}
+.btn.primary:hover{background:var(--amber2)}
+.btn.ghost{background:transparent}
+.btn.danger{color:#ff9a8a;border-color:#5c322b;background:#241512}
+.btn.small{padding:6px 12px;min-height:38px;font-size:13.5px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* ---------- nav ---------- */
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);
+  border-radius:13px;padding:6px;margin-bottom:16px}
+nav.tabs button{flex:1 1 auto;border:0;background:transparent;color:var(--muted);border-radius:9px;
+  padding:10px 12px;font-weight:700;white-space:nowrap}
+nav.tabs button.on{background:var(--amber);color:#171106}
+nav.tabs button .lock{font-size:11px;opacity:.85}
+/* ---------- panels & cards ---------- */
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:17px}
+.panel h3{margin:18px 0 8px;font-size:15px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.note{border:1px solid #5a4a22;background:#1d1809;color:#ecd9a8;border-radius:11px;padding:11px 14px;font-size:13.5px}
+.note.blue{border-color:#274a75;background:#0e1d33;color:#bcd7fb}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.stat .k{color:var(--muted);font-size:12.5px}
+.stat .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.stat .d{color:var(--faint);font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--muted);border-radius:8px;padding:8px 18px;font-weight:700;min-height:38px}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+input[type=text],input[type=number],input[type=date],input[type=url],select,textarea{
+  background:#0b1425;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #3a5a94;outline-offset:0;border-color:#3a5a94}
+.toolbar input[type=text]{width:auto;flex:1 1 170px}
+.toolbar select{width:auto;flex:0 1 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:13px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.brand h1{font-size:17px}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:15px 16px;display:flex;flex-direction:column;gap:9px}
+.card .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.code{font-size:19px;font-weight:800;letter-spacing:.02em}
+.name{color:var(--muted);font-size:13.5px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line);color:var(--muted)}
+.tag.style{color:var(--amber2);border-color:#5a4a22;background:#221c0e}
+.tag.sample{color:#bcd7fb;border-color:#274a75;background:#0e1d33}
+.status{font-weight:800;font-size:13px;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.st-in{background:#3a1218;color:#ff8f94;border:1px solid #7a2430}
+.st-near{background:#2c2108;color:var(--amber2);border:1px solid #6b5518}
+.st-high{background:#12233f;color:#9cc4fb;border:1px solid #274a75}
+.st-below{background:#0d2b21;color:#5fe3b3;border:1px solid #175c44}
+.st-stop{background:#3d1a0d;color:#ffb59d;border:1px solid #8a3d1c}
+.st-none{background:#1a2438;color:var(--muted);border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font-size:13.5px}
+.kv .k{color:var(--faint)}
+.kv .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.price-row{display:flex;align-items:center;gap:9px;background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:8px 11px}
+.price-row label{color:var(--muted);font-size:13px;white-space:nowrap}
+.price-row input{border:0;background:transparent;padding:4px 2px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;min-height:36px}
+.price-row input:focus{outline:none}
+.chg{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.conf{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted)}
+.bar{flex:1;height:7px;border-radius:99px;background:#0b1425;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b9822c,var(--amber2));border-radius:99px}
+.why{font-size:13.5px;color:#c6d3ea}
+.why b{color:var(--text)}
+.risk{font-size:13px;color:#e8b4a6}
+.card .foot{display:flex;gap:8px;margin-top:auto}
+.card .foot .btn{flex:1}
+.empty{text-align:center;color:var(--muted);padding:44px 18px;border:1px dashed var(--line);border-radius:var(--radius)}
+.empty .big{font-size:34px;margin-bottom:6px}
+/* ---------- journal ---------- */
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px}
+.trade-list{display:flex;flex-direction:column;gap:8px}
+.trade{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:11px;padding:11px 14px;font-size:13.5px}
+.trade .side{font-weight:800;padding:2px 10px;border-radius:99px;font-size:12px}
+.side.buy{background:#3a1218;color:#ff8f94}.side.sell{background:#0d2b21;color:#5fe3b3}
+.trade .num{font-variant-numeric:tabular-nums}
+.trade .acts{margin-left:auto;display:flex;gap:6px}
+/* ---------- forms ---------- */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field .hint{font-size:12px;color:var(--faint);margin-top:4px}
+/* ---------- modal / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,8,16,.72);display:grid;place-items:center;
+  padding:16px;z-index:60;overflow-y:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;
+  padding:22px;max-height:92vh;overflow-y:auto}
+.modal h2{margin:0 0 6px;font-size:18px}
+.modal .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);background:#1c2c4d;border:1px solid #35507f;color:var(--text);
+  padding:11px 18px;border-radius:11px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;
+  max-width:min(92vw,520px);text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- splash ---------- */
+#splash{position:fixed;inset:0;z-index:50;overflow-y:auto;background:
+  radial-gradient(900px 480px at 80% -10%,#1d3464 0,transparent 60%),var(--bg);
+  padding:26px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.splash-in{max-width:760px;margin:0 auto}
+.splash-in .logo{width:60px;height:60px;border-radius:16px;margin-bottom:14px}
+.splash-in h1{font-size:clamp(25px,5.4vw,36px);margin:0 0 8px;line-height:1.25}
+.splash-in .lead{color:var(--muted);font-size:15.5px;margin:0 0 18px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin:16px 0}
+.feat div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.feat b{display:block;margin-bottom:3px}
+.feat span{color:var(--muted);font-size:13px}
+.disclaimer{border:1px solid #6b5518;background:#1d1809;color:#f0ddab;border-radius:12px;padding:14px 16px;font-size:14px}
+.splash-actions{display:grid;gap:10px;margin:18px 0}
+.splash-actions .btn{padding:14px;font-size:16px;border-radius:12px}
+.serial-row{display:flex;gap:8px;flex-wrap:wrap}
+.serial-row input{flex:1 1 220px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;text-align:center}
+footer.legal{color:var(--faint);font-size:12.5px;text-align:center;padding:20px 8px 6px;line-height:1.7}
+.keys{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.05em}
+textarea.keys{min-height:170px;resize:vertical}
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#111;padding:0}
+  header.top,nav.tabs,.toolbar,.no-print,#toast,#splash,.card .foot,.trade .acts{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .panel,.card,.stat,.trade{border-color:#bbb;background:#fff;color:#111;break-inside:avoid}
+  .sub,.name,.kv .k,.stat .k,footer.legal{color:#444}
+  .print-only{display:block}
+  .print-only table{width:100%;border-collapse:collapse;font-size:12px}
+  .print-only th,.print-only td{border:1px solid #999;padding:5px 7px;text-align:left}
+}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.serial-row input{font-size:16px}
+.splash-msg{border-radius:11px;padding:11px 14px;font-size:14px;font-weight:600;margin:0 0 12px;
+  border:1px solid #274a75;background:#0e1d33;color:#bcd7fb}
+.splash-msg.err{border-color:#7a2430;background:#2a1015;color:#ffb3b8}
+.splash-msg.ok{border-color:#175c44;background:#0d2b21;color:#8fe8c3}
+/* ---------- iPhone Safari 圖文教學 ---------- */
+.guide{border:1px solid #274a75;background:linear-gradient(180deg,#0e1d33,var(--bg2));
+  border-radius:14px;padding:16px;margin:0 0 14px}
+.guide h2{margin:0 0 4px;font-size:17px}
+.guide .gintro{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.gsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.gstep{display:flex;flex-direction:column;gap:8px}
+.gstep .gnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:50%;background:var(--amber);color:#171106;font-weight:800;font-size:13px;flex:none}
+.gstep .gtitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.gstep p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}
+.gstep p b{color:var(--text)}
+.gstep.warn .gnum{background:#ff5257;color:#fff}
+.ph{position:relative;background:#0b1425;border:1.5px solid #35507f;border-radius:18px;
+  padding:10px 9px 12px;min-height:196px;overflow:hidden}
+.ph::before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  width:44px;height:5px;border-radius:99px;background:#243453}
+.ph .ph-head{margin:10px 2px 8px;font-size:12px;font-weight:800;color:var(--text)}
+.ph .ph-head small{display:block;font-weight:400;color:var(--faint);font-size:10px}
+.frow{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:9px;padding:7px 8px;margin-bottom:6px;font-size:10.5px;line-height:1.35;color:var(--muted)}
+.frow b{color:var(--text);font-size:11px;display:block}
+.frow .fic{flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
+  font-size:13px;background:#22355e}
+.frow.hl{border-color:var(--amber);box-shadow:0 0 0 2px rgba(224,170,62,.35);color:#ecd9a8}
+.frow.dim{opacity:.45}
+.tapdot{position:absolute;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--amber2);
+  background:rgba(242,198,109,.25);pointer-events:none}
+.tapdot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--amber2)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#16233c;border-top:1px solid #35507f;
+  border-radius:14px 14px 0 0;padding:14px 9px 10px}
+.sheet::before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  width:36px;height:4px;border-radius:99px;background:#35507f}
+.xbtn{position:absolute;top:16px;right:9px;width:30px;height:30px;border-radius:50%;
+  background:#e8eef9;color:#111;display:grid;place-items:center;font-weight:800;font-size:15px;
+  box-shadow:0 0 0 3px rgba(255,82,87,.55)}
+.ph .fakebtn{background:#3a465e;color:#aebbd2;border-radius:8px;text-align:center;
+  padding:8px 4px;font-size:11px;font-weight:700;margin-bottom:6px}
+.ph .fakebtn.amber{background:#8a6d2a;color:#e8dcc0}
+.ph .warntag{margin-top:8px;background:#3a1218;border:1px solid #7a2430;color:#ffb3b8;
+  border-radius:8px;padding:6px 8px;font-size:10.5px;font-weight:700;text-align:center}
+.addrbar{display:flex;align-items:center;gap:6px;background:#1c2c4d;border-radius:99px;
+  padding:6px 10px;font-size:10.5px;color:#bcd7fb;margin-bottom:8px}
+.guide .gtip{margin:14px 0 0;color:#ecd9a8;font-size:13px}
+@media(max-width:560px){.gsteps{grid-template-columns:1fr 1fr}.ph{min-height:186px}}
+@media(max-width:380px){.gsteps{grid-template-columns:1fr}}
+/* ---------- 試用推廣：倒數 / 晨報 / 教學圖卡 / 比較表 ---------- */
+.cd{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;
+  border:1px solid #6b5518;background:linear-gradient(180deg,#241c0c,#171106);
+  border-radius:14px;padding:15px 17px;margin:0 0 14px}
+.cd.urgent{border-color:#8a3d1c;background:linear-gradient(180deg,#2c170c,#1a0f06)}
+.cd-label{color:var(--amber2);font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.cd.urgent .cd-label{color:#ffb59d}
+.cd-time{font-size:clamp(26px,6vw,36px);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.cd-sub{color:var(--muted);font-size:13px}
+.cd-side{display:flex;flex-direction:column;gap:10px;min-width:min(230px,100%);flex:1 1 200px;max-width:300px}
+.cd-bar{height:8px;border-radius:99px;background:#0b1425;border:1px solid var(--line);overflow:hidden}
+.cd-bar i{display:block;height:100%;background:linear-gradient(90deg,#b9822c,var(--amber2));border-radius:99px;transition:width .6s}
+.cd.urgent .cd-bar i{background:linear-gradient(90deg,#c24e2e,#ff8a5c)}
+.promo{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+  border-radius:14px;padding:17px;margin:0 0 14px}
+.promo h2{margin:0 0 4px;font-size:17px}
+.promo .pintro{color:var(--muted);font-size:13.5px;margin:0 0 13px}
+.brief-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.brief-date{color:var(--amber2);font-weight:700;font-size:13.5px;white-space:nowrap}
+.brief-line{font-size:15px;margin:2px 0 13px}
+.brief-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin-bottom:12px}
+.brief-stat{background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.brief-stat .k{color:var(--muted);font-size:12px}
+.brief-stat .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.brief-list{display:flex;flex-direction:column;gap:7px}
+.brief-item{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
+.brief-item .bcode{font-weight:800}
+.brief-item .bname{color:var(--muted)}
+.brief-item .bconf{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.brief-item.locked{color:var(--muted);border-style:dashed;justify-content:center;text-align:center}
+.brief-note{color:var(--faint);font-size:12px;margin:11px 0 0}
+.teach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px}
+.teach-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.teach-head{display:block;width:100%;text-align:left;background:transparent;border:0;padding:14px;min-height:0}
+.teach-head b{display:block;font-size:15px;margin-bottom:3px}
+.teach-head span{color:var(--muted);font-size:12.5px}
+.teach-head .tmore{display:block;margin-top:9px;color:var(--amber2);font-size:12.5px;font-weight:700}
+.teach-detail{display:none;padding:0 14px 14px;color:#c6d3ea;font-size:13px;line-height:1.75}
+.teach-card.open .teach-detail{display:block}
+.teach-detail p{margin:0 0 8px}
+.teach-detail ol{margin:0;padding-left:19px}
+.rubric{display:flex;flex-direction:column;gap:6px;margin:4px 0 9px}
+.rubric .rrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.rubric .rrow .rk{width:58px;flex:none}
+.rubric .rrow .rv{width:26px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
+.zonemap{margin:6px 0 10px}
+.zonemap .ztrack{position:relative;height:16px;border-radius:8px;border:1px solid var(--line);
+  background:linear-gradient(90deg,#3d1a0d 0 16%,#0d2b21 16% 30%,#3a1218 30% 55%,#2c2108 55% 68%,#12233f 68% 100%)}
+.zonemap .zpin{position:absolute;top:-5px;width:3px;height:24px;background:#fff;border-radius:2px}
+.zonemap .zlabels{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;margin-top:5px}
+table.cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+table.cmp th,table.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;word-break:break-word}
+table.cmp thead th{font-size:14px;border-bottom:2px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{width:34%;color:var(--muted);font-weight:600}
+table.cmp th:nth-child(2),table.cmp td:nth-child(2){width:28%}
+table.cmp th:nth-child(3),table.cmp td:nth-child(3){width:38%;background:rgba(224,170,62,.07)}
+table.cmp thead th:nth-child(3){color:var(--amber2)}
+table.cmp .yes{color:#5fe3b3;font-weight:800}
+table.cmp .no{color:var(--faint)}
+.cmp-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:15px}
+.cmp-cta .price{font-size:15px}
+.cmp-cta .price b{color:var(--amber2);font-size:19px}
+.cmp-cta .price s{color:var(--faint)}
+.cmp-cta .btn{flex:1 1 190px;padding:12px;font-size:15px}
+@media(max-width:560px){
+  table.cmp{font-size:12.5px}
+  table.cmp th,table.cmp td{padding:8px 6px}
+  .cd-side{max-width:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 啟動畫面 ================= -->
+<div id="splash" role="dialog" aria-label="啟動畫面">
+  <div class="splash-in">
+    <div class="logo" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h1>台股美股觀察清單<br>單機版 v1.x</h1>
+    <p class="lead">單一 HTML 檔案、資料只存在你這台裝置的瀏覽器裡（序號啟用與定期驗證需連網）。沒有即時報價——價格由你手動輸入或匯入 CSV，工具幫你整理觀察區間、設定價位狀態與交易損益。</p>
+
+    <div class="feat">
+      <div><b>觀察清單</b><span>台股／美股分頁、8 種選股風格、觀察與設定目標區、技術信心分數、設定警示線。</span></div>
+      <div><b>設定價位狀態</b><span>手動輸入現價，立即顯示進入設定目標區／接近設定價位／高於設定價位／觸及設定警示線。</span></div>
+      <div><b>交易日誌</b><span>買賣紀錄、平均成本、已實現與未實現損益、勝率，台幣美元分開算。</span></div>
+      <div><b>匯出與備份</b><span>CSV 匯出／匯入、列印存 PDF、JSON 備份還原，換裝置不遺失。</span></div>
+    </div>
+
+    <div class="disclaimer">
+      <b>免責聲明：</b>本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧。畫面中的區間、信心分數與狀態皆為使用者自行輸入的整理結果，不代表任何報酬保證。
+    </div>
+    <p class="sub" style="margin-top:12px">
+      <b style="color:var(--text)">版本邊界：</b>v1.x 永久使用，含 v1 系列小修復；未來大版本（v2）為優惠升級，不承諾終身免費更新。
+      <b style="color:var(--text)">試用：</b>免費試用 3 天，可檢視前 3 檔並輸入現價看設定價位狀態；完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份需序號解鎖。
+    </p>
+
+    <div id="splashStatus" class="note blue hidden" style="margin-bottom:12px"></div>
+
+    <div id="splashMsg" class="splash-msg hidden" role="status" aria-live="polite"></div>
+
+    <div id="trialCountdown" class="cd hidden" role="timer" aria-label="試用倒數提醒">
+      <div>
+        <div class="cd-label" id="cdLabel">試用倒數</div>
+        <div class="cd-time" id="cdTime">—</div>
+        <div class="cd-sub" id="cdSub"></div>
+      </div>
+      <div class="cd-side">
+        <div class="cd-bar" aria-hidden="true"><i id="cdBarFill" style="width:0%"></i></div>
+        <button type="button" class="btn primary" id="btnBuyCd">購買正式版・早鳥 NT$990</button>
+      </div>
+    </div>
+
+    <div class="splash-actions">
+      <button type="button" class="btn primary" id="btnTrial">開始 3 天免費試用</button>
+      <div class="serial-row">
+        <input type="text" id="serialInput" placeholder="輸入 Gumroad 序號" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="授權序號">
+        <button type="button" class="btn primary" id="btnActivate">啟用序號</button>
+      </div>
+      <button type="button" class="btn" id="btnBuy">購買正式版序號</button>
+      <button type="button" class="btn ghost" id="btnNewsletter">訂閱電子報（免費）</button>
+    </div>
+
+    <section class="promo" id="morningPromo" aria-label="今日晨報摘要">
+      <div class="brief-head">
+        <h2>今日晨報摘要</h2>
+        <span class="brief-date" id="briefDate"></span>
+      </div>
+      <div id="morningBody"></div>
+      <p class="brief-note">摘要依你清單中手動輸入的現價即時整理，非即時行情、非投資建議；更新卡片上的現價，摘要會跟著變。</p>
+    </section>
+
+    <section class="promo" id="teachPromo" aria-label="教學圖卡預覽">
+      <h2>教學圖卡預覽</h2>
+      <p class="pintro">先看懂三個核心觀念，再用工具落實紀律。點圖卡展開內容：</p>
+      <div class="teach-grid">
+        <article class="teach-card open">
+          <button type="button" class="teach-head" aria-expanded="true">
+            <b>圖卡 1・技術信心分數怎麼看</b>
+            <span>0–100 分，六個面向加權整理</span>
+            <span class="tmore">收合圖卡 ▴</span>
+          </button>
+          <div class="teach-detail">
+            <div class="rubric" aria-hidden="true">
+              <div class="rrow"><span class="rk">趨勢</span><span class="bar"><i style="width:100%"></i></span><span class="rv">25</span></div>
+              <div class="rrow"><span class="rk">均線</span><span class="bar"><i style="width:80%"></i></span><span class="rv">20</span></div>
+              <div class="rrow"><span class="rk">量價</span><span class="bar"><i style="width:80%"></i></span><span class="rv">20</span></div>
+              <div class="rrow"><span class="rk">動能</span><span class="bar"><i style="width:60%"></i></span><span class="rv">15</span></div>
+              <div class="rrow"><span class="rk">相對強弱</span><span class="bar"><i style="width:40%"></i></span><span class="rv">10</span></div>
+              <div class="rrow"><span class="rk">乖離風險</span><span class="bar"><i style="width:40%"></i></span><span class="rv">10</span></div>
+            </div>
+            <p>分數是把趨勢、均線、量價等面向整理成一個可比較的數字，方便排序與追蹤變化。<b>它不是回測勝率</b>，分數高也不代表會漲；用法是「同風格標的之間比強弱、同一檔比自己過去」。</p>
+          </div>
+        </article>
+        <article class="teach-card">
+          <button type="button" class="teach-head" aria-expanded="false">
+            <b>圖卡 2・目標區與警示線</b>
+            <span>進場前先寫好價位，盤中不改劇本</span>
+            <span class="tmore">展開圖卡 ▾</span>
+          </button>
+          <div class="teach-detail">
+            <div class="zonemap" aria-hidden="true">
+              <div class="ztrack"><span class="zpin" style="left:44%"></span></div>
+              <div class="zlabels"><span>警示線</span><span>低於目標區</span><span>設定目標區</span><span>接近</span><span>高於</span></div>
+            </div>
+            <p>每檔先設定<b>觀察區間、設定目標區、設定警示線</b>三條線。現價落在哪一區，卡片就顯示哪種狀態；觸及警示線代表原假設可能失效，先檢視理由還成不成立，而不是急著加碼攤平。</p>
+          </div>
+        </article>
+        <article class="teach-card">
+          <button type="button" class="teach-head" aria-expanded="false">
+            <b>圖卡 3・每日晨報怎麼用</b>
+            <span>盤前 3 分鐘，只處理有變化的</span>
+            <span class="tmore">展開圖卡 ▾</span>
+          </button>
+          <div class="teach-detail">
+            <ol>
+              <li><b>看狀態變化：</b>先掃晨報摘要，哪幾檔進入目標區、哪幾檔觸及警示線。</li>
+              <li><b>對照觸發條件：</b>回到卡片確認自訂觸發是否成立，沒觸發就不動作。</li>
+              <li><b>記錄與復盤：</b>有買賣就寫進交易日誌，週末看勝率與損益，修正下週區間。</li>
+            </ol>
+            <p style="margin-top:8px">紀律的重點不是每天交易，而是每天用同一套規則檢查。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="promo" id="comparePromo" aria-label="試用版與正式版比較">
+      <h2>試用版 vs 正式版</h2>
+      <p class="pintro">試用先確認工具合不合用；正式版一次買斷，v1.x 永久使用。</p>
+      <table class="cmp">
+        <thead><tr><th>功能</th><th>試用版（3 天）</th><th>正式版 v1.x</th></tr></thead>
+        <tbody>
+          <tr><td>觀察清單</td><td>前 3 檔</td><td><span class="yes">✓</span> 完整清單，台股美股都看</td></tr>
+          <tr><td>輸入現價看狀態</td><td><span class="yes">✓</span> 可輸入</td><td><span class="yes">✓</span> 全部標的即時判斷</td></tr>
+          <tr><td>今日晨報摘要</td><td>前 3 檔摘要</td><td><span class="yes">✓</span> 全清單一次整理</td></tr>
+          <tr><td>新增／編輯／刪除股票</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 8 種選股風格自訂</td></tr>
+          <tr><td>搜尋／篩選／排序</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 依風格、狀態、信心排序</td></tr>
+          <tr><td>交易日誌與損益</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 成本、已／未實現損益、勝率</td></tr>
+          <tr><td>CSV 匯入匯出・列印 PDF</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> Excel 可直接開啟</td></tr>
+          <tr><td>JSON 備份還原</td><td class="no">🔒 鎖定</td><td><span class="yes">✓</span> 換裝置不遺失</td></tr>
+          <tr><td>使用期限</td><td>3 天，到期鎖定</td><td><span class="yes">✓</span> v1.x 永久使用含小修復</td></tr>
+          <tr><td>啟用方式</td><td>免序號</td><td>Gumroad 序號，同一序號可啟用 2 次，離線寬限 7 天</td></tr>
+        </tbody>
+      </table>
+      <div class="cmp-cta">
+        <span class="price">早鳥 <b>NT$990</b> <s>原價 NT$1,490</s>・一次買斷</span>
+        <button type="button" class="btn primary" id="btnBuyCompare">前往 Gumroad 購買正式版</button>
+      </div>
+    </section>
+
+    <section class="guide" aria-label="iPhone 用 Safari 開啟圖文教學">
+      <h2>📱 iPhone 怎麼用 Safari 開啟？照圖做 5 步</h2>
+      <p class="gintro">按鈕點了沒反應，通常是還停在「預覽畫面」。正確開法是先解壓縮，再從「檔案」App 用 Safari 開啟 HTML 檔案：</p>
+      <div class="gsteps">
+        <div class="gstep">
+          <div class="gtitle"><span class="gnum">1</span>解壓縮 zip</div>
+          <div class="ph" aria-hidden="true">
+            <div class="ph-head">檔案<small>最近項目</small></div>
+            <div class="frow hl"><span class="fic">🗜️</span><span><b>台股美股觀察清單….zip</b>點一下</span></div>
+            <div class="frow"><span class="fic">📁</span><span><b>台股美股觀察清單…</b>自動出現的資料夾</span></div>
+            <span class="tapdot" style="top:52px;right:16px"></span>
+          </div>
+          <p>打開手機的<b>「檔案」App</b>，找到下載的 <b>zip 檔點一下</b>，它會自動解壓縮，旁邊多出一個同名資料夾。</p>
+        </div>
+        <div class="gstep">
+          <div class="gtitle"><span class="gnum">2</span>長按 HTML 檔</div>
+          <div class="ph" aria-hidden="true">
+            <div class="ph-head">台股美股觀察清單…<small>資料夾內容</small></div>
+            <div class="frow hl"><span class="fic">🌐</span><span><b>台股美股觀察清單單機版.html</b>手指按住不要放</span></div>
+            <div class="frow dim"><span class="fic">📄</span><span><b>安裝啟用說明.html</b></span></div>
+            <div class="frow dim"><span class="fic">📄</span><span><b>使用說明</b></span></div>
+            <span class="tapdot" style="top:56px;right:16px"></span>
+          </div>
+          <p>點進資料夾，找到 <b>「台股美股觀察清單單機版.html」</b>，<b>長按</b>（按住約 1 秒）等選單跳出來，不要只是點一下。</p>
+        </div>
+        <div class="gstep">
+          <div class="gtitle"><span class="gnum">3</span>分享 → Safari</div>
+          <div class="ph" aria-hidden="true">
+            <div class="ph-head">台股美股觀察清單單機版.html</div>
+            <div class="sheet">
+              <div class="frow"><span class="fic">⬆️</span><span><b>分享</b></span></div>
+              <div class="frow hl"><span class="fic">🧭</span><span><b>Safari</b>點這個開啟</span></div>
+              <div class="frow dim"><span class="fic">📁</span><span><b>儲存到檔案</b></span></div>
+            </div>
+          </div>
+          <p>選單裡點<b>「分享」</b>，再在分享選單裡點 <b>Safari</b>。找不到 Safari 時，選單往下滑找，或先「儲存到檔案」存到「我的 iPhone」再重做第 2 步。</p>
+        </div>
+        <div class="gstep warn">
+          <div class="gtitle"><span class="gnum">!</span>認出預覽畫面</div>
+          <div class="ph" aria-hidden="true">
+            <div class="ph-head" style="margin-top:22px">台股美股觀察清單</div>
+            <div class="xbtn">✕</div>
+            <div class="fakebtn amber">開始 3 天免費試用</div>
+            <div class="fakebtn">啟用序號</div>
+            <div class="warntag">右上角有 ✕ ＝ 預覽畫面<br>按鈕不會動，先離開重開</div>
+          </div>
+          <p>如果畫面<b>右上角有一個 ✕</b>（或下方寫著 Unzip），那是預覽畫面，<b>所有按鈕都不會反應</b>。點 ✕ 離開，回到第 1 步用 Safari 開啟。</p>
+        </div>
+        <div class="gstep">
+          <div class="gtitle"><span class="gnum">4</span>加入主畫面</div>
+          <div class="ph" aria-hidden="true">
+            <div class="ph-head">Safari</div>
+            <div class="addrbar">🔒 台股美股觀察清單單機版</div>
+            <div class="sheet">
+              <div class="frow"><span class="fic">⬆️</span><span><b>分享</b>（Safari 下方圖示）</span></div>
+              <div class="frow hl"><span class="fic">➕</span><span><b>加入主畫面</b></span></div>
+            </div>
+          </div>
+          <p>在 Safari 成功開啟後，點下方<b>分享圖示 ⬆️</b> → <b>「加入主畫面」</b>。以後從桌面圖示點開就好，不用再找檔案。</p>
+        </div>
+      </div>
+      <p class="gtip">✅ 用 Safari 開啟後，再回到上方貼上序號啟用，或點「開始 3 天免費試用」。啟用不會因為之前在預覽畫面亂點而消耗次數，放心重試。</p>
+    </section>
+    <div id="previewHint" class="note hidden" style="margin-bottom:12px"><b>按鈕點了沒反應？</b>你可能正在 Unzip／檔案預覽畫面開啟，預覽模式不會執行程式、也無法啟用序號。請照上方圖文教學：先解壓縮，再從「檔案」App 長按「台股美股觀察清單單機版.html」→ 分享 → 用 <b>Safari</b> 開啟，不要直接在預覽畫面操作。</div>
+    <noscript><div class="note" style="margin-bottom:12px"><b>目前的開啟方式不執行程式。</b>請先解壓縮，把 HTML 檔案儲存到「檔案」App，再用 Safari 開啟，不要在 Unzip／檔案預覽畫面操作。</div></noscript>
+    <p class="sub">手機使用：照上方圖文教學，用 Safari 開啟 HTML 檔案；不要直接在 Unzip 預覽畫面（右上角有 ✕）操作，預覽模式按鈕不會有反應。</p>
+    <p class="sub" id="splashLicenseNote">序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 7 天。Gumroad 無內建裝置上限，本軟體以啟用次數（uses）做軟性控管：同一序號最多啟用 2 次（重裝或換瀏覽器也會計次），超過請聯絡賣家重置；這是軟性控管、非硬性裝置綁定。</p>
+  </div>
+</div>
+
+<div class="wrap hidden" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>台股美股觀察清單</h1>
+        <p>單機版 v1.x・離線可用・手動輸入價格</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge" id="licenseBadge">未啟用</span>
+      <button type="button" class="btn small ghost" id="btnShowSplash">啟動畫面</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs" aria-label="主分頁">
+    <button data-tab="watch" class="on">觀察清單</button>
+    <button data-tab="journal">交易日誌 <span class="lock" data-lock>🔒</span></button>
+    <button data-tab="settings">設定與備份</button>
+  </nav>
+
+  <!-- ================= 觀察清單 ================= -->
+  <section id="tab-watch">
+    <div class="note" style="margin-bottom:14px">單機版沒有即時報價：請在每檔卡片手動輸入現價，或用 CSV 匯入更新。紅色為上漲、綠色為下跌（含正負號），依台股習慣顯示。</div>
+    <div class="stats" id="watchStats"></div>
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="市場">
+        <button data-market="TW" class="on">台股</button>
+        <button data-market="US">美股</button>
+      </div>
+      <input type="text" id="searchBox" placeholder="搜尋代碼或名稱…" aria-label="搜尋">
+      <select id="styleFilter" aria-label="選股風格篩選"></select>
+      <select id="statusFilter" aria-label="設定價位狀態篩選">
+        <option value="">全部狀態</option>
+        <option value="in">進入設定目標區</option>
+        <option value="near">接近設定價位</option>
+        <option value="high">高於設定價位</option>
+        <option value="below">低於設定目標區</option>
+        <option value="stop">觸及設定警示線</option>
+        <option value="none">未輸入現價</option>
+      </select>
+      <select id="sortSel" aria-label="排序">
+        <option value="rank">依加入順序</option>
+        <option value="conf">信心分數高→低</option>
+        <option value="code">依代碼</option>
+        <option value="dist">距設定價位近→遠</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="btn small" id="btnExportWatchCsv">匯出 CSV</button>
+      <button class="btn small" id="btnImportWatchCsv">匯入 CSV</button>
+      <button class="btn small" id="btnPrint">列印 / PDF</button>
+      <button class="btn small primary" id="btnAddStock">＋ 新增股票</button>
+      <input type="file" id="fileWatchCsv" accept=".csv,text/csv" class="hidden">
+    </div>
+    <div id="trialBar" class="note hidden" style="margin-bottom:14px"></div>
+    <div class="grid" id="stockGrid"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+      <button class="btn small ghost" id="btnClearSamples">清除範例資料</button>
+    </div>
+  </section>
+
+  <!-- ================= 交易日誌 ================= -->
+  <section id="tab-journal" class="hidden">
+    <div class="stats" id="journalStats"></div>
+    <div class="panel">
+      <h2>目前持倉</h2>
+      <p class="sub">未實現損益以你手動輸入的現價計算（預設帶入觀察清單的現價，可在此覆寫）。</p>
+      <div class="pos-grid" id="posGrid"></div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <div><h2>買賣紀錄</h2><p class="sub" style="margin:0">平均成本含買進手續費；已實現損益於賣出時結算（含賣出手續費）。</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small" id="btnExportJournalCsv">匯出 CSV</button>
+          <button class="btn small" id="btnImportJournalCsv">匯入 CSV</button>
+          <button class="btn small primary" id="btnAddTrade">＋ 新增紀錄</button>
+          <input type="file" id="fileJournalCsv" accept=".csv,text/csv" class="hidden">
+        </div>
+      </div>
+      <div class="trade-list" id="tradeList" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ================= 設定與備份 ================= -->
+  <section id="tab-settings" class="hidden">
+    <div class="panel">
+      <h2>販售設定（Gumroad）</h2>
+      <p class="sub">Gumroad 商品連結與序號驗證已內建於程式常數 <span class="keys">GUMROAD_CONFIG</span>（product_id 使用 Gumroad 商品唯一 ID，非網址 permalink；2023-01-09 後建立的商品以 permalink 驗證會被 License API 拒絕），開啟檔案即可購買與啟用，不需自行設定。下方欄位僅供賣家在本機覆寫測試，留空即使用內建值，覆寫只存在這台裝置的瀏覽器。</p>
+      <div id="gumroadConfigStatus" class="note blue" style="margin-bottom:14px">✅ Gumroad 已設定：購買按鈕直接前往商品頁，序號透過 Gumroad License API 驗證。</div>
+      <div class="form-grid">
+        <div class="field"><label for="setGumroadProductId">Gumroad product_id（覆寫用）</label>
+          <input type="text" id="setGumroadProductId" autocomplete="off" placeholder="留空使用內建 product_id">
+          <div class="hint">留空即使用內建值；填入後僅覆寫本機的序號驗證目標。</div></div>
+        <div class="field"><label for="setPurchaseUrl">購買連結（覆寫用）</label>
+          <input type="url" id="setPurchaseUrl" placeholder="留空使用內建 Gumroad 商品頁">
+          <div class="hint">留空即使用內建商品連結；填入後僅覆寫本機的購買按鈕前往網址。</div></div>
+        <div class="field"><label for="setNewsletterUrl">電子報訂閱連結（保留名單入口）</label>
+          <input type="url" id="setNewsletterUrl" placeholder="https://…"></div>
+      </div>
+      <p class="sub" style="margin-top:12px">軟性啟用上限與離線寬限由集中常數 <span class="keys">GUMROAD_CONFIG</span> 控制（預設同一序號啟用 2 次、離線寬限 7 天），不在此開放修改，避免客戶自行放寬。序號啟用與驗證一律透過 Gumroad License API。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn primary" id="btnSaveSettings">儲存設定</button>
+        <a class="btn hidden" id="setBuyLink" href="#" target="_blank" rel="noopener">前往 Gumroad 購買頁</a>
+        <a class="btn hidden" id="setNewsLink" href="#" target="_blank" rel="noopener">電子報訂閱</a>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>授權狀態</h2>
+      <p class="sub" id="licenseInfo"></p>
+      <div class="serial-row">
+        <input type="text" id="serialInput2" placeholder="輸入 Gumroad 序號" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="授權序號">
+        <button type="button" class="btn primary" id="btnActivate2">啟用序號</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="btnValidateLicense">立即連網驗證</button>
+        <button class="btn danger" id="btnDeactivateLicense">移除本裝置授權</button>
+      </div>
+      <p class="sub" style="margin-top:10px">雲端序號經 Gumroad License API 驗證。Gumroad 無內建裝置上限，本軟體以序號啟用次數（uses）做軟性控管：同一序號最多啟用 2 次（重裝或換瀏覽器也會計次），超過請聯絡賣家在 Gumroad 後台重置 uses；這是軟性控管、非硬性裝置綁定。Gumroad 沒有解除啟用或退回次數的 API，「移除本裝置授權」只清掉本機狀態、不退回次數。啟用後離線寬限 7 天，之後需連網重新驗證（定期驗證不會增加啟用次數）。</p>
+    </div>
+
+    <div class="panel">
+      <h2>資料備份與還原</h2>
+      <p class="sub">資料只存在這台裝置的瀏覽器（localStorage）。清除瀏覽器資料或換裝置前，請先匯出 JSON 備份；換裝置重新啟用序號會再計一次啟用次數，超過軟性上限請聯絡賣家重置。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="btnExportBackup">匯出備份 JSON</button>
+        <button class="btn" id="btnImportBackup">還原備份 JSON</button>
+        <input type="file" id="fileBackup" accept=".json,application/json" class="hidden">
+      </div>
+      <h3>危險區</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn danger" id="btnClearSamples2">清除範例資料</button>
+        <button class="btn danger" id="btnClearAll">清除全部資料</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>下載・安裝・啟用說明</h2>
+      <p class="sub" style="line-height:1.9">
+        購買後流程：<b>收信 → 下載 zip → 解壓縮 → 開啟軟體 → 貼序號啟用</b>。壓縮檔內附圖文版「安裝啟用說明.html」，手機與電腦做法都有圖解，卡關時先開它對照。<br>
+        1. <b>收信：</b>Gumroad 訂單信寄到結帳 Email，信裡有下載按鈕與授權序號（License key）；沒收到先查垃圾郵件，或登入 Gumroad 到 Library 重新下載。<br>
+        2. <b>下載＋解壓縮：</b>下載 zip 後，Windows 按右鍵「全部解壓縮」、Mac 雙擊；iPhone 在「檔案」App 長按 zip → 解壓縮。<br>
+        3. <b>開啟軟體（電腦）：</b>雙擊「台股美股觀察清單單機版.html」即可。<br>
+        4. <b>開啟軟體（iPhone 圖文教學在啟動畫面）：</b>①「檔案」App 找到 zip 點一下自動解壓縮 → ② 進資料夾<b>長按</b>「台股美股觀察清單單機版.html」→ ③ 點「分享」→ 點 <b>Safari</b> 開啟。畫面<b>右上角有 ✕</b>（或寫著 Unzip）就是預覽畫面，按鈕不會反應，點 ✕ 離開重開。<b>不要在 Unzip／檔案預覽畫面操作</b>，預覽模式不執行程式也無法啟用。<br>
+        5. <b>加入主畫面：</b>在 Safari 開啟後點下方分享圖示 ⬆️ →「加入主畫面」，以後從桌面圖示點開，不用再找檔案。<br>
+        6. <b>啟用：</b>在啟動畫面整串貼上訂單信的序號（勿多加空格），點「啟用序號」；首次啟用需連網，同一序號最多啟用 2 次，啟用後離線寬限 7 天。<br>
+        7. 啟用問題請加 LINE 官方帳號 @ebu2381r，附上購買 Email 與錯誤畫面截圖（序號勿公開傳送）。
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>使用說明</h2>
+      <p class="sub" style="line-height:1.9">
+        1. 取得軟體檔案後，用任何瀏覽器開啟即可使用；Gumroad 序號首次啟用需連網，之後離線寬限 7 天，定期驗證不會增加啟用次數。<br>
+        2. 觀察清單：新增股票後填觀察／設定目標區與設定警示線，平時只要更新卡片上的「現價」，狀態會自動判斷。<br>
+        3. CSV 匯入：先匯出一次當範本，照欄位填好再匯入；檔案為 UTF-8（Excel 可直接開）。<br>
+        4. 交易日誌：記錄每筆買賣，持倉成本與損益自動計算；現價手動輸入。<br>
+        5. 列印／PDF：按「列印 / PDF」整理版面後，用瀏覽器列印功能（Ctrl+P／⌘P）另存為 PDF。<br>
+        6. 版本邊界：v1.x 永久使用含小修復；v2 大版本優惠升級。
+      </p>
+    </div>
+  </section>
+
+  <div class="print-only" id="printArea"></div>
+
+  <footer class="legal">
+    本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧。<br>
+    台股美股觀察清單單機版 v1.x・價格為使用者手動輸入或 CSV 匯入，非即時行情。
+  </footer>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.__twusWatchdog = setTimeout(function(){
+  if(window.__twusReady) return;
+  var h = document.getElementById("previewHint");
+  if(h) h.classList.remove("hidden");
+  var a = document.getElementById("app");
+  if(a) a.classList.add("hidden");
+  var sp = document.getElementById("splash");
+  if(sp) sp.classList.remove("hidden");
+}, 2500);
+</script>
+<script>
+"use strict";
+/* ============================================================
+   台股美股觀察清單 單機版 v1.x
+   單一檔案、離線可用、無外部 API、無寫死金鑰。
+   資料存於瀏覽器 localStorage。
+   ============================================================ */
+var STORE_KEY = "twus-watchlist-standalone-v1";
+var memStore = {};
+var storageOK = (function(){
+  try{ var k="__twus_test__"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }
+  catch(e){ return false; }
+})();
+function storeGet(k){
+  try{ return storageOK ? localStorage.getItem(k) : (memStore[k] || null); }
+  catch(e){ return memStore[k] || null; }
+}
+function storeSet(k,v){
+  memStore[k] = v;
+  try{ if(storageOK) localStorage.setItem(k,v); }
+  catch(e){ storageOK = false; }
+}
+var STYLES = ["穩健","成長動能","價值型","高股息","動能突破","籌碼法人","低波動防禦","主題型"];
+var TRIAL_DAYS = 3, TRIAL_LIMIT = 3;
+/* ===== Gumroad 上架集中常數 =====
+   productId：Gumroad 商品唯一 ID（商品頁／License key 區塊顯示），不是網址 permalink
+   「soogge」；2023-01-09 後建立的商品用 permalink 驗證會回
+   "That license does not exist for the provided product."（與線上版相同，2026-12-30 實測確認）。
+   purchaseUrl：Gumroad 商品頁連結（permalink 僅用於購買網址）。newsletterUrl：電子報訂閱連結（尚未設定）。
+   softActivationLimit：同一序號軟性啟用次數上限（Gumroad 無裝置上限，以 uses 計次）。
+   設定區欄位可覆寫 productId／purchaseUrl（僅存本機，供賣家測試），留空即用此處內建值。 */
+var GUMROAD_CONFIG = { productId:"qK2TKhj-OXzJIKP72qwhhg==",
+                       purchaseUrl:"https://4974212738028.gumroad.com/l/soogge",
+                       newsletterUrl:"",
+                       softActivationLimit:2, offlineGraceDays:7 };
+var DISCLAIMER = "本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定自負盈虧";
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : null; }
+function fmt(n, dec){
+  if(n==null || !isFinite(n)) return "—";
+  if(dec==null) dec = Math.abs(n) >= 100 ? 1 : 2;
+  return n.toLocaleString("zh-TW",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function fmtSigned(n, dec){
+  if(n==null || !isFinite(n)) return "—";
+  return (n>0?"+":n<0?"−":"") + fmt(Math.abs(n), dec);
+}
+function money(market, n){
+  if(n==null || !isFinite(n)) return "—";
+  var sign = n>0?"+":n<0?"−":"";
+  return sign + (market==="US"?"US$":"NT$") + fmt(Math.abs(n),0);
+}
+function cls(n){ return n>0?"up":n<0?"down":"flat"; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* ---------------- 範例資料（明確標示，可一鍵清除） ---------------- */
+function sampleStocks(){
+  return [
+    {id:uid(),market:"TW",code:"9001",name:"範例半導體",style:"穩健",refPrice:100,watchLow:92,watchHigh:108,buyLow:94,buyHigh:98,confidence:72,trigger:"站回 5 日線且量能放大（範例）",stopLoss:89,reason:"範例資料：示範觀察區間與設定目標區填法，請改成你自己的標的。",risk:"範例：觸及設定警示線代表原假設失效。",currentPrice:96.5,sample:true},
+    {id:uid(),market:"TW",code:"9002",name:"範例金融",style:"高股息",refPrice:50,watchLow:46,watchHigh:54,buyLow:47,buyHigh:49,confidence:64,trigger:"回測前低不破（範例）",stopLoss:44.5,reason:"範例資料：高股息風格示範。",risk:"範例：配息政策變動風險。",currentPrice:52.3,sample:true},
+    {id:uid(),market:"US",code:"EXMP",name:"範例科技 Example",style:"成長動能",refPrice:200,watchLow:180,watchHigh:220,buyLow:185,buyHigh:195,confidence:78,trigger:"突破整理區上緣（範例）",stopLoss:172,reason:"範例資料：美股成長動能示範，價格為美元。",risk:"範例：財報不如預期波動大。",currentPrice:201,sample:true},
+    {id:uid(),market:"TW",code:"9003",name:"範例主題股",style:"主題型",refPrice:80,watchLow:70,watchHigh:95,buyLow:72,buyHigh:76,confidence:55,trigger:"題材量能續強（範例）",stopLoss:66,reason:"範例資料：試用版只看得到前 3 檔，這檔需序號解鎖。",risk:"範例：題材退潮回檔快。",currentPrice:74,sample:true},
+    {id:uid(),market:"US",code:"DEMO",name:"範例價值股 Demo",style:"價值型",refPrice:60,watchLow:52,watchHigh:66,buyLow:53,buyHigh:56,confidence:68,trigger:"本益比回到歷史低檔（範例）",stopLoss:49,reason:"範例資料：價值型示範。",risk:"範例：價值陷阱風險。",currentPrice:58.4,sample:true}
+  ];
+}
+function defaultState(){
+  return {
+    version:1,
+    stocks:sampleStocks(),
+    trades:[],
+    manualPrices:{},
+    settings:{purchaseUrl:"",newsletterUrl:"",gumroadProductId:""},
+    deviceName:null,
+    license:{mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:2,activationUsage:null,revalidateRequired:false}
+  };
+}
+var state = load();
+function load(){
+  try{
+    var raw = storeGet(STORE_KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    var d = defaultState();
+    if(!Array.isArray(s.stocks)) s.stocks = d.stocks;
+    if(!Array.isArray(s.trades)) s.trades = [];
+    if(!s.manualPrices) s.manualPrices = {};
+    var oldSettings = s.settings || {};
+    s.settings = { purchaseUrl:oldSettings.purchaseUrl || "",
+                   newsletterUrl:oldSettings.newsletterUrl || "",
+                   gumroadProductId:oldSettings.gumroadProductId || "" };
+    s.license = Object.assign({}, d.license, s.license||{});
+    if(s.license.mode === "full" && s.license.licenseType !== "gumroad"){
+      /* 正式版僅認 Gumroad 雲端授權；舊版或其他來源的本機授權不再生效 */
+      s.license.mode = s.license.trialStart ? "trial" : null;
+      s.license.serial = null; s.license.licenseType = null;
+      s.license.revalidateRequired = false;
+    }
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ storeSet(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ /* 記憶體備援已保存本次操作 */ }
+}
+
+/* ---------------- 授權 / 試用 ---------------- */
+function trialDaysLeft(){
+  if(!state.license.trialStart) return 0;
+  var end = state.license.trialStart + TRIAL_DAYS*86400000;
+  return Math.max(0, Math.ceil((end - Date.now())/86400000));
+}
+function trialMsLeft(){
+  if(!state.license.trialStart) return 0;
+  return Math.max(0, state.license.trialStart + TRIAL_DAYS*86400000 - Date.now());
+}
+function pad2(n){ return String(n).padStart(2,"0"); }
+function fmtCountdown(ms){
+  var s = Math.floor(ms/1000);
+  var d = Math.floor(s/86400), h = Math.floor(s%86400/3600),
+      m = Math.floor(s%3600/60), sec = s%60;
+  var hms = pad2(h)+":"+pad2(m)+":"+pad2(sec);
+  return d > 0 ? d+" 天 "+hms : hms;
+}
+var wasTrial = false;
+function renderCountdown(){
+  var el = document.getElementById("trialCountdown");
+  if(!el) return;
+  var ls = licenseState();
+  if(ls === "trial" && !wasTrial) wasTrial = true;
+  if(wasTrial && ls === "expired"){
+    wasTrial = false;
+    renderAll(); showSplash();
+    toast("⌛ 3 天試用已結束，資料都還保留著，輸入序號即可解鎖全部");
+    ls = licenseState();
+  }
+  var barCd = document.getElementById("trialBarCd");
+  if(ls === "full" || ls === "locked"){
+    el.classList.add("hidden");
+    return;
+  }
+  el.classList.remove("hidden");
+  var label = document.getElementById("cdLabel"),
+      time = document.getElementById("cdTime"),
+      sub = document.getElementById("cdSub"),
+      fill = document.getElementById("cdBarFill");
+  if(ls === "trial"){
+    var ms = trialMsLeft();
+    var end = new Date(state.license.trialStart + TRIAL_DAYS*86400000);
+    label.textContent = ms < 86400000 ? "⚠ 試用即將結束・倒數中" : "試用倒數提醒";
+    time.textContent = fmtCountdown(ms);
+    sub.textContent = "試用到 " + (end.getMonth()+1) + "/" + end.getDate() + " " +
+      pad2(end.getHours()) + ":" + pad2(end.getMinutes()) +
+      " 結束；到期後清單鎖定，但你的資料會保留，輸入序號即可解鎖。";
+    fill.style.width = Math.min(100, Math.max(0,
+      (1 - ms/(TRIAL_DAYS*86400000))*100)).toFixed(1) + "%";
+    el.classList.toggle("urgent", ms < 86400000);
+    if(barCd) barCd.textContent = "⏳ 試用倒數 " + fmtCountdown(ms) + "。";
+  }else if(ls === "expired"){
+    label.textContent = "⌛ 試用已結束";
+    time.textContent = "00:00:00";
+    sub.textContent = "3 天試用已到期，你的資料都還保留著。購買正式版輸入序號，立即解鎖完整清單與全部功能。";
+    fill.style.width = "100%";
+    el.classList.add("urgent");
+    if(barCd) barCd.textContent = "⌛ 試用已結束。";
+  }else{
+    label.textContent = "免費試用";
+    time.textContent = TRIAL_DAYS + " 天";
+    sub.textContent = "點「開始 3 天免費試用」後開始倒數，可檢視前 " + TRIAL_LIMIT +
+      " 檔並輸入現價看狀態；不想等倒數結束，正式版早鳥 NT$990 一次買斷。";
+    fill.style.width = "0%";
+    el.classList.remove("urgent");
+  }
+}
+/* 今日晨報摘要：依使用者清單與手動現價整理，非即時行情 */
+function renderMorningBrief(){
+  var body = document.getElementById("morningBody");
+  if(!body) return;
+  var now = new Date();
+  document.getElementById("briefDate").textContent =
+    now.getFullYear() + " 年 " + (now.getMonth()+1) + " 月 " + now.getDate() + " 日・" +
+    "週" + "日一二三四五六"[now.getDay()];
+  var stocks = state.stocks;
+  if(!stocks.length){
+    body.innerHTML = "<p class='brief-line'>清單目前是空的。" +
+      (isFull() ? "新增股票並輸入現價後，這裡會整理每日狀態摘要。"
+                : "開始試用可先看範例清單的晨報摘要長什麼樣子。") + "</p>";
+    return;
+  }
+  /* 試用版晨報只統計可見的前 3 檔，與比較表說法一致；正式版統計全清單 */
+  var scope = isFull() ? stocks : stocks.slice(0, TRIAL_LIMIT);
+  var counts = {in:0, near:0, stop:0, none:0};
+  scope.forEach(function(s){
+    var k = stockStatus(s).key;
+    if(counts[k] != null) counts[k]++;
+  });
+  var tw = scope.filter(function(s){ return s.market === "TW"; }).length;
+  var us = scope.length - tw;
+  var hasSample = stocks.some(function(s){ return s.sample; });
+  var line;
+  if(counts.stop > 0)
+    line = "有 <b>" + counts.stop + " 檔觸及設定警示線</b>，建議優先檢視原假設是否還成立；" +
+      (counts.in > 0 ? "另有 " + counts.in + " 檔進入設定目標區。" : "其餘維持觀察。");
+  else if(counts.in > 0)
+    line = "有 <b>" + counts.in + " 檔進入設定目標區</b>" +
+      (counts.near > 0 ? "、" + counts.near + " 檔接近設定價位" : "") +
+      "，可對照卡片上的自訂觸發條件確認。";
+  else if(counts.near > 0)
+    line = "有 <b>" + counts.near + " 檔接近設定價位</b>（目標區上緣 +3% 內），其餘尚未觸發，維持觀察即可。";
+  else
+    line = "目前沒有標的進入設定目標區或觸及警示線，維持觀察、不用急著動作。";
+  var items = isFull()
+    ? stocks.slice().sort(function(a,b){ return (b.confidence||0)-(a.confidence||0); }).slice(0,5)
+    : stocks.slice(0, TRIAL_LIMIT);
+  var listHtml = items.map(function(s){
+    var st = stockStatus(s);
+    return "<div class='brief-item'><span class='bcode'>" + esc(s.code) + "</span>" +
+      "<span class='bname'>" + esc(s.name) + "</span>" +
+      "<span class='tag'>" + (s.market === "US" ? "美股" : "台股") + "</span>" +
+      (s.sample ? "<span class='tag sample'>範例</span>" : "") +
+      "<span class='status st-" + st.key + "'>" + esc(st.label) + "</span>" +
+      "<span class='bconf'>信心 " + Math.max(0, Math.min(100, s.confidence||0)) + " / 100</span></div>";
+  }).join("");
+  if(!isFull() && stocks.length > TRIAL_LIMIT)
+    listHtml += "<div class='brief-item locked'>🔒 另有 " + (stocks.length - TRIAL_LIMIT) +
+      " 檔在正式版晨報一次看完（含全清單狀態統計與信心排序）</div>";
+  body.innerHTML =
+    "<p class='brief-line'>" + line + "</p>" +
+    "<div class='brief-stats'>" +
+      "<div class='brief-stat'><div class='k'>" + (isFull() ? "清單共" : "試用顯示") +
+        "</div><div class='v'>" + scope.length +
+        " 檔</div><div class='k'>台股 " + tw + "・美股 " + us + "</div></div>" +
+      "<div class='brief-stat'><div class='k'>進入設定目標區</div><div class='v up'>" + counts.in + "</div></div>" +
+      "<div class='brief-stat'><div class='k'>接近設定價位</div><div class='v' style='color:var(--amber2)'>" + counts.near + "</div></div>" +
+      "<div class='brief-stat'><div class='k'>觸及設定警示線</div><div class='v' style='color:#ffb59d'>" + counts.stop + "</div></div>" +
+      "<div class='brief-stat'><div class='k'>未輸入現價</div><div class='v flat'>" + counts.none + "</div></div>" +
+    "</div>" +
+    "<div class='brief-list'>" + listHtml + "</div>" +
+    (hasSample ? "<p class='brief-note'>目前含範例資料（非真實行情），正式版可清除範例、換成你自己的標的。</p>" : "");
+}
+function licenseState(){
+  if(state.license.mode === "full" && state.license.licenseType === "gumroad" &&
+     state.license.revalidateRequired) return "locked";
+  if(state.license.mode === "full" && state.license.licenseType === "gumroad") return "full";
+  if(state.license.mode === "trial" && trialDaysLeft() > 0) return "trial";
+  if(state.license.mode === "trial") return "expired";
+  return "none";
+}
+function isFull(){ return licenseState() === "full"; }
+
+/* ---------------- 通用 UI ---------------- */
+var toastTimer = null;
+function splashMsg(msg, kind){
+  var el = document.getElementById("splashMsg");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "splash-msg" + (kind ? " " + kind : "");
+}
+function toast(msg){
+  var splash = document.getElementById("splash");
+  if(splash && !splash.classList.contains("hidden"))
+    splashMsg(msg, /^✅/.test(msg) ? "ok" : /失敗|無法|未通過|請先|已達|超過|到期|尚未/.test(msg) ? "err" : "");
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function openModal(html){
+  var root = document.getElementById("modalRoot");
+  root.innerHTML = '<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  document.getElementById("overlay").addEventListener("mousedown", function(e){
+    if(e.target === this) closeModal();
+  });
+  var first = root.querySelector("input,select,textarea,button");
+  if(first) first.focus();
+}
+function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
+function confirmModal(title, body, okText, onOk){
+  openModal("<h2>"+esc(title)+"</h2><p class='sub'>"+esc(body)+"</p>"+
+    "<div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
+    "<button class='btn danger' id='mOk'>"+esc(okText)+"</button></div>");
+  document.getElementById("mCancel").onclick = closeModal;
+  document.getElementById("mOk").onclick = function(){ closeModal(); onOk(); };
+}
+function lockedModal(what){
+  openModal("<h2>🔒 "+esc(what)+"為正式版功能</h2>"+
+    "<p class='sub'>序號經 Gumroad 雲端驗證，同一序號最多啟用 "+gumroadConfig().softActivationLimit+" 次（軟性控管、非硬性裝置綁定）。試用版可檢視前 "+TRIAL_LIMIT+" 檔並輸入現價看設定價位狀態。輸入序號即可解鎖完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份。</p>"+
+    "<div class='serial-row'><input type='text' id='mSerial' placeholder='輸入 Gumroad 序號' autocomplete='off'>"+
+    "<button class='btn primary' id='mActivate'>啟用序號</button></div>"+
+    (gumroadConfig().purchaseUrl ? "<p style='margin-top:14px'><a class='btn' target='_blank' rel='noopener' href='"+esc(gumroadConfig().purchaseUrl)+"'>前往 Gumroad 購買正式版序號</a></p>"
+      : "<p class='sub' style='margin-top:14px'>購買連結尚未設定（Gumroad 上架後填入）。</p>")+
+    "<div class='actions'><button class='btn ghost' id='mClose'>稍後再說</button></div>");
+  document.getElementById("mClose").onclick = closeModal;
+  document.getElementById("mActivate").onclick = function(){
+    activateSerial(document.getElementById("mSerial").value).then(function(ok){ if(ok) closeModal(); });
+  };
+}
+function requireFull(what){
+  if(isFull()) return true;
+  lockedModal(what || "此功能");
+  return false;
+}
+function gumroadConfig(){
+  var s = state.settings || {};
+  /* 舊版曾誤導填入 permalink「soogge」作 product_id，License API 會拒絕；
+     本機若存有此覆寫值，一律忽略並改用內建商品唯一 ID。 */
+  var overrideId = String(s.gumroadProductId || "").trim();
+  if(overrideId === "soogge") overrideId = "";
+  return {
+    productId:String(overrideId || GUMROAD_CONFIG.productId || "").trim(),
+    purchaseUrl:String(s.purchaseUrl || GUMROAD_CONFIG.purchaseUrl || "").trim(),
+    newsletterUrl:String(s.newsletterUrl || GUMROAD_CONFIG.newsletterUrl || "").trim(),
+    softActivationLimit:GUMROAD_CONFIG.softActivationLimit || 2,
+    offlineGraceDays:GUMROAD_CONFIG.offlineGraceDays || 7
+  };
+}
+function deviceInstanceName(){
+  if(!state.deviceName){ state.deviceName = "裝置-" + uid().slice(0,8); save(); }
+  return state.deviceName;
+}
+function setActivateBusy(busy){
+  if(busy) splashMsg("正在連線 Gumroad 驗證序號，請稍候…");
+  ["btnActivate","btnActivate2","mActivate"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){ el.disabled = busy; el.textContent = busy ? "驗證中…" : "啟用序號"; }
+  });
+}
+/* Gumroad License API：POST /v2/licenses/verify（form 參數）。
+   increment=true 只在首次啟用計次；定期驗證一律 false，避免灌水。
+   Gumroad 官方 API 回傳 Access-Control-Allow-Origin: *，瀏覽器可直接跨域呼叫；
+   但線上預覽／App 內嵌環境可能以 CSP 封鎖外部 fetch，故依序嘗試：
+   兩個官方端點（api.gumroad.com、gumroad.com/api）→ XMLHttpRequest 備援 → 自動重試一輪，
+   並把失敗原因明確顯示給使用者。 */
+var GUMROAD_ENDPOINTS = [
+  "https://api.gumroad.com/v2/licenses/verify",
+  "https://gumroad.com/api/v2/licenses/verify"
+];
+function gumroadFetchPost(url, bodyStr){
+  var opts = {
+    method:"POST", mode:"cors", credentials:"omit", cache:"no-store",
+    headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+    body:bodyStr
+  };
+  var timer = null;
+  if(typeof AbortController !== "undefined"){
+    var ctrl = new AbortController();
+    opts.signal = ctrl.signal;
+    timer = setTimeout(function(){ ctrl.abort(); }, 12000);
+  }
+  return fetch(url, opts).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      return { status:res.status, data:data || {} };
+    });
+  }, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function gumroadXhrPost(url, bodyStr){
+  return new Promise(function(resolve, reject){
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.timeout = 12000;
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.onload = function(){
+      var data = {};
+      try{ data = JSON.parse(xhr.responseText || "{}"); }catch(e){}
+      resolve({ status:xhr.status, data:data });
+    };
+    xhr.onerror = function(){ reject(new Error("XHR network error")); };
+    xhr.ontimeout = function(){ reject(new Error("XHR timeout")); };
+    xhr.send(bodyStr);
+  });
+}
+function gumroadVerifyOnce(key, increment){
+  var body = new URLSearchParams();
+  body.set("product_id", gumroadConfig().productId);
+  body.set("license_key", key);
+  body.set("increment_uses_count", increment ? "true" : "false");
+  var bodyStr = body.toString();
+  var chain = Promise.reject(new Error("start"));
+  GUMROAD_ENDPOINTS.forEach(function(url){
+    chain = chain.catch(function(){ return gumroadFetchPost(url, bodyStr); });
+  });
+  chain = chain.catch(function(){ return gumroadXhrPost(GUMROAD_ENDPOINTS[0], bodyStr); });
+  return chain;
+}
+function gumroadVerify(key, increment){
+  return gumroadVerifyOnce(key, increment).catch(function(err){
+    /* increment=true 不自動重送，避免回應遺失時重複計次；由呼叫端做 uses 復原檢查 */
+    if(increment) throw err;
+    return new Promise(function(r){ setTimeout(r, 900); })
+      .then(function(){ return gumroadVerifyOnce(key, increment); });
+  });
+}
+function gumroadErrorText(err){
+  var detail = err && err.name ? err.name + (err.message ? ": " + err.message : "") : "";
+  if(typeof navigator !== "undefined" && navigator.onLine === false)
+    return "目前裝置離線，無法連線 Gumroad 驗證。請連上網路後再按一次「啟用序號」（預檢失敗不會消耗啟用次數）。";
+  if(err && (err.name === "AbortError" || /timeout/i.test(err.message || "")))
+    return "連線 Gumroad 驗證逾時（12 秒無回應）。請換個網路或稍後再按一次「啟用序號」重試，預檢失敗不會消耗啟用次數。";
+  return "連線被目前開啟環境封鎖，無法連到 Gumroad 驗證伺服器" +
+    (detail ? "（" + detail + "）" : "") +
+    "。Gumroad 伺服器本身支援瀏覽器跨域驗證，常見原因是線上預覽／App 內嵌畫面封鎖外部連線。" +
+    "解法：改用下載的單機版 HTML 檔案，以 Safari 或 Chrome 開啟後再貼序號啟用；" +
+    "或換網路、關閉 VPN／廣告阻擋後重試。預檢階段失敗不會消耗啟用次數，可放心重試。";
+}
+/* Gumroad 對退款／退單／爭議訂單仍可能回 success:true，須自行檢查 purchase。 */
+function gumroadPurchaseProblem(purchase){
+  if(!purchase) return null;
+  if(purchase.refunded) return "此序號的訂單已退款，授權已失效";
+  if(purchase.chargebacked) return "此序號的訂單已退單（chargeback），授權已失效";
+  if(purchase.disputed) return "此序號的訂單爭議處理中，授權暫時失效，請聯絡賣家";
+  if(purchase.subscription_ended_at) return "此序號的訂閱已結束，授權已失效";
+  return null;
+}
+function gumroadAllowedUses(purchase, cfg){
+  var seats = 1;
+  if(purchase && purchase.is_multiseat_license && purchase.quantity > 0)
+    seats = purchase.quantity;
+  return cfg.softActivationLimit * seats;
+}
+function finishActivation(key, uses, allowed){
+  state.license = { mode:"full", trialStart:state.license.trialStart || null,
+    serial:key, activatedAt:Date.now(), licenseType:"gumroad",
+    instanceId:null, instanceName:deviceInstanceName(),
+    lastValidatedAt:Date.now(), uses:uses,
+    activationLimit:allowed, activationUsage:uses, revalidateRequired:false };
+  save(); renderAll(); hideSplash();
+  toast("✅ Gumroad 序號啟用成功（啟用次數 " + uses + "／軟性上限 " + allowed + "）");
+  return true;
+}
+function activateSerial(raw){
+  /* 正規化：去掉貼上時夾帶的空白並轉大寫，避免格式小差異造成驗證失敗 */
+  var key = String(raw || "").replace(/\s+/g, "").toUpperCase();
+  if(!key){ toast("請先輸入授權序號"); return Promise.resolve(false); }
+  var cfg = gumroadConfig();
+  /* 本裝置已啟用同一組 Gumroad 序號：只重新驗證，不再計次 */
+  if(state.license.mode === "full" && state.license.licenseType === "gumroad" &&
+     state.license.serial === key)
+    return validateCloudLicense(true);
+  if(!cfg.productId){
+    toast("Gumroad product_id 尚未設定，雲端序號暫時無法驗證，請聯絡賣家（賣家：於「設定與備份」或程式常數 GUMROAD_CONFIG 填入）");
+    return Promise.resolve(false);
+  }
+  setActivateBusy(true);
+  var preUses = null, claimAttempted = false;
+  /* 先以 increment=false 預檢（退款／超限不燒次數），通過才以 true 正式計次啟用 */
+  return gumroadVerify(key, false)
+  .then(function(pre){
+    if(pre.status === 429 || pre.status >= 500) throw new Error("gumroad-unavailable");
+    var data = pre.data;
+    if(!data.success){
+      toast("啟用失敗：序號不存在或不屬於本產品，請確認序號是否完整複製");
+      return false;
+    }
+    var problem = gumroadPurchaseProblem(data.purchase);
+    if(problem){ toast("啟用失敗：" + problem); return false; }
+    var allowed = gumroadAllowedUses(data.purchase, cfg);
+    var uses = (typeof data.uses === "number") ? data.uses : 0;
+    if(uses >= allowed){
+      toast("啟用次數已達軟性上限（已啟用 " + uses + " 次／上限 " + allowed +
+            " 次），請聯絡賣家在 Gumroad 後台重置 uses 後再試");
+      return false;
+    }
+    preUses = uses;
+    claimAttempted = true;
+    return gumroadVerify(key, true).then(function(claim){
+      if(claim.status === 429 || claim.status >= 500) throw new Error("gumroad-unavailable");
+      var d2 = claim.data;
+      if(!d2.success){
+        toast("啟用失敗：序號不存在或不屬於本產品，請確認序號是否完整複製");
+        return false;
+      }
+      var problem2 = gumroadPurchaseProblem(d2.purchase);
+      if(problem2){ toast("啟用失敗：" + problem2); return false; }
+      var allowed2 = gumroadAllowedUses(d2.purchase, cfg);
+      var uses2 = (typeof d2.uses === "number") ? d2.uses : uses + 1;
+      if(uses2 > allowed2){
+        toast("啟用次數已超過軟性上限（已啟用 " + uses2 + " 次／上限 " + allowed2 +
+              " 次），請聯絡賣家在 Gumroad 後台重置 uses 後再試");
+        return false;
+      }
+      return finishActivation(key, uses2, allowed2);
+    });
+  })
+  .catch(function(err){
+    if(err && err.message === "gumroad-unavailable"){
+      toast("Gumroad 驗證伺服器暫時忙碌（限流或維護），請稍後再按一次「啟用序號」重試，預檢失敗不會消耗啟用次數。");
+      return false;
+    }
+    if(claimAttempted && preUses != null){
+      /* 計次請求可能已到達 Gumroad 但回應遺失：以 increment=false 復原檢查，
+         uses 剛好 +1 即視為啟用成功，避免重複計次燒掉次數。 */
+      return gumroadVerify(key, false).then(function(re){
+        var d = re.data;
+        if(d.success && !gumroadPurchaseProblem(d.purchase) &&
+           typeof d.uses === "number" && d.uses === preUses + 1)
+          return finishActivation(key, d.uses, gumroadAllowedUses(d.purchase, cfg));
+        toast("啟用連線失敗：" + gumroadErrorText(err));
+        return false;
+      }).catch(function(){
+        toast("啟用連線失敗：" + gumroadErrorText(err));
+        return false;
+      });
+    }
+    toast("啟用連線失敗：" + gumroadErrorText(err));
+    return false;
+  })
+  .then(function(ok){ setActivateBusy(false); return ok; });
+}
+function validateCloudLicense(manual){
+  if(state.license.licenseType !== "gumroad" || state.license.mode !== "full"){
+    if(manual) toast("目前不是 Gumroad 雲端序號授權，無需連網驗證");
+    return Promise.resolve(false);
+  }
+  var cfg = gumroadConfig();
+  function unavailable(msg){
+    var last = state.license.lastValidatedAt || state.license.activatedAt || 0;
+    if(Date.now() - last <= cfg.offlineGraceDays * 86400000){
+      if(state.license.revalidateRequired){
+        state.license.revalidateRequired = false; save(); renderAll();
+      }
+      if(manual) toast(msg + "：離線寬限 " + cfg.offlineGraceDays + " 天內可繼續使用");
+      return true;
+    }
+    state.license.revalidateRequired = true;
+    save(); renderAll(); showSplash();
+    toast("離線寬限 " + cfg.offlineGraceDays + " 天已到期，請連網後重新驗證序號");
+    return false;
+  }
+  if(!cfg.productId)
+    return Promise.resolve(unavailable("Gumroad product_id 尚未設定，暫時無法連網驗證"));
+  /* 定期驗證一律 increment_uses_count=false，不增加啟用次數 */
+  return gumroadVerify(state.license.serial, false)
+  .then(function(r){
+    if(r.status === 429 || r.status >= 500)
+      return unavailable("Gumroad 驗證伺服器暫時無法回應");
+    var data = r.data;
+    var problem = data.success ? gumroadPurchaseProblem(data.purchase) : null;
+    if(data.success && !problem){
+      var allowed = gumroadAllowedUses(data.purchase, cfg);
+      var uses = (typeof data.uses === "number") ? data.uses : state.license.uses;
+      state.license.lastValidatedAt = Date.now();
+      state.license.revalidateRequired = false;
+      state.license.uses = uses;
+      state.license.activationUsage = uses;
+      state.license.activationLimit = allowed;
+      save(); renderAll();
+      if(manual) toast(uses != null && uses > allowed
+        ? "✅ Gumroad 驗證通過，但啟用次數 " + uses + " 已超過軟性上限 " + allowed +
+          "，如非本人裝置請聯絡賣家"
+        : "✅ Gumroad 序號驗證通過（啟用次數 " + (uses == null ? "—" : uses) +
+          "／軟性上限 " + allowed + "）");
+      return true;
+    }
+    state.license.mode = null;
+    state.license.revalidateRequired = false;
+    save(); renderAll(); showSplash();
+    toast("序號驗證未通過：" + (problem || "序號不存在、已被停用或不屬於本產品"));
+    return false;
+  })
+  .catch(function(err){
+    return unavailable(typeof navigator !== "undefined" && navigator.onLine === false
+      ? "目前裝置離線" : "連線被目前開啟環境封鎖，無法連到 Gumroad（" +
+        (err && err.name ? err.name : "network error") + "）");
+  });
+}
+function deactivateLicense(){
+  var lic = state.license;
+  if(lic.mode !== "full"){ toast("目前沒有已啟用的授權"); return; }
+  confirmModal("移除本裝置授權？",
+    lic.licenseType === "gumroad"
+      ? "Gumroad 沒有解除啟用或退回啟用次數的 API：此操作只移除本裝置的授權狀態，不會退回 uses 啟用次數。之後重新啟用（本裝置或其他裝置）會再計次，超過軟性上限請聯絡賣家在 Gumroad 後台重置 uses。你的資料會保留。"
+      : "將移除本裝置的授權狀態，資料保留。",
+    "移除授權", function(){
+      state.license = { mode:null, trialStart:null, serial:null, activatedAt:null,
+        licenseType:null, instanceId:null, instanceName:null, lastValidatedAt:null,
+        uses:null, activationLimit:2, activationUsage:null, revalidateRequired:false };
+      save(); renderAll(); showSplash();
+      toast("已移除本裝置授權");
+    });
+}
+function downloadFile(name, content, type){
+  var blob = new Blob([content], {type:type || "text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+/* ---------------- 啟動畫面 ---------------- */
+function showSplash(){
+  var ls = licenseState();
+  var status = document.getElementById("splashStatus");
+  var trialBtn = document.getElementById("btnTrial");
+  if(ls === "full"){
+    status.className = "note blue";
+    status.innerHTML = "✅ 已啟用正式版（序號 "+esc(state.license.serial||"")+"），全部功能解鎖。";
+    trialBtn.textContent = "進入觀察清單";
+  }else if(ls === "trial"){
+    status.className = "note blue";
+    status.innerHTML = "⏳ 試用進行中：剩餘 <b>"+trialDaysLeft()+" 天</b>，可檢視前 "+TRIAL_LIMIT+" 檔。輸入序號可立即解鎖全部。";
+    trialBtn.textContent = "繼續試用（剩 "+trialDaysLeft()+" 天）";
+  }else if(ls === "locked"){
+    status.className = "note";
+    status.innerHTML = "🔐 離線寬限 7 天已到期，請連網後重新驗證序號即可繼續使用，資料都還保留著。";
+    trialBtn.textContent = "連網重新驗證序號";
+  }else if(ls === "expired"){
+    status.className = "note";
+    status.innerHTML = "⌛ 3 天試用已結束，你的資料都還保留著。輸入序號即可解鎖全部功能。";
+    trialBtn.textContent = "試用已結束";
+    trialBtn.disabled = true;
+  }else{
+    status.className = "hidden"; status.innerHTML = "";
+    trialBtn.textContent = "開始 3 天免費試用";
+    trialBtn.disabled = false;
+  }
+  if(ls !== "expired") trialBtn.disabled = false;
+  var buy = document.getElementById("btnBuy"), news = document.getElementById("btnNewsletter");
+  var cfg = gumroadConfig();
+  buy.textContent = cfg.purchaseUrl ? "購買正式版序號（Gumroad）"
+                                    : "購買連結尚未設定（Gumroad 上架後填入）";
+  news.textContent = cfg.newsletterUrl ? "訂閱電子報（免費）" : "電子報連結尚未設定";
+  var note = document.getElementById("splashLicenseNote");
+  if(note){
+    var missing = [];
+    if(!cfg.productId) missing.push("Gumroad product_id");
+    if(!cfg.purchaseUrl) missing.push("購買連結");
+    note.innerHTML = "序號透過 <b>Gumroad</b> 雲端驗證啟用，首次啟用需連網，啟用後離線寬限 " +
+      cfg.offlineGraceDays + " 天。Gumroad 無內建裝置上限，本軟體以啟用次數（uses）做軟性控管：同一序號最多啟用 " +
+      cfg.softActivationLimit + " 次（重裝或換瀏覽器也會計次），超過請聯絡賣家重置；這是軟性控管、非硬性裝置綁定。" +
+      (missing.length ? "<br><b>尚未設定：" + missing.join("、") +
+        "</b>，賣家建商品後於「設定與備份」或程式常數 GUMROAD_CONFIG 填入；填入前雲端序號與購買按鈕無法使用。" : "");
+  }
+  if(!storageOK){
+    var hint = document.getElementById("previewHint");
+    if(hint) hint.classList.remove("hidden");
+  }
+  var compare = document.getElementById("comparePromo");
+  if(compare) compare.classList.toggle("hidden", ls === "full");
+  renderCountdown();
+  renderMorningBrief();
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("splash").classList.remove("hidden");
+  window.scrollTo({top:0});
+}
+function hideSplash(){
+  document.getElementById("splash").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+}
+
+/* ---------------- 觀察清單 ---------------- */
+var ui = { tab:"watch", market:"TW" };
+function stockStatus(s){
+  var p = num(s.currentPrice);
+  if(p == null) return {key:"none", label:"未輸入現價"};
+  if(s.stopLoss != null && p <= s.stopLoss) return {key:"stop", label:"⚠ 觸及設定警示線"};
+  if(s.buyLow != null && s.buyHigh != null){
+    if(p >= s.buyLow && p <= s.buyHigh) return {key:"in", label:"● 進入設定目標區"};
+    if(p < s.buyLow) return {key:"below", label:"低於設定目標區"};
+    if(p <= s.buyHigh * 1.03) return {key:"near", label:"接近設定價位"};
+    return {key:"high", label:"高於設定價位"};
+  }
+  return {key:"none", label:"未設定目標價位"};
+}
+function visibleStocks(){
+  var list = state.stocks.slice();
+  if(!isFull()) list = list.slice(0, TRIAL_LIMIT);
+  list = list.filter(function(s){ return s.market === ui.market; });
+  if(isFull()){
+    var q = document.getElementById("searchBox").value.trim().toLowerCase();
+    var sf = document.getElementById("styleFilter").value;
+    var stf = document.getElementById("statusFilter").value;
+    var sort = document.getElementById("sortSel").value;
+    if(q) list = list.filter(function(s){
+      return (s.code+" "+s.name).toLowerCase().indexOf(q) >= 0; });
+    if(sf) list = list.filter(function(s){ return s.style === sf; });
+    if(stf) list = list.filter(function(s){ return stockStatus(s).key === stf; });
+    if(sort === "conf") list.sort(function(a,b){ return (b.confidence||0)-(a.confidence||0); });
+    else if(sort === "code") list.sort(function(a,b){ return String(a.code).localeCompare(String(b.code)); });
+    else if(sort === "dist") list.sort(function(a,b){
+      function d(s){ var p=num(s.currentPrice);
+        return (p==null||!s.buyHigh) ? 1e9 : Math.abs(p-s.buyHigh)/s.buyHigh; }
+      return d(a)-d(b);
+    });
+  }
+  return list;
+}
+function renderWatchStats(){
+  var tw = state.stocks.filter(function(s){return s.market==="TW";}).length;
+  var us = state.stocks.filter(function(s){return s.market==="US";}).length;
+  var counts = {in:0,near:0,stop:0};
+  state.stocks.forEach(function(s){ var k = stockStatus(s).key; if(counts[k]!=null) counts[k]++; });
+  document.getElementById("watchStats").innerHTML =
+    stat("台股觀察", tw+" 檔", isFull()?"":"試用版顯示前 "+TRIAL_LIMIT+" 檔") +
+    stat("美股觀察", us+" 檔", "") +
+    stat("進入設定目標區", counts.in+" 檔", "依手動現價判斷") +
+    stat("接近設定價位", counts.near+" 檔", "設定價位上緣 +3% 內") +
+    stat("觸及設定警示線", counts.stop+" 檔", "請檢視原假設");
+}
+function stat(k,v,d){
+  return "<div class='stat'><div class='k'>"+esc(k)+"</div><div class='v'>"+esc(v)+"</div>"+
+    (d?"<div class='d'>"+esc(d)+"</div>":"")+"</div>";
+}
+function rangeText(lo,hi){
+  if(lo==null && hi==null) return "—";
+  return fmt(lo)+" – "+fmt(hi);
+}
+function renderStocks(){
+  renderWatchStats();
+  var grid = document.getElementById("stockGrid");
+  var trialBar = document.getElementById("trialBar");
+  if(!isFull()){
+    trialBar.classList.remove("hidden");
+    trialBar.innerHTML = "🔒 試用版：顯示前 "+TRIAL_LIMIT+" 檔（共 "+state.stocks.length+" 檔），可輸入現價看設定價位狀態。"+
+      "<b id='trialBarCd'></b>"+
+      "完整清單、新增編輯、篩選搜尋、交易日誌、CSV 與備份需序號解鎖。"+
+      " <button class='btn small primary' id='trialUnlock' style='margin-left:6px'>輸入序號解鎖</button>"+
+      " <button class='btn small' id='trialBuy' style='margin-left:6px'>購買正式版・早鳥 NT$990</button>";
+    document.getElementById("trialUnlock").onclick = function(){ lockedModal("完整功能"); };
+    document.getElementById("trialBuy").onclick = openPurchase;
+    renderCountdown();
+  }else trialBar.classList.add("hidden");
+
+  var list = visibleStocks();
+  if(!list.length){
+    grid.innerHTML = "<div class='empty' style='grid-column:1/-1'><div class='big'>🗂</div>"+
+      (state.stocks.length ? "這個市場目前沒有可顯示的股票（試用版僅顯示前 "+TRIAL_LIMIT+" 檔，或篩選條件無結果）。"
+                           : "觀察清單是空的，點「＋ 新增股票」開始建立。")+"</div>";
+    return;
+  }
+  grid.innerHTML = list.map(function(s){
+    var st = stockStatus(s);
+    var p = num(s.currentPrice);
+    var chgPct = (p!=null && s.refPrice) ? (p - s.refPrice)/s.refPrice*100 : null;
+    var dist = (p!=null && s.buyHigh) ? (p - s.buyHigh)/s.buyHigh*100 : null;
+    var conf = Math.max(0, Math.min(100, s.confidence||0));
+    return "<article class='card' data-id='"+s.id+"'>"+
+      "<div class='head'><div><span class='code'>"+esc(s.code)+"</span> "+
+        "<span class='name'>"+esc(s.name)+"</span><div style='margin-top:5px;display:flex;gap:6px;flex-wrap:wrap'>"+
+        "<span class='tag style'>"+esc(s.style||"未分類")+"</span>"+
+        "<span class='tag'>"+(s.market==="US"?"美股 USD":"台股 TWD")+"</span>"+
+        (s.sample?"<span class='tag sample'>範例資料・非行情</span>":"")+
+        "</div></div>"+
+        "<span class='status st-"+st.key+"'>"+esc(st.label)+"</span></div>"+
+      "<div class='price-row'><label for='px-"+s.id+"'>現價（手動）</label>"+
+        "<input id='px-"+s.id+"' type='number' step='any' inputmode='decimal' data-price='"+s.id+"' "+
+        "value='"+(p==null?"":p)+"' placeholder='輸入現價' aria-label='"+esc(s.code)+" 現價'>"+
+        (chgPct!=null ? "<span class='chg "+cls(chgPct)+"'>"+fmtSigned(chgPct)+"%</span>" : "")+
+      "</div>"+
+      "<div class='kv'>"+
+        "<span class='k'>參考價</span><span class='v'>"+fmt(s.refPrice)+"</span>"+
+        "<span class='k'>觀察區間</span><span class='v'>"+rangeText(s.watchLow,s.watchHigh)+"</span>"+
+        "<span class='k'>設定目標區</span><span class='v'>"+rangeText(s.buyLow,s.buyHigh)+"</span>"+
+        "<span class='k'>設定警示線</span><span class='v'>"+fmt(s.stopLoss)+"</span>"+
+        "<span class='k'>距設定價位上緣</span><span class='v "+(dist==null?"":cls(dist))+"'>"+
+          (dist==null?"—":fmtSigned(dist)+"%")+"</span>"+
+        "<span class='k'>自訂觸發條件</span><span class='v' style='font-weight:400'>"+esc(s.trigger||"—")+"</span>"+
+      "</div>"+
+      "<div class='conf'><span>技術信心</span><span class='bar'><i style='width:"+conf+"%'></i></span>"+
+        "<b style='color:var(--text)'>"+conf+"</b><span>/ 100</span></div>"+
+      (s.reason?"<div class='why'><b>理由：</b>"+esc(s.reason)+"</div>":"")+
+      (s.risk?"<div class='risk'><b>風險：</b>"+esc(s.risk)+"</div>":"")+
+      "<div class='foot'>"+
+        "<button class='btn small' data-edit='"+s.id+"'>編輯"+(isFull()?"":" 🔒")+"</button>"+
+        "<button class='btn small danger' data-del='"+s.id+"'>刪除"+(isFull()?"":" 🔒")+"</button>"+
+      "</div></article>";
+  }).join("");
+
+  grid.querySelectorAll("[data-price]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var s = state.stocks.find(function(x){ return x.id === inp.dataset.price; });
+      if(!s) return;
+      s.currentPrice = num(inp.value);
+      save(); renderStocks();
+      toast(s.code+" 現價已更新："+stockStatus(s).label.replace(/^[●⚠]\s*/,""));
+    });
+  });
+  grid.querySelectorAll("[data-edit]").forEach(function(b){
+    b.onclick = function(){ if(requireFull("編輯股票")) stockForm(b.dataset.edit); };
+  });
+  grid.querySelectorAll("[data-del]").forEach(function(b){
+    b.onclick = function(){
+      if(!requireFull("刪除股票")) return;
+      var s = state.stocks.find(function(x){ return x.id === b.dataset.del; });
+      confirmModal("刪除 "+(s?s.code:"")+"？","此股票會從觀察清單移除，無法復原（交易日誌不受影響）。","刪除",function(){
+        state.stocks = state.stocks.filter(function(x){ return x.id !== b.dataset.del; });
+        save(); renderAll(); toast("已刪除");
+      });
+    };
+  });
+}
+function field(label, id, value, attrs, hint){
+  return "<div class='field'><label for='"+id+"'>"+esc(label)+"</label>"+
+    "<input id='"+id+"' value='"+esc(value==null?"":value)+"' "+(attrs||"")+">"+
+    (hint?"<div class='hint'>"+esc(hint)+"</div>":"")+"</div>";
+}
+function stockForm(id){
+  var s = id ? state.stocks.find(function(x){ return x.id===id; }) : null;
+  var v = s || {market:ui.market,style:"穩健",confidence:60};
+  openModal("<h2>"+(s?"編輯股票":"新增股票")+"</h2><p class='sub'>區間與信心分數為你自己的整理，軟體不提供投資建議。</p>"+
+    "<div class='form-grid'>"+
+    "<div class='field'><label for='fMarket'>市場</label><select id='fMarket'>"+
+      "<option value='TW'"+(v.market==="TW"?" selected":"")+">台股（TWD）</option>"+
+      "<option value='US'"+(v.market==="US"?" selected":"")+">美股（USD）</option></select></div>"+
+    field("代碼 *","fCode",v.code,"type='text' placeholder='例：2330 / AAPL'")+
+    field("名稱","fName",v.name,"type='text'")+
+    "<div class='field'><label for='fStyle'>選股風格</label><select id='fStyle'>"+
+      STYLES.map(function(x){ return "<option"+(x===v.style?" selected":"")+">"+x+"</option>"; }).join("")+
+      "</select></div>"+
+    field("參考價","fRef",v.refPrice,"type='number' step='any' inputmode='decimal'")+
+    field("現價（手動輸入）","fCur",v.currentPrice,"type='number' step='any' inputmode='decimal'")+
+    field("觀察區間下緣","fWatchLow",v.watchLow,"type='number' step='any'")+
+    field("觀察區間上緣","fWatchHigh",v.watchHigh,"type='number' step='any'")+
+    field("設定目標區下緣","fBuyLow",v.buyLow,"type='number' step='any'")+
+    field("設定目標區上緣","fBuyHigh",v.buyHigh,"type='number' step='any'")+
+    field("設定警示線","fStop",v.stopLoss,"type='number' step='any'")+
+    field("技術信心分數（0–100）","fConf",v.confidence,"type='number' min='0' max='100'","非回測勝率，僅為你的主觀評分整理")+
+    "<div class='field full'><label for='fTrigger'>自訂觸發條件</label><input id='fTrigger' type='text' value='"+esc(v.trigger||"")+"' placeholder='例：站回 5 日線且量增'></div>"+
+    "<div class='field full'><label for='fReason'>理由</label><textarea id='fReason' rows='2'>"+esc(v.reason||"")+"</textarea></div>"+
+    "<div class='field full'><label for='fRisk'>風險</label><textarea id='fRisk' rows='2'>"+esc(v.risk||"")+"</textarea></div>"+
+    "</div><div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
+    "<button class='btn primary' id='mSave'>儲存</button></div>");
+  document.getElementById("mCancel").onclick = closeModal;
+  document.getElementById("mSave").onclick = function(){
+    function g(i){ return document.getElementById(i).value.trim(); }
+    function gn(i){ return num(document.getElementById(i).value); }
+    var code = g("fCode").toUpperCase();
+    if(!code){ toast("請輸入股票代碼"); return; }
+    var data = {
+      market:g("fMarket"), code:code, name:g("fName"), style:g("fStyle"),
+      refPrice:gn("fRef"), currentPrice:gn("fCur"),
+      watchLow:gn("fWatchLow"), watchHigh:gn("fWatchHigh"),
+      buyLow:gn("fBuyLow"), buyHigh:gn("fBuyHigh"), stopLoss:gn("fStop"),
+      confidence:Math.max(0,Math.min(100, gn("fConf")||0)),
+      trigger:g("fTrigger"), reason:g("fReason"), risk:g("fRisk")
+    };
+    if(data.buyLow!=null && data.buyHigh!=null && data.buyLow>data.buyHigh){
+      toast("設定目標區下緣不可大於上緣"); return;
+    }
+    if(s){ Object.assign(s, data); delete s.sample; }
+    else state.stocks.push(Object.assign({id:uid()}, data));
+    ui.market = data.market;
+    save(); closeModal(); renderAll();
+    toast(s ? "已更新 "+code : "已新增 "+code);
+  };
+}
+
+/* ---------------- 交易日誌 ---------------- */
+function computeJournal(){
+  var sorted = state.trades.slice().sort(function(a,b){
+    return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var pos = {};      /* key market:code -> {market,code,name,qty,cost,realized} */
+  var sellResults = {TW:{wins:0,total:0}, US:{wins:0,total:0}};
+  var realizedByTrade = {};
+  sorted.forEach(function(t){
+    var key = t.market+":"+t.code;
+    if(!pos[key]) pos[key] = {market:t.market,code:t.code,name:t.name||"",qty:0,cost:0,realized:0};
+    var p = pos[key];
+    if(t.name) p.name = t.name;
+    var qty = num(t.qty)||0, price = num(t.price)||0, fee = num(t.fee)||0;
+    if(t.side === "buy"){
+      p.qty += qty; p.cost += qty*price + fee;
+    }else{
+      var sellQty = Math.min(qty, p.qty);
+      var avg = p.qty > 0 ? p.cost/p.qty : 0;
+      var realized = (price - avg)*sellQty - fee;
+      realizedByTrade[t.id] = realized;
+      p.realized += realized;
+      p.cost -= avg*sellQty;
+      p.qty -= sellQty;
+      if(p.qty <= 0.000001){ p.qty = 0; p.cost = 0; }
+      sellResults[t.market].total++;
+      if(realized > 0) sellResults[t.market].wins++;
+    }
+  });
+  return {positions:Object.values(pos), sellResults:sellResults, realizedByTrade:realizedByTrade};
+}
+function positionPrice(p){
+  var key = p.market+":"+p.code;
+  if(state.manualPrices[key] != null) return num(state.manualPrices[key]);
+  var s = state.stocks.find(function(x){ return x.market===p.market && x.code===p.code; });
+  return s ? num(s.currentPrice) : null;
+}
+function renderJournal(){
+  var j = computeJournal();
+  var summary = {TW:{realized:0,unrealized:0,cost:0}, US:{realized:0,unrealized:0,cost:0}};
+  j.positions.forEach(function(p){
+    summary[p.market].realized += p.realized;
+    if(p.qty > 0){
+      summary[p.market].cost += p.cost;
+      var px = positionPrice(p);
+      if(px != null) summary[p.market].unrealized += px*p.qty - p.cost;
+    }
+  });
+  function winText(m){
+    var r = j.sellResults[m];
+    return r.total ? Math.round(r.wins/r.total*100)+"%（"+r.wins+"/"+r.total+" 次賣出獲利）" : "尚無賣出紀錄";
+  }
+  document.getElementById("journalStats").innerHTML =
+    "<div class='stat'><div class='k'>台股已實現損益</div><div class='v "+cls(summary.TW.realized)+"'>"+money("TW",summary.TW.realized)+"</div><div class='d'>勝率 "+winText("TW")+"</div></div>"+
+    "<div class='stat'><div class='k'>台股未實現損益</div><div class='v "+cls(summary.TW.unrealized)+"'>"+money("TW",summary.TW.unrealized)+"</div><div class='d'>持倉成本 "+money("TW",summary.TW.cost).replace("+","")+"</div></div>"+
+    "<div class='stat'><div class='k'>美股已實現損益</div><div class='v "+cls(summary.US.realized)+"'>"+money("US",summary.US.realized)+"</div><div class='d'>勝率 "+winText("US")+"</div></div>"+
+    "<div class='stat'><div class='k'>美股未實現損益</div><div class='v "+cls(summary.US.unrealized)+"'>"+money("US",summary.US.unrealized)+"</div><div class='d'>持倉成本 "+money("US",summary.US.cost).replace("+","")+"</div></div>";
+
+  var held = j.positions.filter(function(p){ return p.qty > 0; });
+  var posGrid = document.getElementById("posGrid");
+  if(!held.length){
+    posGrid.innerHTML = "<div class='empty' style='grid-column:1/-1'>目前沒有持倉。新增買進紀錄後，這裡會顯示平均成本與未實現損益。</div>";
+  }else{
+    posGrid.innerHTML = held.map(function(p){
+      var avg = p.qty ? p.cost/p.qty : 0;
+      var px = positionPrice(p);
+      var un = px!=null ? px*p.qty - p.cost : null;
+      var unPct = (un!=null && p.cost) ? un/p.cost*100 : null;
+      var key = p.market+":"+p.code;
+      return "<article class='card'><div class='head'><div><span class='code'>"+esc(p.code)+"</span> "+
+        "<span class='name'>"+esc(p.name)+"</span><div style='margin-top:5px'><span class='tag'>"+
+        (p.market==="US"?"美股 USD":"台股 TWD")+"</span></div></div>"+
+        "<span class='chg "+(un==null?"flat":cls(un))+"'>"+(un==null?"—":money(p.market,un))+
+        (unPct!=null?"（"+fmtSigned(unPct)+"%）":"")+"</span></div>"+
+        "<div class='price-row'><label>現價（手動）</label>"+
+        "<input type='number' step='any' inputmode='decimal' data-pos-price='"+esc(key)+"' value='"+(px==null?"":px)+"' placeholder='輸入現價' aria-label='"+esc(p.code)+" 現價'></div>"+
+        "<div class='kv'>"+
+        "<span class='k'>持有股數</span><span class='v'>"+fmt(p.qty, p.qty%1?2:0)+"</span>"+
+        "<span class='k'>平均成本</span><span class='v'>"+fmt(avg)+"</span>"+
+        "<span class='k'>持倉成本</span><span class='v'>"+money(p.market,p.cost).replace("+","")+"</span>"+
+        "<span class='k'>市值</span><span class='v'>"+(px==null?"—":money(p.market,px*p.qty).replace("+",""))+"</span>"+
+        "<span class='k'>已實現損益</span><span class='v "+cls(p.realized)+"'>"+money(p.market,p.realized)+"</span>"+
+        "</div></article>";
+    }).join("");
+    posGrid.querySelectorAll("[data-pos-price]").forEach(function(inp){
+      inp.addEventListener("change", function(){
+        var v = num(inp.value);
+        if(v == null) delete state.manualPrices[inp.dataset.posPrice];
+        else state.manualPrices[inp.dataset.posPrice] = v;
+        save(); renderJournal();
+      });
+    });
+  }
+
+  var list = document.getElementById("tradeList");
+  var trades = state.trades.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+  if(!trades.length){
+    list.innerHTML = "<div class='empty'>尚無買賣紀錄，點「＋ 新增紀錄」開始。</div>";
+    return;
+  }
+  list.innerHTML = trades.map(function(t){
+    var realized = j.realizedByTrade[t.id];
+    return "<div class='trade'><span class='num'>"+esc(t.date)+"</span>"+
+      "<span class='side "+t.side+"'>"+(t.side==="buy"?"買進":"賣出")+"</span>"+
+      "<b>"+esc(t.code)+"</b><span class='name'>"+esc(t.name||"")+"</span>"+
+      "<span class='tag'>"+(t.market==="US"?"美股":"台股")+"</span>"+
+      "<span class='num'>"+fmt(num(t.qty), (num(t.qty)||0)%1?2:0)+" 股 × "+fmt(num(t.price))+"</span>"+
+      "<span class='num' style='color:var(--muted)'>手續費 "+fmt(num(t.fee)||0,0)+"</span>"+
+      (realized!=null ? "<span class='num "+cls(realized)+"'><b>已實現 "+money(t.market,realized)+"</b></span>" : "")+
+      (t.note?"<span style='color:var(--muted)'>"+esc(t.note)+"</span>":"")+
+      "<span class='acts'><button class='btn small' data-tedit='"+t.id+"'>編輯</button>"+
+      "<button class='btn small danger' data-tdel='"+t.id+"'>刪除</button></span></div>";
+  }).join("");
+  list.querySelectorAll("[data-tedit]").forEach(function(b){
+    b.onclick = function(){ tradeForm(b.dataset.tedit); };
+  });
+  list.querySelectorAll("[data-tdel]").forEach(function(b){
+    b.onclick = function(){
+      confirmModal("刪除這筆紀錄？","刪除後持倉與損益會重新計算，無法復原。","刪除",function(){
+        state.trades = state.trades.filter(function(x){ return x.id !== b.dataset.tdel; });
+        save(); renderAll(); toast("已刪除紀錄");
+      });
+    };
+  });
+}
+function tradeForm(id){
+  var t = id ? state.trades.find(function(x){ return x.id===id; }) : null;
+  var v = t || {date:todayStr(),market:ui.market,side:"buy",fee:0};
+  openModal("<h2>"+(t?"編輯紀錄":"新增買賣紀錄")+"</h2><p class='sub'>台股股數請填實際股數（1 張 = 1000 股）；美股可填小數股。</p>"+
+    "<div class='form-grid'>"+
+    field("日期 *","tDate",v.date,"type='date'")+
+    "<div class='field'><label for='tMarket'>市場</label><select id='tMarket'>"+
+      "<option value='TW'"+(v.market==="TW"?" selected":"")+">台股（TWD）</option>"+
+      "<option value='US'"+(v.market==="US"?" selected":"")+">美股（USD）</option></select></div>"+
+    "<div class='field'><label for='tSide'>買 / 賣</label><select id='tSide'>"+
+      "<option value='buy'"+(v.side==="buy"?" selected":"")+">買進</option>"+
+      "<option value='sell'"+(v.side==="sell"?" selected":"")+">賣出</option></select></div>"+
+    field("代碼 *","tCode",v.code,"type='text' placeholder='例：2330 / AAPL'")+
+    field("名稱","tName",v.name,"type='text'")+
+    field("股數 *","tQty",v.qty,"type='number' step='any' inputmode='decimal'")+
+    field("成交價 *","tPrice",v.price,"type='number' step='any' inputmode='decimal'")+
+    field("手續費","tFee",v.fee,"type='number' step='any' inputmode='decimal'")+
+    "<div class='field full'><label for='tNote'>備註</label><input id='tNote' type='text' value='"+esc(v.note||"")+"'></div>"+
+    "</div><div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
+    "<button class='btn primary' id='mSave'>儲存</button></div>");
+  document.getElementById("mCancel").onclick = closeModal;
+  document.getElementById("mSave").onclick = function(){
+    function g(i){ return document.getElementById(i).value.trim(); }
+    var data = { date:g("tDate"), market:g("tMarket"), side:g("tSide"),
+      code:g("tCode").toUpperCase(), name:g("tName"),
+      qty:num(g("tQty")), price:num(g("tPrice")), fee:num(g("tFee"))||0, note:g("tNote") };
+    if(!data.date || !data.code || !(data.qty>0) || !(data.price>0)){
+      toast("請填日期、代碼、股數與成交價"); return;
+    }
+    if(data.side === "sell"){
+      var held = 0;
+      state.trades.forEach(function(x){
+        if(t && x.id===t.id) return;
+        if(x.market===data.market && x.code===data.code)
+          held += x.side==="buy" ? (num(x.qty)||0) : -(num(x.qty)||0);
+      });
+      if(data.qty > held + 1e-9){
+        toast("賣出股數超過持有股數（目前持有 "+fmt(held, held%1?2:0)+" 股）"); return;
+      }
+    }
+    if(t) Object.assign(t, data);
+    else state.trades.push(Object.assign({id:uid()}, data));
+    save(); closeModal(); renderAll();
+    toast("紀錄已儲存");
+  };
+}
+
+/* ---------------- CSV ---------------- */
+function csvEscape(v){
+  var s = v==null ? "" : String(v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function toCsv(headers, rows){
+  return "\ufeff" + [headers].concat(rows).map(function(r){
+    return r.map(csvEscape).join(",");
+  }).join("\r\n");
+}
+function parseCsv(text){
+  text = text.replace(/^\ufeff/, "");
+  var rows = [], row = [], cell = "", inQ = false;
+  for(var i=0;i<text.length;i++){
+    var c = text[i];
+    if(inQ){
+      if(c === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else inQ = false; }
+      else cell += c;
+    }else if(c === '"') inQ = true;
+    else if(c === ","){ row.push(cell); cell = ""; }
+    else if(c === "\n" || c === "\r"){
+      if(c === "\r" && text[i+1] === "\n") i++;
+      row.push(cell); cell = "";
+      if(row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    }else cell += c;
+  }
+  row.push(cell);
+  if(row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+var WATCH_HEADERS = ["市場","代碼","名稱","選股風格","參考價","現價","觀察區間下緣","觀察區間上緣","設定目標區下緣","設定目標區上緣","設定警示線","技術信心分數","自訂觸發條件","理由","風險"];
+function exportWatchCsv(){
+  var rows = state.stocks.map(function(s){
+    return [s.market==="US"?"美股":"台股",s.code,s.name,s.style,s.refPrice,s.currentPrice,
+      s.watchLow,s.watchHigh,s.buyLow,s.buyHigh,s.stopLoss,s.confidence,s.trigger,s.reason,s.risk];
+  });
+  downloadFile("觀察清單-"+todayStr()+".csv", toCsv(WATCH_HEADERS, rows), "text/csv;charset=utf-8");
+  toast("觀察清單 CSV 已匯出（UTF-8，Excel 可直接開）");
+}
+function importWatchCsv(text){
+  var rows = parseCsv(text);
+  if(rows.length < 2){ toast("CSV 沒有資料列"); return; }
+  var head = rows[0].map(function(h){ return h.trim(); });
+  function idx(names){ for(var i=0;i<names.length;i++){ var k=head.indexOf(names[i]); if(k>=0) return k; } return -1; }
+  var col = { market:idx(["市場","market"]), code:idx(["代碼","code"]), name:idx(["名稱","name"]),
+    style:idx(["選股風格","風格","style"]), ref:idx(["參考價"]), cur:idx(["現價"]),
+    wl:idx(["觀察區間下緣"]), wh:idx(["觀察區間上緣"]), bl:idx(["設定目標區下緣"]),
+    bh:idx(["設定目標區上緣"]), stop:idx(["設定警示線"]), conf:idx(["技術信心分數","信心分數"]),
+    trigger:idx(["自訂觸發條件"]), reason:idx(["理由"]), risk:idx(["風險"]) };
+  if(col.code < 0){ toast("找不到「代碼」欄位，請先匯出一次當範本"); return; }
+  var added = 0, updated = 0;
+  rows.slice(1).forEach(function(r){
+    function g(k){ return k>=0 && r[k]!=null ? String(r[k]).trim() : ""; }
+    var code = g(col.code).toUpperCase();
+    if(!code) return;
+    var marketRaw = g(col.market);
+    var market = (marketRaw==="美股"||marketRaw.toUpperCase()==="US") ? "US" : "TW";
+    var style = STYLES.indexOf(g(col.style)) >= 0 ? g(col.style) : "穩健";
+    var data = { market:market, code:code, name:g(col.name), style:style,
+      refPrice:num(g(col.ref)), currentPrice:num(g(col.cur)),
+      watchLow:num(g(col.wl)), watchHigh:num(g(col.wh)),
+      buyLow:num(g(col.bl)), buyHigh:num(g(col.bh)), stopLoss:num(g(col.stop)),
+      confidence:Math.max(0,Math.min(100,num(g(col.conf))||0)),
+      trigger:g(col.trigger), reason:g(col.reason), risk:g(col.risk) };
+    var exist = state.stocks.find(function(s){ return s.market===market && s.code===code; });
+    if(exist){ Object.assign(exist, data); delete exist.sample; updated++; }
+    else { state.stocks.push(Object.assign({id:uid()}, data)); added++; }
+  });
+  save(); renderAll();
+  toast("CSV 匯入完成：新增 "+added+" 檔、更新 "+updated+" 檔");
+}
+var JOURNAL_HEADERS = ["日期","市場","買賣","代碼","名稱","股數","成交價","手續費","備註"];
+function exportJournalCsv(){
+  var rows = state.trades.slice()
+    .sort(function(a,b){ return a.date<b.date?-1:1; })
+    .map(function(t){
+      return [t.date, t.market==="US"?"美股":"台股", t.side==="buy"?"買進":"賣出",
+        t.code, t.name, t.qty, t.price, t.fee, t.note];
+    });
+  downloadFile("交易日誌-"+todayStr()+".csv", toCsv(JOURNAL_HEADERS, rows), "text/csv;charset=utf-8");
+  toast("交易日誌 CSV 已匯出");
+}
+function importJournalCsv(text){
+  var rows = parseCsv(text);
+  if(rows.length < 2){ toast("CSV 沒有資料列"); return; }
+  var head = rows[0].map(function(h){ return h.trim(); });
+  function idx(names){ for(var i=0;i<names.length;i++){ var k=head.indexOf(names[i]); if(k>=0) return k; } return -1; }
+  var col = { date:idx(["日期","date"]), market:idx(["市場"]), side:idx(["買賣","方向"]),
+    code:idx(["代碼"]), name:idx(["名稱"]), qty:idx(["股數"]), price:idx(["成交價","價格"]),
+    fee:idx(["手續費"]), note:idx(["備註"]) };
+  if(col.code<0 || col.qty<0 || col.price<0){ toast("欄位不完整，請先匯出一次當範本"); return; }
+  var added = 0;
+  rows.slice(1).forEach(function(r){
+    function g(k){ return k>=0 && r[k]!=null ? String(r[k]).trim() : ""; }
+    var code = g(col.code).toUpperCase();
+    var qty = num(g(col.qty)), price = num(g(col.price));
+    if(!code || !(qty>0) || !(price>0)) return;
+    var sideRaw = g(col.side);
+    state.trades.push({ id:uid(), date:g(col.date)||todayStr(),
+      market:(g(col.market)==="美股"||g(col.market).toUpperCase()==="US")?"US":"TW",
+      side:(sideRaw==="賣出"||sideRaw.toLowerCase()==="sell")?"sell":"buy",
+      code:code, name:g(col.name), qty:qty, price:price, fee:num(g(col.fee))||0, note:g(col.note) });
+    added++;
+  });
+  save(); renderAll();
+  toast("交易日誌匯入完成：新增 "+added+" 筆");
+}
+function readFile(input, cb){
+  var f = input.files && input.files[0];
+  input.value = "";
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){ cb(String(reader.result||"")); };
+  reader.onerror = function(){ toast("檔案讀取失敗"); };
+  reader.readAsText(f, "UTF-8");
+}
+
+/* ---------------- 備份 / 下載 / 列印 ---------------- */
+function exportBackup(){
+  var payload = { app:"twus-watchlist-standalone", version:1,
+    exportedAt:new Date().toISOString(), state:state };
+  downloadFile("觀察清單備份-"+todayStr()+".json",
+    JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+  toast("備份 JSON 已匯出，請妥善保存");
+}
+function importBackup(text){
+  var data;
+  try{ data = JSON.parse(text); }catch(e){ toast("備份檔格式錯誤（不是 JSON）"); return; }
+  var s = data && data.state ? data.state : data;
+  if(!s || !Array.isArray(s.stocks) || !Array.isArray(s.trades)){
+    toast("備份檔內容不完整，無法還原"); return;
+  }
+  confirmModal("還原備份？","目前裝置上的觀察清單、交易日誌與設定會被備份內容取代，無法復原。建議先匯出目前備份。","確定還原",function(){
+    state = s;
+    if(!state.manualPrices) state.manualPrices = {};
+    var bkSettings = state.settings || {};
+    state.settings = { purchaseUrl:bkSettings.purchaseUrl || "",
+                       newsletterUrl:bkSettings.newsletterUrl || "",
+                       gumroadProductId:bkSettings.gumroadProductId || "" };
+    state.license = Object.assign({mode:null,trialStart:null,serial:null,activatedAt:null,licenseType:null,instanceId:null,instanceName:null,lastValidatedAt:null,uses:null,activationLimit:2,activationUsage:null,revalidateRequired:false}, state.license||{});
+    if(state.license.mode === "full" && state.license.licenseType !== "gumroad"){
+      state.license.mode = state.license.trialStart ? "trial" : null;
+      state.license.serial = null; state.license.licenseType = null;
+      state.license.revalidateRequired = false;
+    }
+    save(); renderAll(); toast("✅ 備份已還原");
+  });
+}
+function buildPrintArea(){
+  var rows = state.stocks.map(function(s){
+    var st = stockStatus(s);
+    return "<tr><td>"+(s.market==="US"?"美股":"台股")+"</td><td>"+esc(s.code)+"</td><td>"+esc(s.name)+
+      "</td><td>"+esc(s.style)+"</td><td>"+fmt(s.currentPrice)+"</td><td>"+rangeText(s.watchLow,s.watchHigh)+
+      "</td><td>"+rangeText(s.buyLow,s.buyHigh)+"</td><td>"+fmt(s.stopLoss)+"</td><td>"+(s.confidence||0)+
+      "</td><td>"+esc(st.label)+"</td></tr>";
+  }).join("");
+  var j = computeJournal();
+  var posRows = j.positions.filter(function(p){ return p.qty>0; }).map(function(p){
+    var px = positionPrice(p);
+    var un = px!=null ? px*p.qty-p.cost : null;
+    return "<tr><td>"+(p.market==="US"?"美股":"台股")+"</td><td>"+esc(p.code)+"</td><td>"+esc(p.name)+
+      "</td><td>"+fmt(p.qty,p.qty%1?2:0)+"</td><td>"+fmt(p.qty?p.cost/p.qty:0)+"</td><td>"+fmt(px)+
+      "</td><td>"+(un==null?"—":money(p.market,un))+"</td><td>"+money(p.market,p.realized)+"</td></tr>";
+  }).join("");
+  document.getElementById("printArea").innerHTML =
+    "<h2>台股美股觀察清單（單機版 v1.x）</h2><p>列印日期："+todayStr()+"・價格為手動輸入，非即時行情</p>"+
+    "<h3>觀察清單</h3><table><thead><tr><th>市場</th><th>代碼</th><th>名稱</th><th>風格</th><th>現價</th>"+
+    "<th>觀察區間</th><th>設定目標區</th><th>設定警示線</th><th>信心</th><th>狀態</th></tr></thead><tbody>"+
+    (rows||"<tr><td colspan='10'>無資料</td></tr>")+"</tbody></table>"+
+    "<h3>目前持倉</h3><table><thead><tr><th>市場</th><th>代碼</th><th>名稱</th><th>股數</th><th>平均成本</th>"+
+    "<th>現價</th><th>未實現損益</th><th>已實現損益</th></tr></thead><tbody>"+
+    (posRows||"<tr><td colspan='8'>無持倉</td></tr>")+"</tbody></table>"+
+    "<p style='margin-top:14px'>"+DISCLAIMER+"。</p>";
+}
+
+/* ---------------- 設定 / 授權顯示 ---------------- */
+function renderSettings(){
+  document.getElementById("setGumroadProductId").value = state.settings.gumroadProductId || "";
+  document.getElementById("setPurchaseUrl").value = state.settings.purchaseUrl || "";
+  document.getElementById("setNewsletterUrl").value = state.settings.newsletterUrl || "";
+  var cfg = gumroadConfig();
+  var buy = document.getElementById("setBuyLink"), news = document.getElementById("setNewsLink");
+  if(cfg.purchaseUrl){ buy.href = cfg.purchaseUrl; buy.classList.remove("hidden"); }
+  else buy.classList.add("hidden");
+  if(cfg.newsletterUrl){ news.href = cfg.newsletterUrl; news.classList.remove("hidden"); }
+  else news.classList.add("hidden");
+  var statusEl = document.getElementById("gumroadConfigStatus");
+  var missing = [];
+  if(!cfg.productId) missing.push("Gumroad product_id");
+  if(!cfg.purchaseUrl) missing.push("Gumroad 購買連結");
+  if(missing.length){
+    statusEl.className = "note";
+    statusEl.innerHTML = "⚠ <b>尚未設定：" + missing.join("、") + "</b>。未設定前，Gumroad 雲端序號無法驗證、購買按鈕無法前往。賣家在 Gumroad 建好商品並開啟 License key 後，把 product_id 與商品頁連結填在下方測試；正式發行檔案請填入程式常數 GUMROAD_CONFIG。";
+  }else{
+    statusEl.className = "note blue";
+    statusEl.innerHTML = "✅ <b>Gumroad 已設定</b>：product_id（來源：" +
+      (state.settings.gumroadProductId ? "本機設定區" : "程式常數 GUMROAD_CONFIG") +
+      "）、購買連結（來源：" +
+      (state.settings.purchaseUrl ? "本機設定區" : "程式常數 GUMROAD_CONFIG") +
+      "）。軟性啟用上限 " + cfg.softActivationLimit + " 次／序號，離線寬限 " +
+      cfg.offlineGraceDays + " 天。";
+  }
+  var ls = licenseState(), info = document.getElementById("licenseInfo");
+  if(ls === "full" && state.license.licenseType === "gumroad"){
+    var lastV = state.license.lastValidatedAt ? new Date(state.license.lastValidatedAt).toLocaleString("zh-TW") : "—";
+    var usesNow = (state.license.uses != null) ? state.license.uses : state.license.activationUsage;
+    info.innerHTML = "✅ 正式版已啟用（Gumroad 雲端驗證），序號 <b class='keys'>"+esc(state.license.serial||"")+"</b>，全部功能解鎖（v1.x 永久使用）。<br>"+
+      "本裝置："+esc(state.license.instanceName||"—")+"・啟用次數："+
+      (usesNow!=null ? usesNow+" / " : "上限 ")+(state.license.activationLimit||cfg.softActivationLimit)+" 次（軟性控管、非硬性裝置綁定）"+
+      "・上次連網驗證："+esc(lastV)+"（離線寬限 "+cfg.offlineGraceDays+" 天，定期驗證不計次）";
+  }
+  else if(ls === "full") info.innerHTML = "✅ 正式版已啟用，全部功能解鎖（v1.x 永久使用）。";
+  else if(ls === "locked") info.innerHTML = "🔐 離線寬限 7 天已到期，請連網後按「立即連網驗證」重新驗證序號。";
+  else if(ls === "trial") info.innerHTML = "⏳ 試用版進行中，剩餘 <b>"+trialDaysLeft()+" 天</b>，可檢視前 "+TRIAL_LIMIT+" 檔。輸入序號解鎖全部。";
+  else if(ls === "expired") info.innerHTML = "⌛ 試用已結束，資料保留中。輸入序號即可解鎖全部。";
+  else info.innerHTML = "尚未啟用。開始試用或輸入序號後即可使用。";
+  var badge = document.getElementById("licenseBadge");
+  if(ls === "full"){ badge.textContent = "正式版 v1.x"; badge.className = "badge full"; }
+  else if(ls === "trial"){ badge.textContent = "試用版・剩 "+trialDaysLeft()+" 天"; badge.className = "badge trial"; }
+  else if(ls === "locked"){ badge.textContent = "需連網驗證"; badge.className = "badge trial"; }
+  else if(ls === "expired"){ badge.textContent = "試用已結束"; badge.className = "badge trial"; }
+  else { badge.textContent = "未啟用"; badge.className = "badge"; }
+  document.querySelectorAll("[data-lock]").forEach(function(el){
+    el.classList.toggle("hidden", isFull());
+  });
+}
+function clearSamples(){
+  var n = state.stocks.filter(function(s){ return s.sample; }).length;
+  if(!n){ toast("目前沒有範例資料"); return; }
+  confirmModal("清除範例資料？","將移除 "+n+" 檔標示為範例的股票，你自己新增的不受影響。","清除範例",function(){
+    state.stocks = state.stocks.filter(function(s){ return !s.sample; });
+    save(); renderAll(); toast("範例資料已清除");
+  });
+}
+
+/* ---------------- 分頁 ---------------- */
+function switchTab(tab){
+  if(tab === "journal" && !requireFull("交易日誌")) return;
+  ui.tab = tab;
+  document.querySelectorAll("#mainTabs button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.tab === tab);
+  });
+  ["watch","journal","settings"].forEach(function(t){
+    document.getElementById("tab-"+t).classList.toggle("hidden", t !== tab);
+  });
+  if(tab === "journal") renderJournal();
+  window.scrollTo({top:0});
+}
+function renderAll(){
+  document.querySelectorAll("[data-market]").forEach(function(b){
+    b.classList.toggle("on", b.dataset.market === ui.market);
+  });
+  renderStocks();
+  renderJournal();
+  renderSettings();
+  renderMorningBrief();
+  renderCountdown();
+  buildPrintArea();
+}
+
+/* ---------------- 事件 ---------------- */
+function openPurchase(){
+  var url = gumroadConfig().purchaseUrl;
+  if(url) window.open(url, "_blank", "noopener");
+  else toast("Gumroad 購買連結尚未設定：賣家建商品後於「設定與備份」或程式常數 GUMROAD_CONFIG 填入");
+}
+function bindSplashButtons(){
+  /* 啟動畫面 */
+  document.getElementById("btnTrial").onclick = function(){
+    var ls = licenseState();
+    if(ls === "locked"){
+      validateCloudLicense(true).then(function(ok){ if(ok) hideSplash(); });
+      return;
+    }
+    if(ls === "full" || ls === "trial"){ hideSplash(); return; }
+    if(ls === "expired"){ toast("試用已結束，請輸入序號解鎖"); return; }
+    state.license.mode = "trial";
+    state.license.trialStart = Date.now();
+    save(); renderAll(); hideSplash();
+    toast("試用開始：3 天內可檢視前 "+TRIAL_LIMIT+" 檔");
+  };
+  document.getElementById("btnActivate").onclick = function(){
+    activateSerial(document.getElementById("serialInput").value);
+  };
+  document.getElementById("serialInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter") activateSerial(this.value);
+  });
+  document.getElementById("btnBuy").onclick = openPurchase;
+  document.getElementById("btnBuyCd").onclick = openPurchase;
+  document.getElementById("btnBuyCompare").onclick = openPurchase;
+  document.querySelectorAll(".teach-head").forEach(function(head){
+    head.onclick = function(){
+      var card = head.parentElement;
+      var open = card.classList.toggle("open");
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      var more = head.querySelector(".tmore");
+      if(more) more.textContent = open ? "收合圖卡 ▴" : "展開圖卡 ▾";
+    };
+  });
+  document.getElementById("btnNewsletter").onclick = function(){
+    var url = gumroadConfig().newsletterUrl;
+    if(url) window.open(url, "_blank", "noopener");
+    else toast("電子報連結尚未設定");
+  };
+  document.getElementById("btnShowSplash").onclick = showSplash;
+
+  document.getElementById("btnActivate2").onclick = function(){
+    activateSerial(document.getElementById("serialInput2").value);
+  };
+  document.getElementById("serialInput2").addEventListener("keydown", function(e){
+    if(e.key === "Enter") activateSerial(this.value);
+  });
+  document.getElementById("btnValidateLicense").onclick = function(){ validateCloudLicense(true); };
+  document.getElementById("btnDeactivateLicense").onclick = deactivateLicense;
+}
+function init(){
+  bindSplashButtons();
+  window.__twusReady = true;
+  var styleFilter = document.getElementById("styleFilter");
+  styleFilter.innerHTML = "<option value=''>全部風格</option>" +
+    STYLES.map(function(s){ return "<option>"+s+"</option>"; }).join("");
+
+  document.querySelectorAll("#mainTabs button").forEach(function(b){
+    b.onclick = function(){ switchTab(b.dataset.tab); };
+  });
+  document.querySelectorAll("[data-market]").forEach(function(b){
+    b.onclick = function(){ ui.market = b.dataset.market; renderAll(); };
+  });
+  ["searchBox","styleFilter","statusFilter","sortSel"].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener("input", function(){
+      if(!isFull()){ lockedModal("篩選與搜尋"); el.value = id==="searchBox"?"":el.options?el.options[0].value:""; return; }
+      renderStocks();
+    });
+  });
+
+  document.getElementById("btnAddStock").onclick = function(){
+    if(requireFull("新增股票")) stockForm(null);
+  };
+  document.getElementById("btnExportWatchCsv").onclick = function(){
+    if(requireFull("CSV 匯出")) exportWatchCsv();
+  };
+  document.getElementById("btnImportWatchCsv").onclick = function(){
+    if(requireFull("CSV 匯入")) document.getElementById("fileWatchCsv").click();
+  };
+  document.getElementById("fileWatchCsv").addEventListener("change", function(){
+    readFile(this, importWatchCsv);
+  });
+  document.getElementById("btnPrint").onclick = function(){
+    if(!requireFull("列印 / PDF")) return;
+    buildPrintArea();
+    toast("版面已整理為列印格式，請用瀏覽器的列印功能（Ctrl+P／⌘P）另存為 PDF");
+  };
+  document.getElementById("btnClearSamples").onclick = clearSamples;
+  document.getElementById("btnClearSamples2").onclick = clearSamples;
+
+  document.getElementById("btnAddTrade").onclick = function(){ tradeForm(null); };
+  document.getElementById("btnExportJournalCsv").onclick = exportJournalCsv;
+  document.getElementById("btnImportJournalCsv").onclick = function(){
+    document.getElementById("fileJournalCsv").click();
+  };
+  document.getElementById("fileJournalCsv").addEventListener("change", function(){
+    readFile(this, importJournalCsv);
+  });
+
+  /* 設定 */
+  document.getElementById("btnSaveSettings").onclick = function(){
+    var buy = document.getElementById("setPurchaseUrl").value.trim();
+    var news = document.getElementById("setNewsletterUrl").value.trim();
+    if((buy && !/^https?:\/\//i.test(buy)) || (news && !/^https?:\/\//i.test(news))){
+      toast("連結請以 https:// 開頭"); return;
+    }
+    var productId = document.getElementById("setGumroadProductId").value.trim();
+    if(productId === "soogge"){
+      toast("「soogge」是購買網址 permalink，不是 product_id，License API 會拒絕；請留空使用內建商品唯一 ID"); return;
+    }
+    if(productId && !/^[A-Za-z0-9_\-+=]+$/.test(productId)){
+      toast("Gumroad product_id 格式不正確，請確認完整複製商品唯一 ID（勿填網址 permalink）"); return;
+    }
+    state.settings.purchaseUrl = buy;
+    state.settings.newsletterUrl = news;
+    state.settings.gumroadProductId = productId;
+    save(); renderSettings();
+    var cfgNow = gumroadConfig();
+    toast(cfgNow.productId && cfgNow.purchaseUrl
+      ? "Gumroad 設定已儲存，序號驗證與購買按鈕已就緒"
+      : "設定已儲存（仍有未設定項目，見上方提示）");
+  };
+  document.getElementById("btnActivate2").onclick = function(){
+    activateSerial(document.getElementById("serialInput2").value);
+  };
+  document.getElementById("btnValidateLicense").onclick = function(){ validateCloudLicense(true); };
+  document.getElementById("btnDeactivateLicense").onclick = deactivateLicense;
+  document.getElementById("btnExportBackup").onclick = function(){
+    if(requireFull("資料備份")) exportBackup();
+  };
+  document.getElementById("btnImportBackup").onclick = function(){
+    if(requireFull("備份還原")) document.getElementById("fileBackup").click();
+  };
+  document.getElementById("fileBackup").addEventListener("change", function(){
+    readFile(this, importBackup);
+  });
+  document.getElementById("btnClearAll").onclick = function(){
+    confirmModal("清除全部資料？","觀察清單、交易日誌、設定與授權都會被清除，無法復原。請先匯出備份。","全部清除",function(){
+      state = defaultState();
+      state.stocks = [];
+      save(); renderAll(); showSplash();
+      toast("全部資料已清除");
+    });
+  };
+
+  save();
+  var ls = licenseState();
+  try{
+    if(ls === "none" || ls === "expired" || ls === "locked") showSplash();
+    else hideSplash();
+  }catch(e){}
+  try{ renderAll(); }catch(e){}
+  /* 試用倒數每秒更新（啟動頁倒數框＋清單上方提醒同步） */
+  setInterval(renderCountdown, 1000);
+  /* Gumroad 序號定期驗證（increment=false 不計次）：開啟時距上次驗證超過 24 小時（或寬限到期）即驗證，之後每 6 小時一次 */
+  if(state.license.licenseType === "gumroad" && state.license.mode === "full"){
+    var lastV = state.license.lastValidatedAt || 0;
+    if(state.license.revalidateRequired || Date.now() - lastV > 86400000) validateCloudLicense(false);
+    setInterval(function(){ validateCloudLicense(false); }, 6*3600000);
+  }
+}
+function boot(){
+  try{ init(); }
+  catch(e){
+    var hint = document.getElementById("previewHint");
+    if(hint) hint.classList.remove("hidden");
+    var sp = document.getElementById("splash");
+    if(sp) sp.classList.remove("hidden");
+    var ap = document.getElementById("app");
+    if(ap) ap.classList.add("hidden");
+  }
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+</script>
+</body>
+</html>

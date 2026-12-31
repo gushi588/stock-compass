@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股美股觀察清單單機版｜下載・安裝・啟用說明</title>
+<meta name="description" content="從 Gumroad 收信、下載、解壓縮、開啟軟體到貼上序號啟用的圖文步驟說明，含手機與電腦分別操作方式與常見問題。">
+<style>
+:root{
+  --bg:#0a0f1a; --bg2:#0e1626; --panel:#121c30; --panel2:#16233c; --line:#243453;
+  --text:#e8eef9; --muted:#9db1d1; --faint:#7186a8; --amber:#e0aa3e; --amber2:#f2c14e;
+  --blue:#4f9cf9; --green:#3ecf8e; --red:#f26d6d; --radius:16px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 520px at 50% -120px,#1a2c52 0%,var(--bg) 58%);
+  color:var(--text);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.7;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+header{text-align:center;padding:14px 0 6px}
+.logo{width:64px;height:64px;margin:0 auto 14px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#22355e,#101b31);border:1px solid var(--line)}
+h1{font-size:clamp(24px,5.4vw,34px);margin:0 0 8px;line-height:1.3}
+.lead{color:var(--muted);max-width:640px;margin:0 auto}
+.flow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:24px 0 6px}
+.flow a{display:inline-flex;align-items:center;gap:7px;color:var(--text);text-decoration:none;font-weight:700;font-size:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.flow a b{width:21px;height:21px;border-radius:50%;background:var(--amber);color:#1a1206;display:inline-flex;
+  align-items:center;justify-content:center;font-size:12.5px}
+.flow .arr{color:var(--faint)}
+section.step{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:24px 22px;margin-top:22px}
+.step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.num{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--amber);color:#1a1206;
+  font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center}
+h2{font-size:21px;margin:4px 0 0;line-height:1.35}
+h2 .where{display:block;font-size:13px;color:var(--amber2);font-weight:700;letter-spacing:.04em}
+h3{font-size:16.5px;margin:18px 0 6px}
+p{margin:8px 0}
+ol,ul{margin:8px 0;padding-left:1.35em}
+li{margin:5px 0}
+.muted{color:var(--muted)} .small{font-size:14px}
+code,.keys{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0b1425;border:1px solid var(--line);
+  border-radius:7px;padding:1px 7px;font-size:.92em;word-break:break-all}
+.callout{border-radius:12px;padding:13px 16px;margin:14px 0;font-size:15px}
+.callout.warn{background:#2a2110;border:1px solid #6b5316;color:#f5dc9e}
+.callout.ok{background:#0e2a1e;border:1px solid #1f6b4a;color:#a9ecd0}
+.callout.info{background:#10203c;border:1px solid #2c4a7d;color:#bcd6fb}
+.callout b{color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.device{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.device h3{margin-top:0;display:flex;align-items:center;gap:8px}
+.device h3 svg{flex:0 0 auto}
+/* ---- 圖解 mockup ---- */
+.fig{margin:16px auto 4px;max-width:460px}
+.fig figcaption{text-align:center;color:var(--faint);font-size:13px;margin-top:9px}
+.mail{background:#f4f6fb;color:#1c2739;border-radius:14px;overflow:hidden;text-align:left;
+  box-shadow:0 14px 34px rgba(0,0,0,.45);font-size:14px;line-height:1.55}
+.mail-bar{background:#e3e9f4;padding:10px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.mail-bar .g{background:#111;color:#fff;border-radius:6px;padding:1px 8px;font-size:12.5px}
+.mail-body{padding:16px 18px 18px}
+.mail-body .from{color:#5a6b84;font-size:13px}
+.mail-btn{display:block;text-align:center;background:#111;color:#fff;font-weight:800;border-radius:10px;
+  padding:11px;margin:13px 0;text-decoration:none}
+.mail .lic{background:#fff;border:2px dashed #b9822c;border-radius:10px;padding:10px 13px}
+.mail .lic .k{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.03em}
+.hl{outline:3px solid var(--amber);outline-offset:2px;border-radius:10px}
+.zipfig{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;text-align:center}
+.zipbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 20px;min-width:150px}
+.zipbox .fn{font-weight:800;font-size:14.5px;margin-top:7px;word-break:break-all}
+.zipbox .fs{color:var(--faint);font-size:12.5px}
+.bigarr{font-size:26px;color:var(--amber)}
+.phone{width:270px;max-width:100%;margin:0 auto;background:#05080f;border:1px solid #33456b;border-radius:34px;
+  padding:12px 10px 16px;box-shadow:0 16px 38px rgba(0,0,0,.5)}
+.phone .notch{width:96px;height:5px;border-radius:99px;background:#243453;margin:2px auto 12px}
+.screen{background:linear-gradient(180deg,#101b31,#0a0f1a);border-radius:24px;padding:16px 14px;text-align:left;font-size:13.5px;line-height:1.55}
+.screen .t{font-weight:900;font-size:16px}
+.screen .s{color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:999px;padding:3px 11px;font-size:12.5px;margin:9px 5px 0 0}
+.pill.on{background:var(--amber);border-color:var(--amber);color:#1a1206;font-weight:800}
+.serial{margin-top:12px;background:#0b1425;border:1px solid #3a5a94;border-radius:10px;padding:10px 12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted);word-break:break-all}
+.actbtn{margin-top:10px;background:var(--amber);color:#1a1206;font-weight:900;text-align:center;
+  border-radius:10px;padding:11px;font-size:15px}
+.success{margin-top:11px;background:#0e2a1e;border:1px solid #1f6b4a;color:#a9ecd0;border-radius:10px;padding:9px 12px;font-size:13px}
+.share-row{display:flex;align-items:center;gap:11px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.share-row:last-child{border-bottom:none}
+.share-row .ic{width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+.share-row.hot{background:#2a2110;border-radius:10px;padding-left:8px;padding-right:8px}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 17px;margin-top:10px}
+summary{cursor:pointer;font-weight:800}
+details p{color:var(--muted);font-size:15px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;border-radius:11px;font-weight:800;
+  text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.btn.line{background:#06c755;border-color:#06c755;color:#fff}
+footer{color:var(--faint);font-size:13px;text-align:center;line-height:1.8;margin-top:34px}
+@media print{
+  body{background:#fff;color:#16233c}
+  section.step,.device,details{background:#fff;border-color:#c9d4e8}
+  .lead,.muted,details p{color:#43536e}
+  .flow a{background:#fff;color:#16233c}
+  .cta{display:none}
+  section.step{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <h1>下載・安裝・啟用說明</h1>
+  <p class="lead">台股美股觀察清單單機版不需要安裝程式：下載壓縮檔、解壓縮，用瀏覽器開啟裡面的 HTML 檔案，貼上購買信裡的序號啟用即可。全程大約 3 分鐘。</p>
+  <nav class="flow" aria-label="步驟總覽">
+    <a href="#step1"><b>1</b>收信</a><span class="arr">→</span>
+    <a href="#step2"><b>2</b>下載</a><span class="arr">→</span>
+    <a href="#step3"><b>3</b>解壓縮</a><span class="arr">→</span>
+    <a href="#step4"><b>4</b>開啟軟體</a><span class="arr">→</span>
+    <a href="#step5"><b>5</b>貼序號啟用</a>
+  </nav>
+</header>
+
+<!-- 步驟 1 -->
+<section class="step" id="step1">
+  <div class="step-head"><div class="num">1</div>
+    <h2><span class="where">購買完成後</span>到信箱收 Gumroad 訂單信</h2></div>
+  <p>付款完成後，Gumroad 會寄一封訂單信到你結帳時填的 Email。信裡有兩樣東西，之後都會用到：</p>
+  <ul>
+    <li><b>下載按鈕</b>（View content／下載）：點它下載軟體壓縮檔。</li>
+    <li><b>授權序號</b>（License key）：一串英數字，啟用軟體時要貼上。請整串複製，不要漏字、不要多加空格。</li>
+  </ul>
+  <figure class="fig">
+    <div class="mail" role="img" aria-label="Gumroad 訂單信示意圖：信中有下載按鈕與授權序號">
+      <div class="mail-bar"><span>訂單信（示意圖）</span><span class="g">Gumroad</span></div>
+      <div class="mail-body">
+        <div class="from">寄件者：Gumroad　主旨：你的訂單已完成</div>
+        <p style="margin:8px 0 0">感謝購買「台股美股觀察清單單機版」！</p>
+        <span class="mail-btn hl">View content（下載軟體）</span>
+        <div class="lic hl">
+          <div style="font-size:12.5px;color:#5a6b84">License key（授權序號）</div>
+          <div class="k">XXXX-XXXX-XXXX-XXXX</div>
+          <div style="font-size:12px;color:#8a97ad">↑ 示意格式，請以你信裡的真實序號為準</div>
+        </div>
+      </div>
+    </div>
+    <figcaption>圖 1：訂單信裡要找的兩樣東西——下載按鈕與序號（黃框處）</figcaption>
+  </figure>
+  <div class="callout info"><b>沒收到信？</b>先等 1～2 分鐘，再檢查「垃圾郵件／促銷內容」資料夾，並確認是不是填了另一支 Email。還是找不到的話，用結帳的 Email 登入 Gumroad，到 Library（資料庫）也能重新下載與查看序號。</div>
+</section>
+
+<!-- 步驟 2 -->
+<section class="step" id="step2">
+  <div class="step-head"><div class="num">2</div>
+    <h2><span class="where">在訂單信裡</span>下載壓縮檔（.zip）</h2></div>
+  <p>點信裡的下載按鈕，會下載一個壓縮檔：</p>
+  <figure class="fig">
+    <div class="zipfig">
+      <div class="zipbox">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" stroke="#e0aa3e" stroke-width="1.8"/><path d="M12 3v3M12 8v2M12 12v2" stroke="#e0aa3e" stroke-width="1.8" stroke-linecap="round"/><rect x="10.4" y="15" width="3.2" height="4" rx="1" fill="#e0aa3e"/></svg>
+        <div class="fn">台股美股觀察清單單機版-v1.zip</div>
+        <div class="fs">下載到的壓縮檔</div>
+      </div>
+      <div class="bigarr" aria-hidden="true">➜</div>
+      <div class="zipbox">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="#4f9cf9" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <div class="fn">解壓後有 3 個檔案</div>
+        <div class="fs">軟體 HTML＋本說明＋使用說明.txt</div>
+      </div>
+    </div>
+    <figcaption>圖 2：壓縮檔裡包含軟體本體與說明文件</figcaption>
+  </figure>
+  <p class="muted small">建議先在<b>電腦</b>下載安裝最順手；手機也可以，步驟 3、4 有手機專用做法。下載連結與序號請妥善保存，之後換裝置或重裝還會用到。</p>
+</section>
+
+<!-- 步驟 3 -->
+<section class="step" id="step3">
+  <div class="step-head"><div class="num">3</div>
+    <h2><span class="where">下載完成後</span>解壓縮</h2></div>
+  <p>壓縮檔不能直接用，要先解壓縮，取出裡面的 <code>台股美股觀察清單單機版.html</code>（這就是軟體本體）。</p>
+  <div class="two">
+    <div class="device">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="#e0aa3e" stroke-width="1.9"/><path d="M9 20h6M12 16v4" stroke="#e0aa3e" stroke-width="1.9" stroke-linecap="round"/></svg>電腦</h3>
+      <ul>
+        <li><b>Windows：</b>對 zip 按右鍵 →「全部解壓縮」→ 解壓縮。</li>
+        <li><b>Mac：</b>直接雙擊 zip，旁邊會出現解壓後的資料夾。</li>
+      </ul>
+      <p class="muted small">把解壓出的資料夾放在好找的位置（例如桌面或文件夾），之後每次開軟體都從這裡開。</p>
+    </div>
+    <div class="device">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="#e0aa3e" stroke-width="1.9"/><path d="M10.5 18.8h3" stroke="#e0aa3e" stroke-width="1.9" stroke-linecap="round"/></svg>手機</h3>
+      <ul>
+        <li><b>iPhone：</b>下載後在「檔案」App 找到 zip，<b>長按 → 解壓縮</b>，會出現同名資料夾。</li>
+        <li><b>Android：</b>在「檔案」／檔案管理員找到 zip，點選「解壓縮」。</li>
+      </ul>
+      <p class="muted small">解壓後確認看得到 <code>台股美股觀察清單單機版.html</code> 這個檔案。</p>
+    </div>
+  </div>
+  <div class="callout warn"><b>手機最常見的卡關點：</b>不要直接在 Unzip App 或檔案「預覽」畫面裡操作軟體。預覽模式不會執行程式，按鈕點了沒反應、序號也無法啟用。一定要先解壓縮，再照步驟 4 用瀏覽器開啟。</div>
+</section>
+
+<!-- 步驟 4 -->
+<section class="step" id="step4">
+  <div class="step-head"><div class="num">4</div>
+    <h2><span class="where">解壓縮完成後</span>開啟軟體</h2></div>
+  <div class="two">
+    <div class="device">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="#e0aa3e" stroke-width="1.9"/><path d="M9 20h6M12 16v4" stroke="#e0aa3e" stroke-width="1.9" stroke-linecap="round"/></svg>電腦</h3>
+      <p>雙擊 <code>台股美股觀察清單單機版.html</code>，會用預設瀏覽器（Chrome／Edge／Safari 都可以）打開，看到啟動畫面就成功了。</p>
+      <p class="muted small">小技巧：把這個檔案的捷徑放到桌面，或在瀏覽器把頁面加入書籤，之後一鍵開啟。</p>
+    </div>
+    <div class="device">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="#e0aa3e" stroke-width="1.9"/><path d="M10.5 18.8h3" stroke="#e0aa3e" stroke-width="1.9" stroke-linecap="round"/></svg>iPhone（用 Safari 開）</h3>
+      <ol>
+        <li>在「檔案」App 打開解壓後的資料夾。</li>
+        <li><b>長按</b> <code>台股美股觀察清單單機版.html</code>。</li>
+        <li>選「<b>分享</b>」→「<b>用 Safari 開啟</b>」（或在分享選單裡選 Safari）。</li>
+      </ol>
+      <p class="muted small">Android：用檔案管理員點 HTML 檔，選擇用 Chrome 開啟。</p>
+    </div>
+  </div>
+  <figure class="fig">
+    <div class="phone" role="img" aria-label="iPhone 分享選單示意圖：選擇用 Safari 開啟">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="t">分享選單（示意圖）</div>
+        <div class="s">台股美股觀察清單單機版.html</div>
+        <div style="margin-top:10px">
+          <div class="share-row"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" stroke="#9db1d1" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="#9db1d1" stroke-width="1.8"/></svg></span>快速查看（預覽，勿用）</div>
+          <div class="share-row hot"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#f2c14e" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z" fill="#f2c14e"/></svg></span><b>用 Safari 開啟 ← 選這個</b></div>
+          <div class="share-row"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" stroke="#9db1d1" stroke-width="1.8" stroke-linejoin="round"/></svg></span>傳送給朋友</div>
+        </div>
+      </div>
+    </div>
+    <figcaption>圖 3：iPhone 長按檔案 → 分享 → 用 Safari 開啟，不要停在預覽畫面</figcaption>
+  </figure>
+</section>
+
+<!-- 步驟 5 -->
+<section class="step" id="step5">
+  <div class="step-head"><div class="num">5</div>
+    <h2><span class="where">看到啟動畫面後</span>貼上序號啟用</h2></div>
+  <ol>
+    <li>開啟軟體後會先看到<b>啟動畫面</b>，序號輸入框就在畫面上（若已進入主畫面，點上方「啟動畫面」按鈕也能回來）。</li>
+    <li>回到訂單信，<b>整串複製</b> License key，貼進輸入框（注意不要多貼到空格或換行）。</li>
+    <li>點「<b>啟用序號</b>」。首次啟用需要連網驗證，請確認 Wi-Fi／行動網路正常。</li>
+    <li>畫面顯示「啟用成功」、上方徽章變成已啟用，就完成了，全部功能解鎖。</li>
+  </ol>
+  <figure class="fig">
+    <div class="phone" role="img" aria-label="軟體啟動畫面示意圖：貼上序號後點啟用序號">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="t">台股美股觀察清單</div>
+        <div class="s">單機版 v1.x・離線可用・手動輸入價格</div>
+        <div><span class="pill">未啟用</span><span class="pill on">啟動畫面</span></div>
+        <div class="serial">XXXX-XXXX-XXXX-XXXX（貼上你的序號）</div>
+        <div class="actbtn">啟用序號</div>
+        <div class="success">✅ 啟用成功後，畫面會直接顯示結果</div>
+      </div>
+    </div>
+    <figcaption>圖 4：啟動畫面貼上序號 → 點「啟用序號」</figcaption>
+  </figure>
+  <div class="callout ok"><b>啟用規則一次看懂：</b>同一序號最多啟用 <b>2 次</b>（例如電腦＋手機各一次；重裝或換瀏覽器也會再計一次，超過請聯絡賣家重置）。啟用後可離線使用，離線寬限 <b>7 天</b>，之後連網開啟一次即可重新驗證（不會增加啟用次數）。</div>
+  <p class="muted small">還沒買序號想先試？啟動畫面可選免費試用 3 天、檢視前 3 檔；完整清單、交易日誌、CSV 與備份功能需序號解鎖。</p>
+</section>
+
+<!-- 開始使用 -->
+<section class="step" id="start">
+  <div class="step-head"><div class="num">✓</div>
+    <h2><span class="where">啟用成功後</span>開始使用</h2></div>
+  <ul>
+    <li><b>價格手動輸入：</b>單機版沒有即時報價。在每檔卡片輸入現價，或用 CSV 匯入更新，狀態（觀察區／設定目標區等）會自動判斷。紅色為上漲、綠色為下跌，依台股習慣顯示。</li>
+    <li><b>資料存在本機：</b>你的清單只存在這台裝置的瀏覽器裡。清除瀏覽器資料或換裝置前，先到「設定與備份」匯出 JSON 備份。</li>
+    <li><b>每次開啟：</b>從同一個 HTML 檔案、同一台裝置的同一個瀏覽器開啟，資料與啟用狀態才會延續。</li>
+  </ul>
+</section>
+
+<!-- FAQ -->
+<section class="step" id="faq">
+  <div class="step-head"><div class="num">?</div>
+    <h2><span class="where">卡關時先看這裡</span>常見問題</h2></div>
+
+  <details open>
+    <summary>點了「啟用序號」完全沒反應？</summary>
+    <p>幾乎都是手機在 Unzip／檔案預覽畫面開啟的關係——預覽模式不執行程式。請先解壓縮，把 HTML 檔存到「檔案」App，再長按 → 分享 → 用 Safari 開啟（見步驟 3、4）。這段期間的點擊沒有送出驗證，不會消耗啟用次數。</p>
+  </details>
+  <details>
+    <summary>顯示「序號不存在或不屬於本產品」？</summary>
+    <p>多半是複製不完整或多了空格。回到訂單信重新整串複製 License key，貼上前先清空輸入框。序號請勿手打，避免把 0／O、1／l 看錯。</p>
+  </details>
+  <details>
+    <summary>顯示啟用次數已達上限？</summary>
+    <p>同一序號最多啟用 2 次，重裝、換瀏覽器或換裝置都會再計一次。請透過下方 LINE 聯絡賣家，附上購買的 Email，協助重置啟用次數。</p>
+  </details>
+  <details>
+    <summary>沒收到訂單信／找不到下載連結？</summary>
+    <p>檢查垃圾郵件與促銷資料夾，並確認結帳填的 Email。也可以用結帳 Email 登入 Gumroad，到 Library 重新下載軟體與查看序號。</p>
+  </details>
+  <details>
+    <summary>換手機／電腦，資料和啟用怎麼辦？</summary>
+    <p>舊裝置先到「設定與備份」匯出 JSON 備份，新裝置開啟軟體、貼序號啟用（會再計一次啟用次數）後匯入備份即可。清除瀏覽器資料前也請先備份，否則本機資料會消失。</p>
+  </details>
+  <details>
+    <summary>一定要連網才能用嗎？</summary>
+    <p>首次啟用需連網驗證；啟用後可離線使用，離線寬限 7 天，之後連網開啟一次重新驗證即可，定期驗證不會增加啟用次數。</p>
+  </details>
+  <details>
+    <summary>為什麼沒有即時股價？</summary>
+    <p>單機版定位是離線整理工具，價格由你手動輸入或 CSV 匯入，工具幫你整理觀察區間、設定價位狀態與交易損益，不提供即時行情。</p>
+  </details>
+
+  <div class="cta">
+    <a class="btn line" href="https://line.me/R/ti/p/%40ebu2381r" target="_blank" rel="noopener">加入 LINE 官方帳號 @ebu2381r</a>
+    <a class="btn" href="https://4974212738028.gumroad.com/l/soogge" target="_blank" rel="noopener">Gumroad 商品頁</a>
+  </div>
+  <p class="muted small" style="text-align:center">啟用或下載問題，透過 LINE 聯絡時請附上購買 Email 與錯誤畫面截圖（序號請勿公開傳送）。</p>
+</section>
+
+<footer>
+  台股美股觀察清單單機版 v1.x<br>
+  本軟體僅供個人數據整理與技術分析參考，無推介買賣或投資建議，買賣自行決定、自負盈虧。<br>
+  價格為使用者手動輸入或 CSV 匯入，非即時行情。
+</footer>
+
+</div>
+</body>
+</html>
