@@ -2547,8 +2547,9 @@ function renderStocks(){
           "<div class='pc-sub'>依趨勢、均線、量價、動能等綜合整理，非歷史回測勝率、非獲利保證。</div></div>"+
       "</div>"+
       "<div class='pc-quote'>"+
-        "<div class='pc-quote-top'><span class='pc-k'>現價"+(s.autoPrice===false?"（手動覆寫）":s.priceSource==="intraday"?"（盤中報價・自備資料源）":"（自動同步最新收盤）")+"</span>"+
-          "<span class='pc-quote-price'>"+(p==null?"尚未輸入":mf(p))+"</span>"+chgTxt+"</div>"+
+        "<div class='pc-quote-top'><span class='pc-k'>現價"+(s.autoPrice===false?"（手動覆寫）":window.__quoteMode==="manual"?"（手動模式）":s.priceSource==="intraday"?"（盤中報價・自備資料源）":"（自動同步最新收盤）")+"</span>"+
+          "<span class='pc-quote-price'>"+(p!=null?mf(p):(s.autoPrice!==false&&window.__quoteMode!=="manual"?(s.refPrice?mf(s.refPrice):"同步中…"):"尚未輸入"))+"</span>"+chgTxt+"</div>"+
+        (p==null&&s.autoPrice!==false&&window.__quoteMode!=="manual"?"<span class='pc-badge near'>⏳ 正在自動同步最新收盤…</span>":"")+
         (p==null?"":"<span class='pc-badge "+st.key+"'>"+esc(badgeTxt)+"</span>")+
         "<div class='pc-sub'>點下方「📈 報價走勢」開啟近 1／3／6 月每日收盤走勢（台股／美股皆由公開每日收盤資料繪製，可能延遲或與券商有差異，僅供參考、非投資建議）；現價依「授權管理→報價同步方式」自動同步"+(s.priceDate?"（"+esc(s.priceDate)+(s.priceSource==="intraday"?" 盤中":" 收盤")+"）":"")+"，你也可以直接改下方欄位手動覆寫，手動值會保留、不被自動同步蓋掉；在走勢圖按「↻ 同步最新收盤」可恢復自動。漲跌幅以參考收盤價計算。</div>"+
         "<div class='price-row'><label for='px-"+s.id+"'>現價</label>"+
@@ -2574,7 +2575,7 @@ function renderStocks(){
       if(s.currentPrice==null){ s.autoPrice=true; s.priceDate=null; }
       else { s.autoPrice=false; s.priceDate=null; s.priceSource=null; }
       save(); renderStocks();
-      toast(s.currentPrice==null ? s.code+" 已恢復自動同步最新收盤（開啟走勢圖或總覽熱力圖即套入）"
+      toast(s.currentPrice==null ? s.code+" 已恢復自動同步最新收盤，正在同步…"
         : s.code+" 現價已手動覆寫並保留："+stockStatus(s).label.replace(/^[●⚠]\s*/,""));
     });
   });
@@ -4097,18 +4098,27 @@ function quoteSyncNowManual(){
   quoteMsg=" "+msg;renderAll();quoteFeedback(quoteStatusText(),false);toast(msg);
  });
 }
+function heatApplyCached(){
+ var changed=false;
+ state.stocks.forEach(function(s){var d=heatData[heatKey(s)];
+  if(d&&d.price>0&&s.autoPrice!==false&&!s.sample&&(s.currentPrice!==d.price||s.priceDate!==d.date)){
+   s.currentPrice=d.price;s.priceDate=d.date;s.priceSource=d.intraday?"intraday":"daily";changed=true;}});
+ if(changed)save();
+ return changed;
+}
 function heatEnsure(list,force,onDone){
  if(pref.quoteMode==="manual"){heatPaint(list);
   if(onDone)onDone({ok:0,total:list.length,manual:true});return;}
  if(pref.quoteMode==="intraday"){quoteSyncIntraday(force,!!onDone);return;}
  if(!list.length){if(onDone)onDone({ok:0,total:0});return;}
+ heatApplyCached();
  if(heatLoading){if(onDone)heatWaiters.push(onDone);return;}
  var now=Date.now(),stale=now-heatAt>30*60*1000;
  var missing=list.some(function(s){return !heatData[heatKey(s)];});
  if(!force&&!stale&&!missing){
   if(onDone)onDone({ok:list.filter(function(s){return heatData[heatKey(s)];}).length,total:list.length,cached:true});return;}
  if(!force&&heatFailAt&&now-heatFailAt<5*60*1000&&!missing){
-  if(onDone)onDone({ok:0,total:list.length});return;}
+  if(onDone)onDone({ok:list.filter(function(s){return heatData[heatKey(s)];}).length,total:list.length});return;}
  heatLoading=true;heatPaint(list);
  var queue=list.slice(),done=0,ok=0;
  function next(){
@@ -4139,19 +4149,39 @@ function heatEnsure(list,force,onDone){
    }).catch(function(){});
   })).then(function(){done+=batch.length;
    /* 熱力圖抓到的最新收盤同步套入現價（未手動覆寫者）；手動值保留 */
-   var changed=false;
-   state.stocks.forEach(function(s){var d=heatData[heatKey(s)];
-    if(d&&d.price>0&&s.autoPrice!==false&&!s.sample&&(s.currentPrice!==d.price||s.priceDate!==d.date)){
-     s.currentPrice=d.price;s.priceDate=d.date;s.priceSource="daily";changed=true;}});
-   if(changed)save();
+   heatApplyCached();
    heatPaint(ovList());next();});
  }
  next();
+}
+/* 卡片現價自動同步：新增標的／切到台股美股頁／清空現價後，不必先開總覽熱力圖或走勢圖，
+   缺現價（或收盤快取逾 30 分鐘）的自動模式標的會自動抓最新收盤套入；手動覆寫與手動模式不動。
+   失敗後 60 秒內不重抓，避免連續重繪時一直打資料源。 */
+var priceSyncAt={},priceSyncTimer=null;
+function schedulePriceSync(){
+ if(pref.quoteMode==="manual")return;
+ clearTimeout(priceSyncTimer);
+ priceSyncTimer=setTimeout(function(){
+  var list=visible().filter(function(s){return s.autoPrice!==false&&!s.sample;});
+  if(pref.quoteMode==="intraday"){
+   if(list.some(function(s){return s.currentPrice==null;}))quoteSyncIntraday(false);
+   return;}
+  var now=Date.now(),stale=now-heatAt>30*60*1000;
+  var need=list.filter(function(s){
+   if(s.currentPrice!=null&&heatData[heatKey(s)]&&!stale)return false;
+   var at=priceSyncAt[heatKey(s)]||0;
+   if(now-at<60*1000)return false;
+   return true;});
+  if(!need.length)return;
+  need.forEach(function(s){priceSyncAt[heatKey(s)]=now;});
+  heatEnsure(need,false,function(r){if(r&&r.ok>0)renderAll();});
+ },60);
 }
 setInterval(function(){
  if(document.hidden)return;
  if(pref.quoteMode==="intraday"){quoteSyncIntraday(false);return;}
  if(typeof ui!=="undefined"&&ui.tab==="overview"&&document.getElementById("heatGrid"))heatEnsure(list,false);
+ else schedulePriceSync();
 },60*1000);
 
 /* 報價同步方式（使用者自選）：daily=每日收盤免費自動；intraday=盤中報價自備 FinMind token
@@ -5435,8 +5465,9 @@ switchTab=function(tab){
  if(tab==="journal")renderJournal();if(tab==="overview")renderOverview();if(tab==="screener")renderScreener();
  if(tab==="groups")renderGroups();if(tab==="events")renderEvents();if(tab==="saturday")renderSaturday();
  if(tab==="teach")renderTeach();if(tab==="backtest")renderBacktest();if(tab==="help")renderHelp();
+ if(tab==="watch"||tab==="screener")schedulePriceSync();
  window.scrollTo({top:0});};
-renderAll=function(){origRender();decorateCards();applyPref();
+renderAll=function(){origRender();decorateCards();applyPref();schedulePriceSync();
  if(ui.tab==="overview")renderOverview();if(ui.tab==="screener")renderScreener();if(ui.tab==="groups")renderGroups();
  if(ui.tab==="events")renderEvents();if(ui.tab==="saturday")renderSaturday();if(ui.tab==="teach")renderTeach();};
 function build(){
