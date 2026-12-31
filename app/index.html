@@ -2945,10 +2945,104 @@ function renderGroups(){var el=section("tab-groups","<div class='panel'><h2>自�
   state.groups.map(function(g){return "<option"+(s.group===g?" selected":"")+">"+esc(g)+"</option>"}).join("")+"</select></div>"}).join("")+"</div></div>");
  el.querySelector("#addGroup").onclick=function(){if(!requireFull("自選分組"))return;var v=el.querySelector("#newGroup").value.trim();if(v&&state.groups.indexOf(v)<0){state.groups.push(v);save();renderGroups();}};
  el.querySelectorAll("[data-group]").forEach(function(sel){sel.onchange=function(){if(!requireFull("自選分組")){renderGroups();return;}var s=state.stocks.find(function(x){return x.id===sel.dataset.group});if(s){s.group=sel.value;save();renderGroups();}};});bindJump(el);}
-function renderEvents(){var el=section("tab-events","<div class='panel'><h2>事件行事曆</h2><p class='sub'>記錄財報、除權息、法說與自己的檢討日；資料存在本機。</p>"+
- "<div class='toolbar'><input type='date' id='evDate' style='width:auto'><input type='text' id='evTitle' placeholder='事件（例：2330 法說）'><button class='btn primary' id='evAdd'>＋ 新增事件</button></div><div class='enh-list'>"+
- (state.events.length?state.events.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){return "<div class='enh-row'><b>"+esc(e.date)+"</b><div class='grow'>"+esc(e.title)+"</div><button class='btn small danger' data-evdel='"+e.id+"'>刪除</button></div>"}).join(""):"<div class='empty'>尚無事件</div>")+"</div></div>");
- el.querySelector("#evAdd").onclick=function(){if(!requireFull("事件行事曆"))return;var d=el.querySelector("#evDate").value,t=el.querySelector("#evTitle").value.trim();if(!d||!t){toast("請填日期與事件");return;}state.events.push({id:uid(),date:d,title:t});save();renderEvents();};
+/* 事件行事曆內建資料（2027）：台股休市依證交所116年市場開休市日期整理；
+   美股休市依 NYSE 2027 行事曆；FOMC 依 Federal Reserve 2026-11-12 修訂暫定日程
+   （每次會議前才確認）；台積電法說依公司公告。遇臨時異動以官方公告為準。 */
+var EV_CATS=[["all","全部"],["tw","台股休市／開盤"],["us","美股休市"],["macro","FOMC 總經"],["company","公司事件"],["rule","結算／申報期限"],["mine","我的事件"]];
+var evFilter="all", evShowPast=false;
+function evBuiltin(){
+ var E=[];
+ function add(date,title,cat,note,end){E.push({date:date,end:end||"",title:title,cat:cat,note:note||"",builtin:true});}
+ /* 台股 2027 */
+ add("2027-01-01","台股休市｜開國紀念日（元旦）","tw","1/4（一）開始交易");
+ add("2027-01-04","台股開始交易｜國曆新年開盤","tw","");
+ add("2027-01-08","2330 台積電公布 2026 年 12 月營收","company","公司預定 13:30 公布");
+ add("2027-01-14","2330 台積電 2026Q4 法說會","company","台灣時間 14:00，公布 Q4 財報與 2027Q1 展望");
+ add("2027-02-01","台股封關｜農曆春節前最後交易日","tw","2/2、2/3 無交易，僅辦理結算交割");
+ add("2027-02-02","台股無交易｜僅辦理結算交割","tw","","2027-02-03");
+ add("2027-02-04","台股休市｜農曆春節","tw","含除夕與補假","2027-02-10");
+ add("2027-02-11","台股開紅盤｜春節後開始交易","tw","");
+ add("2027-03-01","台股休市｜和平紀念日補假","tw","");
+ add("2027-04-05","台股休市｜兒童節／清明節","tw","","2027-04-06");
+ add("2027-04-30","台股休市｜勞動節補假","tw","");
+ add("2027-06-09","台股休市｜端午節","tw","");
+ add("2027-09-15","台股休市｜中秋節","tw","");
+ add("2027-09-28","台股休市｜孔子誕辰／教師節","tw","");
+ add("2027-10-11","台股休市｜國慶日補假","tw","");
+ add("2027-10-25","台股休市｜臺灣光復暨金門古寧頭大捷紀念日","tw","");
+ add("2027-12-24","台股休市｜行憲紀念日補假","tw","");
+ add("2027-12-30","台股 2027 年最後交易日","tw","12/31 休市");
+ add("2027-12-31","台股休市｜2028 年開國紀念日補假","tw","");
+ /* 美股 2027（NYSE） */
+ [["2027-01-01","元旦"],["2027-01-18","馬丁路德金恩日"],["2027-02-15","華盛頓誕辰（總統日）"],
+  ["2027-03-26","耶穌受難日"],["2027-05-31","陣亡將士紀念日"],["2027-06-18","六月節補假"],
+  ["2027-07-05","獨立紀念日補假"],["2027-09-06","勞動節"],["2027-11-25","感恩節"],
+  ["2027-12-24","聖誕節補假"]].forEach(function(x){add(x[0],"美股休市｜"+x[1],"us","NYSE／Nasdaq 全日休市（美東日期）");});
+ add("2027-11-26","美股提早收盤｜感恩節翌日","us","美東 13:00 收盤（台灣時間 11/27 02:00）");
+ /* FOMC 2027 決策日（暫定） */
+ [["2027-01-27",""],["2027-03-17","含經濟預測"],["2027-04-28",""],["2027-06-09","含經濟預測"],
+  ["2027-07-28",""],["2027-09-15","含經濟預測"],["2027-11-17","含經濟預測，2027 最後一次決策"]]
+  .forEach(function(x){add(x[0],"FOMC 利率決策","macro","美東 14:00 公布"+(x[1]?"，"+x[1]:"")+"；日期暫定，以 Fed 確認為準");});
+ add("2027-10-27","FOMC 策略會議（無利率決策）","macro","10/26–10/27 討論貨幣政策策略，不公布利率決策");
+ /* 規則型：台指期月結算（第三個週三，遇台股休市順延次一交易日） */
+ var twOff={"2027-01-01":1,"2027-02-02":1,"2027-02-03":1,"2027-02-04":1,"2027-02-05":1,"2027-02-08":1,"2027-02-09":1,"2027-02-10":1,"2027-03-01":1,"2027-04-05":1,"2027-04-06":1,"2027-04-30":1,"2027-06-09":1,"2027-09-15":1,"2027-09-28":1,"2027-10-11":1,"2027-10-25":1,"2027-12-24":1,"2027-12-31":1};
+ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+ for(var m=0;m<12;m++){
+   var d=new Date(2027,m,1), wed=0;
+   while(wed<3){if(d.getDay()===3)wed++; if(wed<3)d.setDate(d.getDate()+1);}
+   var shifted=false;
+   while(twOff[iso(d)]||d.getDay()===0||d.getDay()===6){d.setDate(d.getDate()+1);shifted=true;}
+   add(iso(d),"台指期月契約最後交易／結算日","rule","每月第三個週三"+(shifted?"，遇休市順延":"")+"；以期交所公告為準");
+ }
+ /* 規則型：台股申報期限 */
+ for(var m2=1;m2<=12;m2++)
+   add("2027-"+String(m2).padStart(2,"0")+"-10","台股月營收公布期限","rule","上市櫃公司原則上每月 10 日前公布上月營收；遇假日或公司公告調整，以公開資訊觀測站為準");
+ add("2027-03-31","台股 2026 年年報／Q4 財報申報期限","rule","法定期限，遇假日順延，以公告為準");
+ add("2027-05-15","台股 2027Q1 財報申報期限","rule","法定期限，遇假日順延，以公告為準");
+ add("2027-08-14","台股 2027Q2（半年報）申報期限","rule","法定期限，遇假日順延，以公告為準");
+ add("2027-11-14","台股 2027Q3 財報申報期限","rule","法定期限，遇假日順延，以公告為準");
+ return E;
+}
+function evAll(){
+ var mine=(state.events||[]).map(function(e){return {id:e.id,date:e.date,end:e.end||"",title:e.title,cat:e.cat||"mine",note:e.note||"",builtin:false};});
+ return evBuiltin().concat(mine).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+}
+function renderEvents(){
+ var today=new Date(); today.setHours(0,0,0,0);
+ function days(e){return Math.round((new Date(e.date+"T00:00:00")-today)/86400000);}
+ function when(e){var n=days(e);return n<0?(-n)+" 天前":n===0?"今天":n===1?"明天":n+" 天後";}
+ var all=evAll();
+ var upcoming=all.filter(function(e){return days(e)>=0;});
+ var next30=upcoming.filter(function(e){return days(e)<=30;});
+ var list=all.filter(function(e){
+   if(!evShowPast&&days(e)<0)return false;
+   if(evFilter==="mine")return !e.builtin;
+   if(evFilter!=="all")return e.cat===evFilter;
+   return true;});
+ var catName={}; EV_CATS.forEach(function(c){catName[c[0]]=c[1];});
+ var lastMonth="";
+ var rows=list.map(function(e){
+   var mon=e.date.slice(0,7), head="";
+   if(mon!==lastMonth){lastMonth=mon;head="<h3 style='margin:16px 0 8px'>"+mon.replace("-"," 年 ")+" 月</h3>";}
+   return head+"<div class='enh-row'><div style='min-width:104px'><b>"+esc(e.date.slice(5))+"</b>"+
+     (e.end?"<div class='enh-small'>～"+esc(e.end.slice(5))+"</div>":"")+
+     "<div class='enh-small'>"+when(e)+"</div></div>"+
+     "<div class='grow'><b>"+esc(e.title)+"</b> <span class='tag'>"+esc(e.builtin?catName[e.cat]:"我的事件")+"</span>"+
+     (e.note?"<div class='enh-small'>"+esc(e.note)+"</div>":"")+"</div>"+
+     (e.builtin?"":"<button class='btn small danger' data-evdel='"+e.id+"'>刪除</button>")+"</div>";
+ }).join("");
+ var el=section("tab-events","<div class='panel'><h2>事件行事曆</h2>"+
+  "<p class='sub'>已內建 2027 年台股／美股休市與開盤、FOMC 決策、台指期結算、月營收與財報申報期限、台積電法說等 "+evBuiltin().length+" 筆事件；也可新增自己的財報、除權息、法說與檢討日（存在本機）。日期如有臨時異動，以證交所、NYSE、Fed 與公司公告為準；內容僅供整理參考，非投資建議。</p>"+
+  "<div class='stats'>"+stat("未來 30 天事件",next30.length+" 筆","")+
+  stat("下一個事件",upcoming.length?upcoming[0].date.slice(5)+" "+when(upcoming[0]):"—",upcoming.length?upcoming[0].title:"")+
+  stat("我的事件",(state.events||[]).length+" 筆","本機保存")+"</div>"+
+  "<div class='enh-chips'>"+EV_CATS.map(function(c){return "<button class='enh-chip"+(evFilter===c[0]?" on":"")+"' data-evcat='"+c[0]+"'>"+c[1]+"</button>";}).join("")+
+  "<button class='enh-chip"+(evShowPast?" on":"")+"' id='evPast'>"+(evShowPast?"隱藏過去":"顯示過去")+"</button></div>"+
+  "<div class='toolbar'><input type='date' id='evDate' style='width:auto'><input type='text' id='evTitle' placeholder='新增我的事件（例：2330 除權息）'><button class='btn primary' id='evAdd'>＋ 新增事件</button></div>"+
+  "<div class='enh-list'>"+(rows||"<div class='empty'>此分類目前沒有事件</div>")+"</div></div>");
+ el.querySelectorAll("[data-evcat]").forEach(function(b){b.onclick=function(){evFilter=b.dataset.evcat;renderEvents();};});
+ el.querySelector("#evPast").onclick=function(){evShowPast=!evShowPast;renderEvents();};
+ el.querySelector("#evAdd").onclick=function(){if(!requireFull("事件行事曆"))return;var d=el.querySelector("#evDate").value,t=el.querySelector("#evTitle").value.trim();if(!d||!t){toast("請填日期與事件");return;}state.events.push({id:uid(),date:d,title:t,cat:"mine"});save();evFilter="mine";renderEvents();toast("已加入我的事件");};
  el.querySelectorAll("[data-evdel]").forEach(function(b){b.onclick=function(){state.events=state.events.filter(function(e){return e.id!==b.dataset.evdel});save();renderEvents();};});}
 function renderSaturday(){var list=visible().slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)});
  var j=computeJournal();var sells=j.sellResults.TW.total+j.sellResults.US.total;var wins=j.sellResults.TW.wins+j.sellResults.US.wins;
@@ -3151,7 +3245,7 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜完整功能藍圖 vs 正式版 v1.x</h2><p class='sub'>這張表讓已啟用序號的消費者看清楚差異：左欄是內部完整功能藍圖（私人測試版），右欄是目前買斷正式版實際交付內容。正式版以「不依賴 Muse、購買後穩定使用」為優先；報價走勢採第三方延遲資料呈現，未提供的功能就不假裝有。未來增加或移除功能，會在版本更新時同步說明；實際功能以購買時商品頁與本頁為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>完整功能藍圖（私人版）</th><th>消費者正式版 v1.x</th></tr></thead><tbody><tr><td>主分頁與總覽</td><td>總覽、台股、美股、篩選器、自選分組、交易日誌、事件、週六統籌、教學、授權、說明</td><td>✓ 相同主分頁，啟用後預設進入總覽</td></tr><tr><td>每日名單</td><td>台股＋美股前十檔、參考區間、警示線、信心分數</td><td>✓ 完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>股票卡片介面</td><td>排名、參考收盤價、觀察區間、目標區＋信心、延遲報價框、到價提醒</td><td>✓ 相同版式：排名、參考收盤價、觀察價格區間、設定目標區＋技術信心分數、現價框與到價提醒（標記已讀／忽略）；報價數字為手動現價，延遲走勢圖由 TradingView 提供</td></tr><tr><td>報價</td><td>延遲報價約 15–20 分鐘、約每 5 分鐘更新</td><td>✓ 卡片開啟第三方延遲報價走勢圖（TradingView）；狀態判斷現價手動或 CSV</td></tr><tr><td>股票搜尋</td><td>全市場搜尋、清單外結果卡與延遲報價</td><td>△ 點搜尋欄跳出下拉清單（清單內＋常見代碼如 0050／0056），選取直接跳到卡片或新增；價格需手動輸入</td></tr><tr><td>篩選器／熱力圖／ETF</td><td>篩選、市場熱力圖、ETF 專區、提醒與觀察天氣</td><td>✓ 皆有；提醒為開啟軟體時在本機整理，不推播</td></tr><tr><td>教學圖卡</td><td>20 張，含分類、搜尋、收藏</td><td>✓ 正式版完整 20 張（試用前 6 張）</td></tr><tr><td>交易日誌／分組／事件／週六統籌</td><td>不限筆數、損益、個人紀錄勝率、重新排名</td><td>✓ 皆有，資料存在本機，可 CSV／JSON 備份</td></tr><tr><td>估值／籌碼／四維整理</td><td>有估值、籌碼、反轉與健檢欄位，多項正式資料仍待補</td><td>△ 顯示待補與技術狀態提示，不編造數字</td></tr><tr><td>迷你走勢圖／關鍵指標</td><td>卡片內走勢與指標整理</td><td>✓ 卡片內延遲報價迷你走勢圖（1 個月，可開完整圖表）</td></tr><tr><td>回測</td><td>另有回測勝率整理（與信心分數分開）</td><td>✓ 本機回測：均線交叉／定期定額，自備歷史收盤價或 CSV，含成本、最大回撤與買入持有比較；信心分數仍非回測勝率</td></tr><tr><td>外觀主題</td><td>外觀主題（含跟隨系統）</td><td>✓ 7 種：跟隨系統、深海軍藍、淺色清爽、暖陽米金、墨綠、紫夜、純黑 OLED，選擇存本機</td></tr><tr><td>分享</td><td>分享圖卡、文案與 LINE QR</td><td>△ 單檔／晨報／週六文字摘要分享</td></tr><tr><td>電子報名單管理</td><td>訂閱表單與名單管理</td><td>— 不含名單管理；客服與教學走 LINE @ebu2381r</td></tr><tr><td>資料保存與同步</td><td>Muse 後端保存</td><td>△ 本機保存＋JSON 匯出還原；無雲端多裝置自動同步</td></tr><tr><td>使用方式與備援</td><td>需在 Muse 內使用</td><td>✓ 不需 Muse，官方線上版＋單機 zip 備份，序號無啟用次數上限、每 7 天自動驗證</td></tr></tbody></table></div><p class='sub'>✓＝已提供　△＝簡化版／本機版　—＝目前未提供。內容僅供參考，非投資建議。</p></div>");
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜完整功能藍圖 vs 正式版 v1.x</h2><p class='sub'>這張表讓已啟用序號的消費者看清楚差異：左欄是內部完整功能藍圖（私人測試版），右欄是目前買斷正式版實際交付內容。正式版以「不依賴 Muse、購買後穩定使用」為優先；報價走勢採第三方延遲資料呈現，未提供的功能就不假裝有。未來增加或移除功能，會在版本更新時同步說明；實際功能以購買時商品頁與本頁為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>完整功能藍圖（私人版）</th><th>消費者正式版 v1.x</th></tr></thead><tbody><tr><td>主分頁與總覽</td><td>總覽、台股、美股、篩選器、自選分組、交易日誌、事件、週六統籌、教學、授權、說明</td><td>✓ 相同主分頁，啟用後預設進入總覽</td></tr><tr><td>每日名單</td><td>台股＋美股前十檔、參考區間、警示線、信心分數</td><td>✓ 完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>股票卡片介面</td><td>排名、參考收盤價、觀察區間、目標區＋信心、延遲報價框、到價提醒</td><td>✓ 相同版式：排名、參考收盤價、觀察價格區間、設定目標區＋技術信心分數、現價框與到價提醒（標記已讀／忽略）；報價數字為手動現價，延遲走勢圖由 TradingView 提供</td></tr><tr><td>報價</td><td>延遲報價約 15–20 分鐘、約每 5 分鐘更新</td><td>✓ 卡片開啟第三方延遲報價走勢圖（TradingView）；狀態判斷現價手動或 CSV</td></tr><tr><td>股票搜尋</td><td>全市場搜尋、清單外結果卡與延遲報價</td><td>△ 點搜尋欄跳出下拉清單（清單內＋常見代碼如 0050／0056），選取直接跳到卡片或新增；價格需手動輸入</td></tr><tr><td>篩選器／熱力圖／ETF</td><td>篩選、市場熱力圖、ETF 專區、提醒與觀察天氣</td><td>✓ 皆有；提醒為開啟軟體時在本機整理，不推播</td></tr><tr><td>教學圖卡</td><td>20 張，含分類、搜尋、收藏</td><td>✓ 正式版完整 20 張（試用前 6 張）</td></tr><tr><td>交易日誌／分組／事件／週六統籌</td><td>不限筆數、損益、個人紀錄勝率、重新排名</td><td>✓ 皆有；事件行事曆內建 2027 台股／美股休市、FOMC、結算與申報期限，可再加自己的事件，資料存在本機，可 CSV／JSON 備份</td></tr><tr><td>估值／籌碼／四維整理</td><td>有估值、籌碼、反轉與健檢欄位，多項正式資料仍待補</td><td>△ 顯示待補與技術狀態提示，不編造數字</td></tr><tr><td>迷你走勢圖／關鍵指標</td><td>卡片內走勢與指標整理</td><td>✓ 卡片內延遲報價迷你走勢圖（1 個月，可開完整圖表）</td></tr><tr><td>回測</td><td>另有回測勝率整理（與信心分數分開）</td><td>✓ 本機回測：均線交叉／定期定額，自備歷史收盤價或 CSV，含成本、最大回撤與買入持有比較；信心分數仍非回測勝率</td></tr><tr><td>外觀主題</td><td>外觀主題（含跟隨系統）</td><td>✓ 7 種：跟隨系統、深海軍藍、淺色清爽、暖陽米金、墨綠、紫夜、純黑 OLED，選擇存本機</td></tr><tr><td>分享</td><td>分享圖卡、文案與 LINE QR</td><td>△ 單檔／晨報／週六文字摘要分享</td></tr><tr><td>電子報名單管理</td><td>訂閱表單與名單管理</td><td>— 不含名單管理；客服與教學走 LINE @ebu2381r</td></tr><tr><td>資料保存與同步</td><td>Muse 後端保存</td><td>△ 本機保存＋JSON 匯出還原；無雲端多裝置自動同步</td></tr><tr><td>使用方式與備援</td><td>需在 Muse 內使用</td><td>✓ 不需 Muse，官方線上版＋單機 zip 備份，序號無啟用次數上限、每 7 天自動驗證</td></tr></tbody></table></div><p class='sub'>✓＝已提供　△＝簡化版／本機版　—＝目前未提供。內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;document.getElementById("helpTheme").onclick=openThemePicker;}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
