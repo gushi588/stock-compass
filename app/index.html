@@ -96,6 +96,7 @@ input[type=text],input[type=number],input[type=date],input[type=url],select,text
   background:#0b1425;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid #3a5a94;outline-offset:0;border-color:#3a5a94}
 .toolbar input[type=text]{width:auto;flex:1 1 170px}
+.ev-form{display:grid;grid-template-columns:170px 1fr auto;gap:8px;align-items:end;margin-bottom:6px}.ev-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}.ev-form input{width:100%;box-sizing:border-box;min-height:44px}.ev-form .btn{min-height:44px;white-space:nowrap}.ev-hint{font-size:12.5px;color:var(--faint);margin:0 0 14px;line-height:1.6}@media(max-width:560px){.ev-form{grid-template-columns:1fr}.ev-form .btn{width:100%}}
 .toolbar select{width:auto;flex:0 1 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:13px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.brand h1{font-size:17px}}
@@ -4970,7 +4971,7 @@ function renderEvents(){
   stat("我的事件",(state.events||[]).length+" 筆","本機保存")+"</div>"+
   "<div class='enh-chips'>"+EV_CATS.map(function(c){return "<button class='enh-chip"+(evFilter===c[0]?" on":"")+"' data-evcat='"+c[0]+"'>"+c[1]+"</button>";}).join("")+
   "<button class='enh-chip"+(evShowPast?" on":"")+"' id='evPast'>"+(evShowPast?"隱藏過去":"顯示過去")+"</button></div>"+
-  "<div class='toolbar'><input type='date' id='evDate' style='width:auto'><input type='text' id='evTitle' placeholder='新增我的事件（例：2330 除權息）'><button class='btn primary' id='evAdd'>＋ 新增事件</button></div>"+
+  "<div class='ev-form'><label>日期<input type='date' id='evDate' aria-label='事件日期'></label><label>事件名稱<input type='text' id='evTitle' placeholder='例：2330 除權息' aria-label='事件名稱'></label><button class='btn primary' id='evAdd'>＋ 新增事件</button></div><p class='ev-hint'>新增我的事件：先選日期，再填事件名稱（例：2330 除權息、AAPL 財報、自己的檢討日），按「＋ 新增事件」即可，存在這台裝置。</p>"+
   "<div class='enh-list'>"+(rows||"<div class='empty'>此分類目前沒有事件</div>")+"</div></div>");
  el.querySelectorAll("[data-evcat]").forEach(function(b){b.onclick=function(){evFilter=b.dataset.evcat;renderEvents();};});
  el.querySelector("#evPast").onclick=function(){evShowPast=!evShowPast;renderEvents();};
