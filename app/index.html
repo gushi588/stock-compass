@@ -561,7 +561,7 @@ table.cmp .no{color:var(--faint)}
         <button data-market="TW" class="on">台股</button>
         <button data-market="US">美股</button>
       </div>
-      <input type="text" id="searchBox" placeholder="搜尋代碼或名稱…" aria-label="搜尋">
+      <input type="text" id="searchBox" placeholder="搜尋清單，或輸入代碼新增（如 0056）…" aria-label="搜尋">
       <select id="styleFilter" aria-label="選股風格篩選"></select>
       <select id="statusFilter" aria-label="設定價位狀態篩選">
         <option value="">全部狀態</option>
@@ -1390,12 +1390,35 @@ function stockStatus(s){
   }
   return {key:"none", label:"未設定目標價位"};
 }
+var KNOWN_STOCKS = {
+  "0050":["元大台灣50","穩健"],"0056":["元大高股息","高股息"],"006208":["富邦台50","穩健"],
+  "00878":["國泰永續高股息","高股息"],"00919":["群益台灣精選高息","高股息"],
+  "00929":["復華台灣科技優息","高股息"],"00713":["元大台灣高息低波","高股息"],
+  "00631L":["元大台灣50正2","動能突破"],"00679B":["元大美債20年","低波動防禦"],
+  "2330":["台積電","穩健"],"2317":["鴻海","穩健"],"2454":["聯發科","成長動能"],
+  "AAPL":["Apple","穩健"],"MSFT":["Microsoft","穩健"],"NVDA":["NVIDIA","成長動能"],
+  "AMZN":["Amazon","成長動能"],"GOOGL":["Alphabet","成長動能"],"META":["Meta","成長動能"],
+  "TSLA":["Tesla","成長動能"],"AVGO":["Broadcom","成長動能"],"SPY":["SPDR S&P 500 ETF","穩健"],
+  "QQQ":["Invesco QQQ","成長動能"],"VOO":["Vanguard S&P 500 ETF","穩健"]
+};
+function searchQuery(){
+  var el=document.getElementById("searchBox");
+  return el ? el.value.trim() : "";
+}
+function searchPrefill(){
+  var q=searchQuery().toUpperCase();
+  if(!q) return null;
+  var known=KNOWN_STOCKS[q];
+  var market=/^[0-9]/.test(q)?"TW":"US";
+  return {market:market,code:q,name:known?known[0]:"",style:known?known[1]:"穩健",confidence:60};
+}
 function visibleStocks(){
   var list = state.stocks.slice();
   if(!isFull()) list = list.slice(0, TRIAL_LIMIT);
-  list = list.filter(function(s){ return s.market === ui.market; });
+  var q0 = isFull() ? searchQuery() : "";
+  if(!q0) list = list.filter(function(s){ return s.market === ui.market; });
   if(isFull()){
-    var q = document.getElementById("searchBox").value.trim().toLowerCase();
+    var q = q0.toLowerCase();
     var sf = document.getElementById("styleFilter").value;
     var stf = document.getElementById("statusFilter").value;
     var sort = document.getElementById("sortSel").value;
@@ -1450,13 +1473,21 @@ function renderStocks(){
   }else trialBar.classList.add("hidden");
 
   var list = visibleStocks();
+  var pre = isFull() ? searchPrefill() : null;
+  var exact = pre && state.stocks.some(function(s){ return String(s.code).toUpperCase()===pre.code; });
+  var addBanner = (pre && pre.code.length>=2 && !exact) ?
+    "<div class='empty' style='grid-column:1/-1'><div class='big'>🔍</div>"+
+    "「"+esc(pre.code)+(pre.name?" "+esc(pre.name):"")+"」不在目前觀察清單中。搜尋可查清單內股票，也可直接把輸入的代碼加入清單後自行設定區間。"+
+    "<div style='margin-top:12px'><button class='btn primary' id='btnSearchAdd'>＋ 新增 "+esc(pre.code)+(pre.name?" "+esc(pre.name):"")+" 到觀察清單</button></div></div>" : "";
   if(!list.length){
-    grid.innerHTML = "<div class='empty' style='grid-column:1/-1'><div class='big'>🗂</div>"+
+    grid.innerHTML = addBanner || ("<div class='empty' style='grid-column:1/-1'><div class='big'>🗂</div>"+
       (state.stocks.length ? "這個市場目前沒有可顯示的股票（試用版僅顯示前 "+TRIAL_LIMIT+" 檔，或篩選條件無結果）。"
-                           : "觀察清單是空的，點「＋ 新增股票」開始建立。")+"</div>";
+                           : "觀察清單是空的，點「＋ 新增股票」開始建立。")+"</div>");
+    var ba=document.getElementById("btnSearchAdd");
+    if(ba) ba.onclick=function(){ stockForm(null, pre); };
     return;
   }
-  grid.innerHTML = list.map(function(s){
+  grid.innerHTML = addBanner + list.map(function(s){
     var st = stockStatus(s);
     var p = num(s.currentPrice);
     var chgPct = (p!=null && s.refPrice) ? (p - s.refPrice)/s.refPrice*100 : null;
@@ -1494,6 +1525,8 @@ function renderStocks(){
         "<button class='btn small danger' data-del='"+s.id+"'>刪除"+(isFull()?"":" 🔒")+"</button>"+
       "</div></article>";
   }).join("");
+  var ba2=document.getElementById("btnSearchAdd");
+  if(ba2) ba2.onclick=function(){ stockForm(null, pre); };
 
   grid.querySelectorAll("[data-price]").forEach(function(inp){
     inp.addEventListener("change", function(){
@@ -1523,9 +1556,9 @@ function field(label, id, value, attrs, hint){
     "<input id='"+id+"' value='"+esc(value==null?"":value)+"' "+(attrs||"")+">"+
     (hint?"<div class='hint'>"+esc(hint)+"</div>":"")+"</div>";
 }
-function stockForm(id){
+function stockForm(id, prefill){
   var s = id ? state.stocks.find(function(x){ return x.id===id; }) : null;
-  var v = s || {market:ui.market,style:"穩健",confidence:60};
+  var v = s || prefill || {market:ui.market,style:"穩健",confidence:60};
   openModal("<h2>"+(s?"編輯股票":"新增股票")+"</h2><p class='sub'>區間與信心分數為你自己的整理，軟體不提供投資建議。</p>"+
     "<div class='form-grid'>"+
     "<div class='field'><label for='fMarket'>市場</label><select id='fMarket'>"+
