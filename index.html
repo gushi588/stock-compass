@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="https://gushi588.github.io/stock-compass/app/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://gushi588.github.io/stock-compass/app/apple-touch-icon.png">
 <title>台股美股觀察清單 線上版 v1.x｜產品銷售頁</title>
-<meta name="description" content="台股美股觀察清單線上版：每日觀察名單整理、參考區間紀律、搜尋與新增標的、交易日誌與 6 張核心教學圖卡。免費試用 3 天，買斷制；內容僅供整理參考，非投資建議。">
+<meta name="description" content="台股美股觀察清單線上版：每日觀察名單整理、參考區間紀律、搜尋代碼即時生成、熱力圖每日收盤自動更新、交易日誌與 20 張教學圖卡。免費試用 3 天，買斷制；內容僅供整理參考，非投資建議。">
 <style>
   :root{
     --bg:#0a0f16; --bg2:#0d141f; --panel:#111a28; --panel2:#162233;
@@ -501,7 +501,7 @@
     <div>
       <span class="ver-badge"><span class="dot"></span>線上版 v1.x ・ 買斷制 ・ 手機桌機都能用</span>
       <h1>台股美股觀察清單，<br>開盤前<span class="accent">名單與紀律</span>一次到位</h1>
-      <p class="subtitle">官方線上入口開啟就能用（無額外橫幅）：每日觀察名單整理、參考區間紀律、搜尋與新增標的、交易日誌；另附單機版作備份。<br><span class="mono" style="font-size:14px;color:var(--teal);word-break:break-all">gushi588.github.io/stock-compass/app/</span></p>
+      <p class="subtitle">官方線上入口開啟就能用（無額外橫幅）：每日觀察名單整理、參考區間紀律、搜尋代碼即時生成、熱力圖每日收盤自動更新、交易日誌；另附單機版作備份。<br><span class="mono" style="font-size:14px;color:var(--teal);word-break:break-all">gushi588.github.io/stock-compass/app/</span></p>
       <p class="value">別人賣看盤工具，我們給你「<strong>每天先整理名單、定好自己的紀律</strong>」的結果感：開盤前拿到台股與美股觀察名單，每檔附觀察區間、參考區間、技術信心分數、參考觸發條件與風險警示參考線。</p>
       <div class="cta-row">
         <a class="btn btn-gold" href="https://gushi588.github.io/stock-compass/app/" target="_blank" rel="noopener" data-link="trial">
@@ -557,7 +557,7 @@
   <div class="wrap">
     <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center">
       <h2>影片教學：20 秒看懂我們的優勢</h2>
-      <p>從每日名單、參考區間、搜尋新增到交易日誌與 6 張核心教學圖卡，一次看完每天的使用流程。</p>
+      <p>從每日名單、熱力圖、搜尋即時生成到交易日誌與 20 張教學圖卡，一次看完每天的使用流程。</p>
     </div>
 
     <div class="player" id="player">
@@ -591,9 +591,9 @@
         </div>
         <!-- Scene 3 -->
         <div class="scene" data-scene="2">
-          <div class="kicker">第 3 章 ・ 到價警示</div>
-          <h3>狀態標示，減少反覆盯盤</h3>
-          <p class="cap">輸入現價後，軟體依參考區間與警示線標示狀態；是否交易仍由你查證後自行決定。</p>
+          <div class="kicker">第 3 章 ・ 熱力圖與到價警示</div>
+          <h3>熱力圖自動更新，狀態一目了然</h3>
+          <p class="cap">總覽熱力圖依每日收盤自動更新漲跌與顏色；輸入現價後再依參考區間與警示線標示狀態，是否交易仍由你查證後自行決定。</p>
           <div class="scene-stage">
             <div class="alert-pop">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 4a6 6 0 016 6c0 5 2 6 2 6H4s2-1 2-6a6 6 0 016-6z" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 20a2.2 2.2 0 004 0" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -604,29 +604,29 @@
         </div>
         <!-- Scene 4 -->
         <div class="scene" data-scene="3">
-          <div class="kicker">第 4 章 ・ 搜尋與新增標的</div>
-          <h3>搜尋代碼，加入自己的清單</h3>
-          <p class="cap">搜尋清單內標的，或輸入代碼新增自己的標的，自行設定觀察區間、參考區間與警示線。</p>
+          <div class="kicker">第 4 章 ・ 搜尋即時生成</div>
+          <h3>輸入代碼，即時生成結果卡</h3>
+          <p class="cap">輸入台股或美股代碼（如 006208、2330、AAPL），即時看最新收盤、近 3 個月走勢與技術訊號；正式版再解鎖關鍵指標、法人籌碼、四維評級與同類比較，也可一鍵加入自己的清單。</p>
           <div class="scene-stage">
             <div class="app-card">
-              <div class="ac-head">範例股 B ・ 搜尋新增示意 <span class="tag">範例</span></div>
+              <div class="ac-head">範例股 B ・ 搜尋即時生成示意 <span class="tag">範例</span></div>
               <div class="bar-row"><span>趨勢動能</span><span class="bar"><i style="--w:82%"></i></span><b class="mono">82</b></div>
               <div class="bar-row"><span>估值觀念</span><span class="bar"><i style="--w:74%"></i></span><b class="mono">74</b></div>
               <div class="bar-row"><span>籌碼觀念整理</span><span class="bar"><i style="--w:79%"></i></span><b class="mono">79</b></div>
               <div class="bar-row"><span>風險乖離</span><span class="bar"><i style="--w:66%"></i></span><b class="mono">66</b></div>
-              <div style="color:var(--faint);font-size:13px;margin-top:12px">搜尋 ・ 新增標的 ・ 自行設定區間與警示線</div>
+              <div style="color:var(--faint);font-size:13px;margin-top:12px">搜尋即時生成 ・ 指標／籌碼／評級 ・ 一鍵加入清單</div>
             </div>
           </div>
         </div>
         <!-- Scene 5 -->
         <div class="scene" data-scene="4">
-          <div class="kicker">第 5 章 ・ 教學圖卡 6 張</div>
-          <h3>6 張核心圖卡，先懂觀念再操作</h3>
-          <p class="cap">6 張核心教學圖卡整理區間、信心分數、估值、量價籌碼與警示線觀念，僅供一般資訊參考。</p>
+          <div class="kicker">第 5 章 ・ 教學圖卡 20 張</div>
+          <h3>20 張教學圖卡，先懂觀念再操作</h3>
+          <p class="cap">20 張教學圖卡整理估值、技術、籌碼、基本面、ETF 與紀律觀念（試用看 6 張、正式版全開），可下載 PNG 分享，僅供一般資訊參考。</p>
           <div class="scene-stage">
             <div>
               <div class="teach-card">
-                <div class="tc-k">教學圖卡 ・ 紀律類（6 張核心圖卡）</div>
+                <div class="tc-k">教學圖卡 ・ 紀律類（共 20 張）</div>
                 <h4>先定參考區間，再自行查證決定</h4>
                 <p>區間與警示線是整理工具，不代表應買進或賣出。</p>
               </div>
@@ -663,9 +663,9 @@
     <div class="chapters" id="chapters">
       <button class="chap on" type="button" data-chap="0"><span class="no">第 1 章</span><span class="t">每日晨報</span><span class="d">開盤前名單整理</span></button>
       <button class="chap" type="button" data-chap="1"><span class="no">第 2 章</span><span class="t">參考區間</span><span class="d">等價格走進區間，不追高</span></button>
-      <button class="chap" type="button" data-chap="2"><span class="no">第 3 章</span><span class="t">到價警示</span><span class="d">依手動現價標示狀態</span></button>
-      <button class="chap" type="button" data-chap="3"><span class="no">第 4 章</span><span class="t">搜尋新增與教學整理</span><span class="d">搜尋清單或新增自己的標的</span></button>
-      <button class="chap" type="button" data-chap="4"><span class="no">第 5 章</span><span class="t">教學圖卡 6 張</span><span class="d">6 張核心觀念圖卡</span></button>
+      <button class="chap" type="button" data-chap="2"><span class="no">第 3 章</span><span class="t">熱力圖與到價警示</span><span class="d">每日收盤自動更新，狀態一目了然</span></button>
+      <button class="chap" type="button" data-chap="3"><span class="no">第 4 章</span><span class="t">搜尋即時生成</span><span class="d">輸入代碼即時看收盤、走勢與訊號</span></button>
+      <button class="chap" type="button" data-chap="4"><span class="no">第 5 章</span><span class="t">教學圖卡 20 張</span><span class="d">試用 6 張・正式版 20 張可分享</span></button>
     </div>
     <p class="video-note">影片為介面流程動畫示意，股名與分數為範例，非實際行情或投資建議。配樂為原創合成旋律，預設靜音，點播放列「聲音」開關即可開啟或關閉。</p>
   </div>
@@ -676,7 +676,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>功能亮點</h2>
-      <p>從每日名單、參考區間、搜尋新增、交易日誌到 6 張核心教學圖卡，一套工具協助整理每天的觀察流程。</p>
+      <p>從每日名單、總覽熱力圖、搜尋即時生成、篩選器、回測到 20 張教學圖卡，一套工具協助整理每天的觀察流程。</p>
     </div>
     <div class="feat-grid">
       <article class="feat wide">
@@ -687,17 +687,17 @@
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="4" height="9" rx="1" stroke="#e3b34c" stroke-width="2.2"/><rect x="10" y="5" width="4" height="14" rx="1" stroke="#e3b34c" stroke-width="2.2"/><rect x="16" y="8" width="4" height="11" rx="1" stroke="#e3b34c" stroke-width="2.2"/></svg></div>
         <h3>參考區間與狀態標示</h3>
-        <p>手動輸入或 CSV 匯入現價後，軟體依參考區間與警示線標示狀態，協助你依自己的紀律檢視，不代表應買進或賣出。</p>
+        <p>熱力圖依每日收盤自動更新漲跌與顏色；現價可手動輸入、CSV 匯入或填入最新收盤，軟體依參考區間與警示線標示狀態，協助你依自己的紀律檢視，不代表應買進或賣出。</p>
       </article>
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="#60a5fa" stroke-width="2.2"/><path d="M16 16l5 5" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-        <h3>搜尋與新增自己的標的</h3>
-        <p>搜尋清單內標的，或輸入代碼（例如 0056）新增自己的標的，自行設定區間、警示線、理由與風險。</p>
+        <h3>搜尋代碼即時生成</h3>
+        <p>輸入代碼（如 006208、2330、AAPL）即時生成結果卡：最新收盤、近 3 個月走勢、技術訊號與新聞入口；正式版解鎖關鍵指標、法人籌碼、四維評級與同類比較，可一鍵加入清單或分享圖卡。</p>
       </article>
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-8" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-        <h3>觀念整理觀念圖卡</h3>
-        <p>教學圖卡整理估值、量價與籌碼等一般觀念，協助建立檢查清單；不提供個別標的估值結論。</p>
+        <h3>總覽版面可調整</h3>
+        <p>總覽模組（晨報／統計／熱力圖／提醒／信心排行／ETF 專區）可自行調整順序，另有 7 套主題、簡易／專業模式與損益遮罩，依你的習慣排版面。</p>
       </article>
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19c4-8 8-11 16-13-2 8-5 12-13 13l-3 0z" stroke="#e3b34c" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 19c3-3 6-6 10-9" stroke="#e3b34c" stroke-width="2.2" stroke-linecap="round"/></svg></div>
@@ -711,13 +711,13 @@
       </article>
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" stroke="#60a5fa" stroke-width="2.2"/><path d="M4 15l5-4 4 3 3-2 4 3" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
-        <h3>教學圖卡 6 張・六分類</h3>
-        <p>6 張核心圖卡整理區間、信心分數、估值、量價籌碼與警示線觀念，試用與正式版均可查看。</p>
+        <h3>教學圖卡 20 張・六分類</h3>
+        <p>20 張圖卡整理估值、技術、籌碼、基本面、ETF 與紀律觀念，可收藏、搜尋並下載 PNG 分享；試用看 6 張，正式版 20 張全開。</p>
       </article>
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#2dd4bf" stroke-width="2.2"/><path d="M12 7v5l3.5 2" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round"/></svg></div>
         <h3>新手導覽</h3>
-        <p>第一次進入有 6 步、約 1 分鐘新手導覽，帶你看名單、輸入現價、搜尋新增與交易日誌。</p>
+        <p>第一次進入有 6 步、約 1 分鐘新手導覽，帶你看名單、熱力圖、搜尋即時生成與交易日誌。</p>
       </article>
       <article class="feat">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3.4" stroke="#e3b34c" stroke-width="2.2"/><path d="M9 2.8v1.8M2.8 9h1.8M4.6 4.6l1.3 1.3M13.4 4.6l-1.3 1.3" stroke="#e3b34c" stroke-width="2.2" stroke-linecap="round"/><path d="M10 20h8.2a3.3 3.3 0 000-6.6 5 5 0 00-9.6 1.4A2.9 2.9 0 0010 20z" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
@@ -726,8 +726,8 @@
       </article>
       <article class="feat wide">
         <div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5z" stroke="#e3b34c" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke="#e3b34c" stroke-width="2.2" stroke-linecap="round"/></svg></div>
-        <h3>交易日誌、篩選器與匯出</h3>
-        <p>記錄買賣自動計算成本、損益與個人紀錄勝率，8 種分類風格（穩健、成長動能、價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型），支援搜尋、篩選、排序與 PDF／CSV／JSON 匯出備份。</p>
+        <h3>篩選器、自選分組、事件與回測</h3>
+        <p>篩選器可依批次、風格、狀態與信心多選篩選並匯出 CSV；另有自選分組、2027 事件行事曆、週六統籌、交易日誌與本機回測（均線交叉／定期定額），支援 PDF／CSV／JSON 匯出備份。</p>
       </article>
     </div>
   </div>
@@ -807,21 +807,21 @@
             <td class="us" data-label="本產品">每檔附參考區間、參考觸發條件與風險警示參考線，輸入現價後標示狀態</td>
             <td data-label="年費制軟體">警示與條件單功能依各產品而異</td></tr>
           <tr><th scope="row">觀念整理</th>
-            <td class="us" data-label="本產品">6 張核心圖卡整理估值、量價籌碼與警示線等一般觀念</td>
+            <td class="us" data-label="本產品">20 張圖卡整理估值、技術、籌碼與紀律等一般觀念，可下載 PNG 分享</td>
             <td data-label="年費制軟體">數據深度依各產品而異</td></tr>
           <tr><th scope="row">搜尋與新增</th>
-            <td class="us" data-label="本產品">搜尋結果卡一卡看完搜尋清單或新增自己的標的；新手導覽、首頁模組排序、庫存晴雨圖與損益隱私遮蔽</td>
+            <td class="us" data-label="本產品">搜尋代碼即時生成結果卡（指標／籌碼／四維評級／同類比較）；熱力圖自動更新、總覽版面排序、回測與損益隱私遮蔽</td>
             <td data-label="年費制軟體">功能模組豐富完整，介面與學習成本相對較高</td></tr>
           <tr><th scope="row">教學引流</th>
-            <td class="us" data-label="本產品">6 張核心教學圖卡，試用與正式版均可查看</td>
+            <td class="us" data-label="本產品">20 張教學圖卡（試用 6 張），可收藏並下載 PNG 分享</td>
             <td data-label="年費制軟體">多為操作教學，較少可分享的觀念圖卡</td></tr>
           <tr><th scope="row">報價與下單</th>
-            <td class="us" data-label="本產品">不提供即時或延遲報價；現價手動輸入或 CSV 匯入，不提供下單</td>
+            <td class="us" data-label="本產品">每日收盤自動更新熱力圖與走勢、美股延遲走勢圖；非即時報價，不提供下單</td>
             <td data-label="年費制軟體">報價與下單功能依各產品而異</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="cmp-note">對照為一般市售年費制軟體的常見定位整理，個別產品功能與價格以其官方公告為準；本產品不含即時或延遲報價與下單功能；比較內容僅為一般定位整理，不構成對任何產品的保證或貶抑。</p>
+    <p class="cmp-note">對照為一般市售年費制軟體的常見定位整理，個別產品功能與價格以其官方公告為準；本產品不含即時報價與下單功能，價格資料為每日收盤與第三方延遲圖表；比較內容僅為一般定位整理，不構成對任何產品的保證或貶抑。</p>
   </div>
 </section>
 
@@ -956,7 +956,7 @@
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>試用 3 天</li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>每日名單前 5 檔＋搜尋／篩選／排序＋自加 3 檔＋交易日誌 3 筆＋教學圖卡 6 張＋1 分鐘新手導覽</li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>體驗介面與操作方式</li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#7286a0" stroke-width="2.6" stroke-linecap="round"/></svg><span class="dim">完整 20 檔名單、不限標的與日誌、CSV／JSON 與列印功能需序號解鎖</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#7286a0" stroke-width="2.6" stroke-linecap="round"/></svg><span class="dim">完整 20 檔名單、搜尋指標／籌碼／評級、20 張圖卡、回測自備資料、CSV／JSON 與列印需序號解鎖</span></li>
         </ul>
         <a class="btn btn-ghost" href="https://gushi588.github.io/stock-compass/app/" target="_blank" rel="noopener" data-link="trial">免費線上試用 3 天</a>
       </article>
@@ -971,9 +971,9 @@
         <p class="pdesc">線上版 v1.x 買斷授權（無訂閱到期日，含小修復；不承諾終身更新），另附單機版備份。透過 Gumroad 結帳，付款後自動收到序號。</p>
         <ul>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>每日台美股名單整理與 8 種分類風格</li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>參考區間、到價警示、技術狀態提示與每日名單同步</li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>搜尋與新增自己的標的、交易日誌與個人紀錄統計</li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>教學圖卡 6 張六分類、簡易／專業模式、首頁模組排序、庫存晴雨圖、損益隱私遮蔽、交易日誌與 PDF／CSV 匯出</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>總覽熱力圖每日收盤自動更新、參考區間與到價警示、版面順序可調整</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>搜尋代碼即時生成（指標／法人籌碼／四維評級／同類比較）、篩選器與交易日誌</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>教學圖卡 20 張可下載 PNG 分享、自選分組、2027 事件行事曆、週六統籌、本機回測、7 套主題與 PDF／CSV／JSON 匯出</li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Gumroad 自動發序號，買斷後無啟用次數上限</li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>未來大版本（v2 等）享優惠升級價</li>
         </ul>
@@ -981,7 +981,7 @@
       </article>
     </div>
     <div class="price-note">
-      <strong>購買前請先了解：</strong>本軟體<strong>不提供即時或延遲報價</strong>，現價由使用者手動輸入或 CSV 匯入，且不連接券商、不代為下單。本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時或延遲報價、不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。 早鳥價 NT$990／原價 NT$1,490，正式售價、稅費與付款條件以 Gumroad 結帳頁顯示為準。
+      <strong>購買前請先了解：</strong>本軟體<strong>不提供即時報價</strong>：熱力圖、台股走勢與搜尋結果為每日收盤資料自動更新，美股走勢為第三方延遲圖表，現價也可手動輸入或 CSV 匯入；不連接券商、不代為下單。本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時報價（每日收盤與第三方延遲圖表僅供參考）、不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。 早鳥價 NT$990／原價 NT$1,490，正式售價、稅費與付款條件以 Gumroad 結帳頁顯示為準。
     </div>
     <div class="refund" id="refund">
       <div>
@@ -1170,11 +1170,11 @@
       </details>
       <details>
         <summary>報價是即時的嗎？<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <div class="ans"><p>不是。本軟體不提供即時或延遲報價，現價由你手動輸入或 CSV 匯入；價格與下單請以券商 App 或官方來源為準。</p></div>
+        <div class="ans"><p>不是即時報價。熱力圖、台股走勢圖與搜尋結果依每日收盤自動更新，美股走勢為第三方延遲圖表；現價也可手動輸入、CSV 匯入或填入最新收盤。價格與下單請以券商 App 或官方來源為準。</p></div>
       </details>
       <details>
         <summary>試用版和買斷版差在哪？<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <div class="ans"><p>試用版免費 3 天，可檢視每日名單前 5 檔、搜尋／篩選／排序、自加 3 檔自己的標的、記 3 筆交易日誌、看 6 張教學圖卡，第一次進入還有 1 分鐘新手導覽帶你走完操作流程；試用期建立的資料購買後保留。買斷版輸入序號後解鎖完整 20 檔每日名單、不限自有標的與交易日誌、CSV／JSON 匯入匯出與列印 PDF；6 張核心教學圖卡試用與正式版均可查看。v1.x 買斷授權（無訂閱到期日，不承諾終身更新）。</p></div>
+        <div class="ans"><p>試用版免費 3 天，可檢視每日名單前 5 檔、搜尋／篩選／排序、自加 3 檔自己的標的、記 3 筆交易日誌、看 6 張教學圖卡，第一次進入還有 1 分鐘新手導覽帶你走完操作流程；試用期建立的資料購買後保留。買斷版輸入序號後解鎖完整 20 檔每日名單、搜尋即時生成的關鍵指標／法人籌碼／四維評級／同類比較、20 張教學圖卡、回測自備資料、不限自有標的與交易日誌、CSV／JSON 匯入匯出與列印 PDF。v1.x 買斷授權（無訂閱到期日，不承諾終身更新）。</p></div>
       </details>
       <details>
         <summary>Gumroad 序號怎麼啟用？換電腦怎麼辦？<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -1186,7 +1186,7 @@
       </details>
       <details>
         <summary>這套軟體能替我決定買賣標的或時機嗎？<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <div class="ans"><p>不能替你決定。本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時或延遲報價、不連接券商、不代為下單，價格請以券商或官方來源為準。</p></div>
+        <div class="ans"><p>不能替你決定。本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時報價（每日收盤與第三方延遲圖表僅供參考）、不連接券商、不代為下單，價格請以券商或官方來源為準。</p></div>
       </details>
       <details>
         <summary>怎麼把線上版加入手機主畫面？<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -1245,7 +1245,7 @@
 <footer>
   <div class="wrap">
     <p class="disclaimer">
-      <strong>重要說明：</strong>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時或延遲報價、不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。 投資有風險，過去紀錄不代表未來表現。
+      <strong>重要說明：</strong>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。本軟體不提供即時報價（每日收盤與第三方延遲圖表僅供參考）、不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。 投資有風險，過去紀錄不代表未來表現。
     </p>
     <div class="foot-line">
       <span>台股美股觀察清單 線上版 v1.x</span>
