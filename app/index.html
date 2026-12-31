@@ -449,8 +449,8 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
 .chart-legend i{display:inline-block;width:18px;border-top:3px dashed currentColor;border-radius:2px}
 .chart-legend .lg-target{color:#e0aa3e}.chart-legend .lg-stop{color:#e05252}.chart-legend .lg-ma{color:#8fb3e8}
 .chart-legend b{color:var(--text);font-weight:900}
-.chart-ranges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer}
+.chart-ranges{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chart-ranges::-webkit-scrollbar{display:none}
+.chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
 .chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
 .chart-loading{padding:22px 12px;text-align:center;color:var(--muted);line-height:1.8}
 /* 搜尋下拉清單（點搜尋欄跳出清單內標的） */
@@ -2145,13 +2145,31 @@ function srChart(rows,cur,rangeKey,market){
  if(data.length<2)return "";
  var closes=data.map(function(r){return r.close;});
  var lo=Math.min.apply(null,closes),hi=Math.max.apply(null,closes),pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
- var W=640,H=230,L=8,R=10,T=12,B=26;
+ var W=640,H=262,L=8,R=64,T=12,B=58;
  function X(i){return L+i/(data.length-1)*(W-L-R);}
  function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
  var step=Math.max(1,Math.ceil(data.length/600)),idxs=[];
  for(var i=0;i<data.length;i+=step)idxs.push(i);
  if(idxs[idxs.length-1]!==data.length-1)idxs.push(data.length-1);
  var pts=idxs.map(function(i){return X(i).toFixed(1)+","+Y(data[i].close).toFixed(1);}).join(" ");
+ var area="M"+X(0).toFixed(1)+","+Y(data[0].close).toFixed(1)+" L"+pts.split(" ").join(" L")+
+  " L"+X(data.length-1).toFixed(1)+","+(H-B)+" L"+X(0).toFixed(1)+","+(H-B)+" Z";
+ var grid="";
+ [0,1,2,3].forEach(function(g){
+  var v=(hi-pad)-(hi-lo-2*pad)*g/3,y=Y(v);
+  grid+="<line x1='"+L+"' y1='"+y.toFixed(1)+"' x2='"+(W-R)+"' y2='"+y.toFixed(1)+"' stroke='rgba(147,164,196,.22)' stroke-width='1'/>"+
+   "<text x='"+(W-R+7)+"' y='"+(y+5).toFixed(1)+"' fill='#93a4c4' font-size='14' font-weight='700'>"+srF(v,Math.abs(v)>=1000?0:undefined)+"</text>";
+ });
+ var volMax=0;data.forEach(function(r){if(r.volume>volMax)volMax=r.volume;});
+ var volBars="";
+ if(volMax>0){
+  var bw=Math.max(1,(W-L-R)/idxs.length*0.7);
+  volBars=idxs.map(function(i){
+   var v=0;for(var j=i;j<Math.min(i+step,data.length);j++)v=Math.max(v,data[j].volume||0);
+   var bh=Math.max(1,v/volMax*26);
+   return "<rect x='"+(X(i)-bw/2).toFixed(1)+"' y='"+(H-32-bh).toFixed(1)+"' width='"+bw.toFixed(1)+"' height='"+bh.toFixed(1)+"' fill='rgba(147,164,196,.55)'/>";
+  }).join("");
+ }
  var off=rows.length-data.length,ma=[];
  idxs.forEach(function(i){
   var seg=rows.slice(off+i-19,off+i+1);
@@ -2161,12 +2179,14 @@ function srChart(rows,cur,rangeKey,market){
  var periodChg=base?(data[data.length-1].close/base-1)*100:0;
  var col=periodChg>=0?"#e05252":"#2ea36b";
  var note=chartIsLong(key)?(market==="US"?"・美股使用還原權息收盤價":"・台股為未還原權息收盤，除權息／分割處會跳空，長期漲跌僅供參考"):"";
- return "<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+label+"走勢圖'>"+
-  "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+
+ return "<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+label+"走勢圖'>"+grid+
+  "<path d='"+area+"' fill='"+col+"' opacity='.18'/>"+
+  "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+volBars+
   (ma.length>1?"<polyline points='"+ma.join(" ")+"' fill='none' stroke='#e0aa3e' stroke-width='1.8' stroke-dasharray='6 4'/>":"")+
   "<circle cx='"+X(data.length-1).toFixed(1)+"' cy='"+Y(data[data.length-1].close).toFixed(1)+"' r='4.5' fill='"+col+"'/>"+
   "<text x='"+L+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14'>"+esc(data[0].date)+"</text>"+
-  "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14' text-anchor='end'>"+esc(data[data.length-1].date)+"</text></svg>"+
+  "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14' text-anchor='end'>"+esc(data[data.length-1].date)+"</text>"+
+  (volMax>0?"<text x='"+(W-R+7)+"' y='"+(H-14)+"' fill='#93a4c4' font-size='12'>成交量</text>":"")+"</svg>"+
   "<p class='enh-small'>"+label+"走勢（"+data.length+" 個交易日）・期間 <b class='"+srCls(periodChg)+"'>"+(periodChg>0?"+":"")+periodChg.toFixed(2)+"%</b>・高 "+srF(hi-pad)+"・低 "+srF(lo+pad)+"・金虛線 MA20"+note+"</p>"+
   srRangeButtons(key);
 }
@@ -2399,6 +2419,29 @@ function srSharePng(d){
    toast("已下載分享圖卡 PNG");}
  },"image/png");
 }
+function srVolFmt(v){
+ if(v==null||!isFinite(v)||v<=0)return "公開源未提供";
+ if(v>=1e8)return srF(v/1e8,2)+" 億";
+ if(v>=1e4)return srF(v/1e4,0)+" 萬";
+ return Math.round(v).toLocaleString();
+}
+function srDayStats(d){
+ var last=d.m.last,yr=d.rows.slice(-264);
+ var hi52=null,lo52=null;
+ yr.forEach(function(r){
+  if(r.high>0)hi52=hi52==null?r.high:Math.max(hi52,r.high);
+  if(r.low>0)lo52=lo52==null?r.low:Math.min(lo52,r.low);
+ });
+ function box(k,v){return "<div class='sr-box'><div class='k'>"+k+"</div><div class='v' style='font-size:17px'>"+v+"</div></div>";}
+ return "<div class='sr-sec'><h3>最新交易日（"+esc(last.date)+"）</h3><div class='sr-grid'>"+
+  box("開盤價",last.open>0?d.cur+srF(last.open):"公開源未提供")+
+  box("最高價",last.high>0?d.cur+srF(last.high):"公開源未提供")+
+  box("最低價",last.low>0?d.cur+srF(last.low):"公開源未提供")+
+  box("成交量",srVolFmt(last.volume))+
+  box("52 週最高",hi52!=null?d.cur+srF(hi52):"公開源未提供")+
+  box("52 週最低",lo52!=null?d.cur+srF(lo52):"公開源未提供")+
+  "</div><p class='enh-small'>開盤／最高／最低／成交量為最新交易日公開資料；52 週高低以近 264 個交易日計算，資料不足時以現有資料為準。</p></div>";
+}
 function srRender(d){
  var el=document.getElementById("searchResult");if(!el)return;
  var m=d.m,full=isFull();
@@ -2418,7 +2461,8 @@ function srRender(d){
   "<div class='sr-price'>"+d.cur+srF(m.last.close)+" <span class='sr-chg "+srCls(m.chg)+"'>"+
   (m.chg>0?"↗ ":m.chg<0?"↘ ":"")+srPct(m.chg)+"</span></div>"+
   "<p class='enh-small'>最新收盤 "+esc(m.last.date)+"（每日收盤資料，可能延遲或與券商有差異，非即時報價）・來源 FinMind 公開資料，本機即時計算</p>"+
-  "<div id='srChartBox'>"+srChart(d.rows,d.cur,"66",d.market)+"</div>";
+  "<div id='srChartBox'>"+srChart(d.rows,d.cur,"66",d.market)+"</div>"+
+  srDayStats(d);
  if(full){
   html+="<div class='sr-sec'><h3>關鍵指標</h3><div class='sr-grid'>"+d.indicators.map(function(x){return srBox(x[0],x[1]);}).join("")+"</div>"+
    "<p class='enh-small'>指標為公開資料整理，不編造：官方估值表沒有的欄位，會用近一年現金配息算殖利率、用近四季 EPS 算本益比（欄位名有註明計算口徑，與官方口徑可能略有差異）；ETF 沒有本益比／淨值比、虧損股本益比不適用，會直接標示原因，不再只顯示「待補」。下單前請以券商／官方來源為準。</p>"+
