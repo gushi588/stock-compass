@@ -449,6 +449,12 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
 .chart-legend i{display:inline-block;width:18px;border-top:3px dashed currentColor;border-radius:2px}
 .chart-legend .lg-target{color:#e0aa3e}.chart-legend .lg-stop{color:#e05252}.chart-legend .lg-ma{color:#8fb3e8}
 .chart-legend b{color:var(--text);font-weight:900}
+.idx-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.idx-strip::-webkit-scrollbar{display:none}
+.idx-cell{flex:1 0 148px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px 12px;cursor:pointer}
+.idx-cell .n{font-weight:900;font-size:15px}.idx-cell .p{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
+.idx-cell .c{font-weight:800;font-size:14px}.idx-cell svg{width:100%;height:34px;display:block;margin-top:4px}
+.sr-event{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--amber);border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--panel2)}
+.sr-event .t{font-weight:900;font-size:17px;flex:1;min-width:180px}
 .chart-ranges{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chart-ranges::-webkit-scrollbar{display:none}
 .chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
 .chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
@@ -2440,7 +2446,45 @@ function srDayStats(d){
   box("成交量",srVolFmt(last.volume))+
   box("52 週最高",hi52!=null?d.cur+srF(hi52):"公開源未提供")+
   box("52 週最低",lo52!=null?d.cur+srF(lo52):"公開源未提供")+
+  box("平均成交量（近 20 日）",srVolFmt((function(){
+    var v=d.rows.slice(-20).map(function(r){return r.volume||0;}).filter(function(x){return x>0;});
+    return v.length?v.reduce(function(a,x){return a+x;},0)/v.length:null;})()))+
   "</div><p class='enh-small'>開盤／最高／最低／成交量為最新交易日公開資料；52 週高低以近 264 個交易日計算，資料不足時以現有資料為準。</p></div>";
+}
+var SR_KNOWN_EVENTS={
+ "2330":[["2027-01-08","2330 台積電公布 2026 年 12 月營收"],["2027-01-14","2330 台積電法說會（公布財報）"]]
+};
+function srNextEvent(d){
+ var today=new Date();today.setHours(0,0,0,0);
+ var cands=(SR_KNOWN_EVENTS[d.code]||[]).slice();
+ if(d.market!=="US"&&!d.isEtf){
+  /* 台股一般規定：月營收每月 10 日前公布；季報申報期限 3/31、5/15、8/14、11/14 */
+  function fmtD(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");}
+  for(var i=0;i<3;i++){
+   var dt=new Date(today.getFullYear(),today.getMonth()+i,10);
+   cands.push([fmtD(dt),d.code+" "+d.name+" 月營收公布期限（每月 10 日前）"]);
+  }
+  [[2,31,"年報申報期限"],[4,15,"第 1 季財報申報期限"],[7,14,"第 2 季財報申報期限"],[10,14,"第 3 季財報申報期限"]]
+   .forEach(function(x){
+    [today.getFullYear(),today.getFullYear()+1].forEach(function(y){
+     var dt=new Date(y,x[0],x[1]);
+     cands.push([fmtD(dt),d.code+" "+d.name+" "+x[2]]);
+    });});
+ }
+ var upcoming=cands.map(function(c){return {date:c[0],title:c[1],
+   days:Math.round((new Date(c[0]+"T00:00:00")-today)/86400000)};})
+  .filter(function(e){return e.days>=0&&e.days<=60;})
+  .sort(function(a,b){return a.days-b.days;});
+ return upcoming[0]||null;
+}
+function srEventBanner(d){
+ var e=srNextEvent(d);if(!e)return "";
+ var when=e.days===0?"今天":e.days===1?"明天":e.days+" 天後";
+ var added=(state.events||[]).some(function(x){return x.date===e.date&&x.title===e.title;});
+ return "<div class='sr-event'><span class='t'>📅 "+esc(e.date.slice(5).replace("-","/"))+" "+esc(e.title)+
+  " <span class='enh-small'>（"+when+"，以公司／官方公告為準）</span></span>"+
+  "<button class='btn small"+(added?"":" primary")+"' id='srEvAdd' data-date='"+esc(e.date)+
+  "' data-title='"+esc(e.title)+"'"+(added?" disabled":"")+">"+(added?"✓ 已在我的事件":"加入我的事件")+"</button></div>";
 }
 function srRender(d){
  var el=document.getElementById("searchResult");if(!el)return;
@@ -2462,7 +2506,7 @@ function srRender(d){
   (m.chg>0?"↗ ":m.chg<0?"↘ ":"")+srPct(m.chg)+"</span></div>"+
   "<p class='enh-small'>最新收盤 "+esc(m.last.date)+"（每日收盤資料，可能延遲或與券商有差異，非即時報價）・來源 FinMind 公開資料，本機即時計算</p>"+
   "<div id='srChartBox'>"+srChart(d.rows,d.cur,"66",d.market)+"</div>"+
-  srDayStats(d);
+  srDayStats(d)+srEventBanner(d);
  if(full){
   html+="<div class='sr-sec'><h3>關鍵指標</h3><div class='sr-grid'>"+d.indicators.map(function(x){return srBox(x[0],x[1]);}).join("")+"</div>"+
    "<p class='enh-small'>指標為公開資料整理，不編造：官方估值表沒有的欄位，會用近一年現金配息算殖利率、用近四季 EPS 算本益比（欄位名有註明計算口徑，與官方口徑可能略有差異）；ETF 沒有本益比／淨值比、虧損股本益比不適用，會直接標示原因，不再只顯示「待補」。下單前請以券商／官方來源為準。</p>"+
@@ -2502,6 +2546,14 @@ function srRender(d){
   "<button class='btn ghost' id='srClose'>× 關閉結果</button></div></div>";
  el.innerHTML=html;
  srBindChart(el,d);
+ var evBtn=document.getElementById("srEvAdd");
+ if(evBtn)evBtn.onclick=function(){
+  if(!requireFull("事件行事曆"))return;
+  if(!Array.isArray(state.events))state.events=[];
+  state.events.push({id:uid(),date:evBtn.dataset.date,title:evBtn.dataset.title,cat:"mine"});
+  save();evBtn.disabled=true;evBtn.textContent="✓ 已在我的事件";
+  toast("已加入我的事件，可到「事件行事曆」查看");
+ };
  var add=document.getElementById("srAdd");
  if(add)add.onclick=function(){
   if(isTrial()&&ownStockCount()>=TRIAL_OWN_LIMIT){lockedModal("自有標的超過試用上限（"+TRIAL_OWN_LIMIT+" 檔）");return;}
@@ -4264,6 +4316,7 @@ function attachSearchDrop(input){
 }
 /* 總覽版面順序：模組可上下移／拖曳排序，順序存本機 */
 var OV_MODULES=[
+ {id:"index",name:"指數條",desc:"台灣50／S&P 500／Nasdaq 100／費城半導體小走勢，先看大盤氣氛"},
  {id:"morning",name:"晨報",desc:"開盤前觀察重點、搜尋與分享晨報摘要"},
  {id:"batch",name:"最新批次",desc:"最新台股／美股批次報告、市場結論與前十檔狀態一覽"},
  {id:"stats",name:"統計",desc:"觀察天氣、平均信心、目標區／接近／警示統計"},
@@ -4277,7 +4330,8 @@ function ovOrder(){
  var out=[];
  saved.forEach(function(id){if(OV_DEFAULT.indexOf(id)>=0&&out.indexOf(id)<0)out.push(id);});
  OV_DEFAULT.forEach(function(id){if(out.indexOf(id)>=0)return;
-  if(id==="batch"){var mi=out.indexOf("morning");out.splice(mi>=0?mi+1:0,0,id);}
+  if(id==="index"){out.splice(0,0,id);}
+  else if(id==="batch"){var mi=out.indexOf("morning");out.splice(mi>=0?mi+1:0,0,id);}
   else out.push(id);});
  return out;
 }
@@ -5161,6 +5215,65 @@ function bindBatch(root){
   };});
 }
 
+var IDX_DEFS=[["TW","0050","台灣50"],["US","SPY","S&P 500"],["US","QQQ","Nasdaq 100"],["US","SOXX","費城半導體"]];
+var idxCache={},idxLoading=false;
+try{var _idx=JSON.parse(localStorage.getItem("twus-idx-v1")||"{}");
+ Object.keys(_idx).forEach(function(k){if(_idx[k]&&Date.now()-_idx[k].at<1800000)idxCache[k]=_idx[k];});}catch(e){}
+function idxSpark(closes,up){
+ if(!closes||closes.length<2)return "";
+ var lo=Math.min.apply(null,closes),hi=Math.max.apply(null,closes),pad=(hi-lo)*0.1||1;lo-=pad;hi+=pad;
+ var pts=closes.map(function(v,i){
+  return (i/(closes.length-1)*140).toFixed(1)+","+(4+(hi-v)/(hi-lo)*26).toFixed(1);}).join(" ");
+ var col=up?"#e05252":"#2ea36b";
+ return "<svg viewBox='0 0 140 34' preserveAspectRatio='none' aria-hidden='true'>"+
+  "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2' stroke-linejoin='round'/></svg>";
+}
+function idxCellsHtml(){
+ return IDX_DEFS.map(function(x){
+  var c=idxCache[x[0]+":"+x[1]];
+  if(!c)return "<div class='idx-cell' data-idx='"+x[1]+"'><div class='n'>"+x[1]+" "+x[2]+"</div>"+
+   "<div class='p'>同步中…</div><div class='c'>每日收盤</div></div>";
+  var up=c.chg>=0;
+  return "<div class='idx-cell' data-idx='"+x[1]+"' title='即時查詢 "+x[1]+"'><div class='n'>"+x[1]+" "+x[2]+"</div>"+
+   "<div class='p'>"+srF(c.price)+"</div>"+
+   "<div class='c "+(up?"up":"down")+"'>"+(up?"↗ +":"↘ ")+c.chg.toFixed(2)+"% "+(up?"上漲":"下跌")+"</div>"+
+   idxSpark(c.closes,up)+
+   "<div class='enh-small'>"+esc(c.date)+" 收盤</div></div>";
+ }).join("");
+}
+function idxBind(el){
+ el.querySelectorAll("[data-idx]").forEach(function(cell){
+  cell.onclick=function(){
+   document.getElementById("searchBox").value=cell.dataset.idx;
+   switchTab("watch");renderAll();
+   setTimeout(function(){var r=document.getElementById("searchResult");
+    if(r)r.scrollIntoView({behavior:"smooth"});},80);
+  };});
+}
+function idxEnsure(){
+ var missing=IDX_DEFS.filter(function(x){return !idxCache[x[0]+":"+x[1]];});
+ if(!missing.length||idxLoading)return;
+ idxLoading=true;
+ Promise.all(missing.map(function(x){
+  return srFetch(x[0]==="US"?"USStockPrice":"TaiwanStockPrice",x[1],100).then(function(rows){
+   var pts=(rows||[]).map(function(r){
+     return {date:r.date,close:srNum(x[0]==="US"?(r.Close!=null?r.Close:r.close):r.close)};})
+    .filter(function(r){return r.date&&r.close>0;})
+    .sort(function(a,b){return a.date<b.date?-1:1;});
+   if(pts.length<2)return;
+   var last=pts[pts.length-1],prev=pts[pts.length-2];
+   idxCache[x[0]+":"+x[1]]={at:Date.now(),price:last.close,date:last.date,
+    chg:prev.close?(last.close/prev.close-1)*100:0,
+    closes:pts.slice(-22).map(function(r){return r.close;})};
+  });
+ })).then(function(){
+  idxLoading=false;
+  try{localStorage.setItem("twus-idx-v1",JSON.stringify(idxCache));}catch(e){}
+  var strip=document.getElementById("idxStrip");
+  if(strip){strip.innerHTML=idxCellsHtml();
+   var ov=document.getElementById("tab-overview");if(ov)idxBind(ov);}
+ },function(){idxLoading=false;});
+}
 function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:0};
  list.forEach(function(s){var k=stockStatus(s).key;if(counts[k]!=null)counts[k]++;});
  var avg=list.length?Math.round(list.reduce(function(a,s){return a+(s.confidence||0)},0)/list.length):0;
@@ -5174,6 +5287,8 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  "<div class='toolbar'><input type='text' id='ovSearch' placeholder='輸入代碼查詢（如 0050）' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button><button class='btn' id='ovExplainBtn2'>ℹ️ 名單怎麼來／評分說明</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
  "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>";
+ mods.index="<div class='panel'><h2>市場指數</h2><div class='idx-strip' id='idxStrip'>"+idxCellsHtml()+"</div>"+
+  "<p class='enh-small' style='margin-top:8px'>以 ETF 代替指數（0050 台灣50、SPY S&P 500、QQQ Nasdaq 100、SOXX 費城半導體），每日收盤自動更新、非即時報價；點任一格可即時查詢。</p></div>";
  mods.batch="<div id='batchMods'>"+batchPanelsHtml()+"</div>";
  mods.stats="<div class='stats'>"+stat("庫存／觀察天氣",weather,"依目標區與警示線整理")+stat("平均技術信心",avg+" / 100","非回測勝率")+stat("進入目標區",counts.in+" 檔","")+stat("接近價位",counts.near+" 檔","")+stat("觸及警示線",counts.stop+" 檔","先檢視假設")+"</div>";
  mods.heat="<div class='panel'><div class='heat-head'><h2>市場熱力圖</h2>"+
@@ -5191,6 +5306,7 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  (list.length?"":"<div class='panel' style='margin-bottom:14px'><h2>總覽目前沒有顯示的標的</h2><p class='sub'>"+(pref.listMode==="custom"&&!pref.customList.length?"你選了「⭐ 我的自訂名單」，但自訂名單還是空的。點下方按鈕，用目前每日名單／自有標的建立，或貼上代碼批次加入，組成由你決定。":pref.listMode==="own"?"你選了「只看自有標的」，但還沒有自己新增的標的。用下方搜尋輸入代碼（如 0050、2330、AAPL）即可加入；或點「名單顯示／自訂」改回每日＋自有。":"目前的風格／隱藏設定把標的都濾掉了。點「名單顯示／自訂」調整，或恢復預設全部顯示。")+"</p><button class='btn primary' id='ovListBtn2'>🧭 名單顯示／自訂設定</button></div>")+
  "<div class='ov-modules'>"+order.map(function(id){return mods[id]||"";}).join("")+"</div>");
  bindJump(el);bindBatch(el);attachSearchDrop(el.querySelector("#ovSearch"));
+ idxBind(el);setTimeout(idxEnsure,0);
  el.querySelector("#ovOrderBtn").onclick=function(){openOvOrderPicker();};
  el.querySelector("#ovListBtn").onclick=function(){openListPicker();};
  el.querySelector("#ovExplainBtn").onclick=function(){openDailyExplain();};
