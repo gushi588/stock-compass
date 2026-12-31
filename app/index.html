@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-version" content="20270101a">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -4079,6 +4080,26 @@ function boot(){
     if(ap) ap.classList.add("hidden");
   }
 }
+/* 版本檢查：開啟時比對線上最新版，舊快取會跳出更新提示，避免用到舊版 */
+(function(){
+  try{
+    var cur=(document.querySelector('meta[name="app-version"]')||{}).content||"";
+    if(!cur||!/^https?:$/.test(location.protocol))return;
+    setTimeout(function(){
+      fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();})
+      .then(function(t){
+        var m=t.match(/name="app-version" content="([^"]+)"/);
+        if(m&&m[1]!==cur){
+          var b=document.createElement("button");
+          b.textContent="🔄 有新版軟體，點此更新";
+          b.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#e0aa3e;color:#1a1405;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.4)";
+          b.onclick=function(){location.replace(location.pathname+"?v="+Date.now());};
+          document.body.appendChild(b);
+        }
+      }).catch(function(){});
+    },2500);
+  }catch(e){}
+})();
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
 </script>
