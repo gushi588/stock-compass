@@ -3043,8 +3043,11 @@ function exportBackup(){
      還原後在新裝置重新輸入同一組買斷序號即可（無啟用次數上限）。 */
   var safeState = JSON.parse(JSON.stringify(state));
   if(safeState.license) safeState.license.serial = null; delete safeState.finmindToken; delete safeState.quoteToken;
+  var safePref = null;
+  try{ safePref = JSON.parse(storeGet("twus-enh-v2") || "null"); }catch(e){}
+  if(safePref){ delete safePref.finmindToken; delete safePref.quoteToken; delete safePref.token; }
   var payload = { app:"twus-watchlist-standalone", version:1,
-    exportedAt:new Date().toISOString(), state:safeState };
+    exportedAt:new Date().toISOString(), state:safeState, pref:safePref };
   downloadFile("觀察清單備份-"+todayStr()+".json",
     JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
   toast("備份 JSON 已匯出（不含完整序號），請妥善保存");
@@ -3079,8 +3082,19 @@ function importBackup(text){
         state.license.revalidateRequired = true;
       }
     }
-    save(); renderAll(); toast("✅ 備份已還原");
+    var restoredPref = false;
+    if(data && data.pref && typeof data.pref === "object" && !Array.isArray(data.pref)){
+      var rp = JSON.parse(JSON.stringify(data.pref));
+      delete rp.finmindToken; delete rp.quoteToken; delete rp.token;
+      if(!Array.isArray(rp.customList)) rp.customList = [];
+      rp.customList = rp.customList.filter(function(x){
+        return x && (x.market==="TW"||x.market==="US") && x.code;
+      }).slice(0,100);
+      storeSet("twus-enh-v2", JSON.stringify(rp)); restoredPref = true;
+    }
+    save(); renderAll(); toast(restoredPref ? "✅ 備份已還原（含自訂名單），即將重新整理套用" : "✅ 備份已還原");
     if(state.license.mode === "full") validateCloudLicense(false);
+    if(restoredPref) setTimeout(function(){ location.reload(); }, 900);
   });
 }
 function buildPrintArea(){
@@ -3456,14 +3470,15 @@ else boot();
 (function(){
 "use strict";
 var LS="twus-enh-v2";
-var pref={theme:"dark",mode:"pro",mask:false,favs:[],recent:[],ovOrder:[],quoteMode:"daily",quoteInterval:5,listMode:"all",listStyles:[],hiddenList:[]};
+var pref={theme:"dark",mode:"pro",mask:false,favs:[],recent:[],ovOrder:[],quoteMode:"daily",quoteInterval:5,listMode:"all",listStyles:[],hiddenList:[],customList:[]};
 try{Object.assign(pref,JSON.parse(storeGet(LS)||"{}"));}catch(e){}
 function savePref(){storeSet(LS,JSON.stringify(pref));}
 if(["daily","intraday","manual"].indexOf(pref.quoteMode)<0)pref.quoteMode="daily";
 if([1,5,15].indexOf(Number(pref.quoteInterval))<0)pref.quoteInterval=5;
-if(["all","own","daily"].indexOf(pref.listMode)<0)pref.listMode="all";
+if(["all","own","daily","custom"].indexOf(pref.listMode)<0)pref.listMode="all";
 if(!Array.isArray(pref.listStyles))pref.listStyles=[];
 if(!Array.isArray(pref.hiddenList))pref.hiddenList=[];
+if(!Array.isArray(pref.customList))pref.customList=[];
 window.__quoteMode=pref.quoteMode;
 if(!Array.isArray(state.groups))state.groups=["核心觀察","ETF","待回測"];
 if(!Array.isArray(state.events))state.events=[];
@@ -3778,7 +3793,11 @@ function quoteSyncNowManual(){
   toast("手動模式不自動抓價；改現價欄位或用 CSV 更新");return;}
  if(pref.quoteMode==="intraday"){quoteSyncIntraday(true,true);return;}
  quoteFeedback("⏳ 正在同步每日收盤報價，請稍候…",true);
- heatEnsure(list,true,function(r){
+ var syncList=visible().slice(),syncSeen={};
+ syncList.forEach(function(s){syncSeen[s.market+":"+String(s.code).toUpperCase()]=1;});
+ ovList().forEach(function(s){var k=s.market+":"+String(s.code).toUpperCase();
+  if(!syncSeen[k]){syncSeen[k]=1;syncList.push(s);}});
+ heatEnsure(syncList,true,function(r){
   var msg;
   if(!r.total)msg="目前沒有可同步的標的，請先同步每日名單或新增標的。";
   else if(r.ok>0){
@@ -3815,7 +3834,7 @@ function heatEnsure(list,force,onDone){
    if(ok>0){heatAt=Date.now();heatFailAt=0;
     try{localStorage.setItem("heat:v1",JSON.stringify({at:heatAt,data:heatData}));}catch(e){}
    }else heatFailAt=Date.now();
-   heatPaint(visible());
+   heatPaint(ovList());
    var result={ok:ok,total:list.length};
    heatFlushWaiters(result);
    if(onDone)onDone(result);
@@ -3841,7 +3860,7 @@ function heatEnsure(list,force,onDone){
     if(d&&d.price>0&&s.autoPrice!==false&&!s.sample&&(s.currentPrice!==d.price||s.priceDate!==d.date)){
      s.currentPrice=d.price;s.priceDate=d.date;s.priceSource="daily";changed=true;}});
    if(changed)save();
-   heatPaint(visible());next();});
+   heatPaint(ovList());next();});
  }
  next();
 }
@@ -3883,15 +3902,15 @@ function quoteSyncIntraday(force,manual){
    quoteFeedback("⏳ 盤中報價同步進行中，請稍候…",true);
    toast("⏳ 盤中報價同步進行中，請稍候…");}
   return;}
- if(!isFull()){quoteMsg="盤中報價為正式版功能，試用版先以每日收盤同步。";heatPaint(visible());
+ if(!isFull()){quoteMsg="盤中報價為正式版功能，試用版先以每日收盤同步。";heatPaint(ovList());
   quoteFeedback(quoteStatusText(),false);if(manual)toast(quoteMsg);return;}
  var token=quoteToken();
- if(!token){quoteMsg="請先到「授權管理→報價同步方式」貼上你自己的 FinMind token，並按「儲存 token」。";heatPaint(visible());
+ if(!token){quoteMsg="請先到「授權管理→報價同步方式」貼上你自己的 FinMind token，並按「儲存 token」。";heatPaint(ovList());
   quoteFeedback(quoteStatusText(),false);if(manual)toast(quoteMsg);return;}
  var now=Date.now();
  if(!force&&quoteLastAt&&now-quoteLastAt<pref.quoteInterval*60*1000)return;
  if(!force&&quoteFailAt&&now-quoteFailAt<5*60*1000)return;
- quoteLoading=true;heatLoading=true;heatPaint(visible());
+ quoteLoading=true;heatLoading=true;heatPaint(ovList());
  if(manual)quoteFeedback("⏳ 正在同步盤中報價，請稍候…",true);
  var stocks=state.stocks.filter(function(s){return !s.sample;});
  var tw=stocks.filter(function(s){return s.market!=="US";});
@@ -3994,13 +4013,82 @@ function renderQuoteSettings(){
  panel.querySelector("#quoteSyncNow").onclick=function(){quoteSyncNowManual();};
 }
 
-/* 名單彈性：每日名單仍自動同步，但總覽顯示由使用者決定
-   listMode: all=每日+自有 / own=只看自有 / daily=只看每日
-   listStyles: 風格多選（空=全部）；hiddenList: 逐檔隱藏（market:code）
-   只影響總覽（統計/熱力圖/提醒/排行/ETF/晨報摘要），台股/美股/篩選器仍看得到全部，方便找回。 */
+/* 名單彈性＋自訂名單：每日名單是建議起點，使用者可自己決定總覽組成
+   listMode: all=每日+自有 / own=只看自有 / daily=只看每日 / custom=我的自訂名單
+   listStyles: 風格多選（空=全部）；hiddenList: 逐檔隱藏（market:code，非自訂模式）
+   customList: 使用者自訂名單快照陣列（market/code/name/style/區間等），順序由使用者決定；
+     每日名單同步只換每日批次，不會覆寫 customList；標的離開每日名單後仍保留在自訂名單，
+     現價由熱力圖／收盤同步依代碼更新。只影響總覽，台股/美股/篩選器仍看得到全部。 */
 var LIST_STYLES=["穩健","成長動能","價值型","高股息","動能突破","籌碼法人","低波動防禦","主題型"];
 function listKey(s){return s.market+":"+String(s.code).toUpperCase();}
+function customCap(){return isTrial()?8:100;}
+function sanitizeCustom(list){
+ var seen={},out=[];
+ (Array.isArray(list)?list:[]).forEach(function(x){
+  if(!x||(x.market!=="TW"&&x.market!=="US")||!x.code)return;
+  var code=String(x.code).toUpperCase(),k=x.market+":"+code;
+  if(seen[k])return;seen[k]=1;
+  out.push({market:x.market,code:code,name:String(x.name||code),
+   style:LIST_STYLES.indexOf(x.style)>=0?x.style:"穩健",
+   refPrice:num(x.refPrice),watchLow:num(x.watchLow),watchHigh:num(x.watchHigh),
+   buyLow:num(x.buyLow),buyHigh:num(x.buyHigh),stopLoss:num(x.stopLoss),
+   confidence:Math.max(0,Math.min(100,num(x.confidence)==null?60:num(x.confidence))),
+   trigger:String(x.trigger||""),reason:String(x.reason||""),risk:String(x.risk||"")});
+ });
+ return out.slice(0,100);
+}
+pref.customList=sanitizeCustom(pref.customList);
+function snapshotEntry(s,styleOverride){
+ return {market:s.market,code:String(s.code).toUpperCase(),name:String(s.name||s.code),
+  style:LIST_STYLES.indexOf(styleOverride)>=0?styleOverride:(LIST_STYLES.indexOf(s.style)>=0?s.style:"穩健"),
+  refPrice:num(s.refPrice),watchLow:num(s.watchLow),watchHigh:num(s.watchHigh),
+  buyLow:num(s.buyLow),buyHigh:num(s.buyHigh),stopLoss:num(s.stopLoss),
+  confidence:Math.max(0,Math.min(100,num(s.confidence)==null?60:num(s.confidence))),
+  trigger:String(s.trigger||""),reason:String(s.reason||""),risk:String(s.risk||"")};
+}
+function entryFromCode(code,styleChoice){
+ code=String(code||"").trim().toUpperCase();
+ var market=/^[0-9]/.test(code)?"TW":"US";
+ var found=visible().filter(function(s){return s.market===market&&String(s.code).toUpperCase()===code;})[0];
+ if(found)return snapshotEntry(found,styleChoice!=="auto"?styleChoice:null);
+ var known=(typeof KNOWN_STOCKS!=="undefined"&&KNOWN_STOCKS[code])||null;
+ return {market:market,code:code,name:known?known[0]:code,
+  style:styleChoice!=="auto"&&LIST_STYLES.indexOf(styleChoice)>=0?styleChoice:(known&&LIST_STYLES.indexOf(known[1])>=0?known[1]:"穩健"),
+  refPrice:null,watchLow:null,watchHigh:null,buyLow:null,buyHigh:null,stopLoss:null,
+  confidence:60,trigger:"",reason:"使用者自訂加入",risk:""};
+}
+function parseCustomCodes(text){
+ var seen={},out=[];
+ String(text||"").split(/[\s,，、;；]+/).forEach(function(x){
+  var c=x.trim().toUpperCase();
+  if(!c||!/^[0-9A-Z.\-]{1,12}$/.test(c)||seen[c])return;
+  seen[c]=1;out.push(c);
+ });
+ return out;
+}
+function addCustomEntry(entry){
+ var k=listKey(entry);
+ if(pref.customList.some(function(x){return listKey(x)===k;}))return "dup";
+ if(pref.customList.length>=customCap())return "cap";
+ pref.customList.push(entry);return "ok";
+}
+function resolveCustom(entry){
+ var found=visible().filter(function(s){return listKey(s)===listKey(entry);})[0];
+ if(found)return Object.assign({},found,{name:entry.name||found.name,style:entry.style||found.style,custom:true});
+ var d=(typeof heatData!=="undefined"&&heatData[listKey(entry)])||null;
+ return {id:"custom:"+listKey(entry),market:entry.market,code:entry.code,name:entry.name,style:entry.style,
+  refPrice:entry.refPrice,watchLow:entry.watchLow,watchHigh:entry.watchHigh,
+  buyLow:entry.buyLow,buyHigh:entry.buyHigh,stopLoss:entry.stopLoss,
+  confidence:entry.confidence,trigger:entry.trigger,reason:entry.reason,risk:entry.risk,
+  currentPrice:d&&d.price>0?d.price:entry.refPrice,priceDate:d?d.date:null,
+  priceSource:d?"daily":null,autoPrice:true,custom:true};
+}
 function ovList(){
+ if(pref.listMode==="custom"){
+  return pref.customList.map(resolveCustom).filter(function(s){
+   return !pref.listStyles.length||pref.listStyles.indexOf(s.style||"")>=0;
+  });
+ }
  return visible().filter(function(s){
   if(pref.hiddenList.indexOf(listKey(s))>=0)return false;
   if(pref.listMode==="own"&&!isOwnStock(s))return false;
@@ -4009,11 +4097,17 @@ function ovList(){
   return true;
  });
 }
-function listModeName(){return pref.listMode==="own"?"只看自有標的":pref.listMode==="daily"?"只看每日名單":"每日名單＋自有標的";}
+function listModeName(){return pref.listMode==="own"?"只看自有標的":pref.listMode==="daily"?"只看每日名單":pref.listMode==="custom"?"我的自訂名單":"每日名單＋自有標的";}
 function openListPicker(){
  var all=visible();
  var ownN=all.filter(isOwnStock).length,dailyN=all.length-ownN;
+ function inCustom(s){return pref.customList.some(function(x){return listKey(x)===listKey(s);});}
  function shown(s){
+  if(pref.listMode==="custom"){
+   if(!inCustom(s))return false;
+   var e=pref.customList.filter(function(x){return listKey(x)===listKey(s);})[0];
+   return !pref.listStyles.length||pref.listStyles.indexOf(e.style)>=0;
+  }
   if(pref.hiddenList.indexOf(listKey(s))>=0)return false;
   if(pref.listMode==="own"&&!isOwnStock(s))return false;
   if(pref.listMode==="daily"&&isOwnStock(s))return false;
@@ -4021,6 +4115,7 @@ function openListPicker(){
   return true;
  }
  function whyNot(s){
+  if(pref.listMode==="custom")return inCustom(s)?"風格未選":"不在自訂名單";
   if(pref.hiddenList.indexOf(listKey(s))>=0)return "已逐檔隱藏";
   if(pref.listMode==="own"&&!isOwnStock(s))return "非自有標的";
   if(pref.listMode==="daily"&&isOwnStock(s))return "非每日名單";
@@ -4028,36 +4123,90 @@ function openListPicker(){
   return "";
  }
  function modeBtn(id,label,desc){return "<button class='btn"+(pref.listMode===id?" primary":"")+"' data-listmode='"+id+"' style='width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center'><span style='white-space:nowrap'>"+label+"</span><span style='font-weight:400;font-size:13px;opacity:.85;text-align:right'>"+desc+"</span></button>";}
- openModal("<h2>名單顯示（自己決定）</h2>"+
-  "<p class='sub'>每日名單（台股＋美股各 10 檔）開啟時自動同步，但<b>總覽要顯示什麼由你決定</b>。點下方任何選項，上方「即時預覽」會立刻變成總覽將顯示的名單，不必按完成才知道結果。設定只影響總覽，存這台裝置；台股／美股分頁與篩選器仍看得到全部。</p>"+
+ openModal("<h2>名單顯示／自訂名單（自己決定）</h2>"+
+  "<p class='sub'>每日名單（台股＋美股各 10 檔）是<b>建議起點</b>，開啟時自動同步；但<b>總覽要顯示什麼、組成與順序都可以由你決定</b>。選「⭐ 我的自訂名單」後，總覽只看你自己挑的標的，每日同步<b>不會覆寫</b>你的自訂名單。點任何選項，上方「即時預覽」立刻更新；設定存這台裝置，台股／美股分頁與篩選器仍看得到全部。</p>"+
   "<div id='listPreview' style='position:sticky;top:-22px;z-index:2;background:var(--panel);border:2px solid var(--amber);border-radius:14px;padding:12px 14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)'></div>"+
   "<div style='display:grid;gap:8px'>"+
   modeBtn("all","每日＋自有","目前預設，共 "+all.length+" 檔")+
+  modeBtn("custom","⭐ 我的自訂名單","我自己決定，<span data-custom-count>"+pref.customList.length+"</span> 檔")+
   modeBtn("own","只看自有標的","我自己加的 "+ownN+" 檔")+
   modeBtn("daily","只看每日名單","自動同步 "+dailyN+" 檔")+"</div>"+
+  "<h3 style='margin:18px 0 8px'>⭐ 建立／編輯我的自訂名單</h3>"+
+  "<p class='sub'>自由度在你手上：可用目前每日名單或自有標的當起點再增刪，也可以直接貼上任何代碼批次加入；每檔可改分類風格（價值型、高股息等 8 種都能用，不再只有穩健＋成長動能）、用 ↑↓ 調順序、隨時移除。"+(isTrial()?"試用版自訂名單上限 8 檔，正式版不限（最多 100 檔）。":"正式版自訂名單最多 100 檔。")+"</p>"+
+  "<div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0'>"+
+  "<button class='btn small' id='customFromDaily'>用目前每日名單建立</button>"+
+  "<button class='btn small' id='customFromOwn'>用自有標的建立</button>"+
+  "<button class='btn small' id='customClear'>清空自訂名單</button></div>"+
+  "<div style='display:grid;gap:8px'>"+
+  "<textarea id='customCodes' rows='2' placeholder='貼上代碼批次加入，例：0050 00878 2330 AAPL NVDA（空白／逗號／換行分隔）' style='width:100%;box-sizing:border-box'></textarea>"+
+  "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'>"+
+  "<label class='enh-small'>新加入風格 <select id='customStyle'><option value='auto'>自動判斷</option>"+
+  LIST_STYLES.map(function(st){return "<option>"+esc(st)+"</option>";}).join("")+"</select></label>"+
+  "<button class='btn small primary' id='customAddCodes'>＋ 加入自訂名單</button></div></div>"+
+  "<div id='customSummary' style='margin:10px 0'></div>"+
+  "<div id='customRows' style='max-height:320px;overflow:auto;display:grid;gap:6px'></div>"+
   "<h3 style='margin:18px 0 8px'>依分類風格（可多選，不選＝全部）</h3>"+
-  "<p class='sub'>每日名單由穩健＋成長動能組成，其他風格當日通常為 0 檔（正常現象）；那是分類你自有標的用的，加入自有標的並選風格後數字會增加。想了解名單與評分，點總覽上方「ℹ️ 名單怎麼來」。</p>"+
+  "<p class='sub'>每日名單由穩健＋成長動能組成，其他風格當日通常為 0 檔（正常現象）；在自訂名單模式，數字改依你的自訂組成計算，你把標的改成價值型／高股息等風格後就會出現。想了解名單與評分，點總覽上方「ℹ️ 名單怎麼來」。</p>"+
   "<div style='display:flex;gap:8px;flex-wrap:wrap'>"+LIST_STYLES.map(function(st){
-   var n=all.filter(function(x){return x.style===st;}).length;
    var on=pref.listStyles.indexOf(st)>=0;
-   return "<button class='btn small"+(on?" primary":"")+"' data-liststyle='"+esc(st)+"'>"+(on?"✓ ":"")+esc(st)+"（"+n+"）</button>";
+   return "<button class='btn small"+(on?" primary":"")+"' data-liststyle='"+esc(st)+"'>"+(on?"✓ ":"")+esc(st)+"</button>";
   }).join("")+"</div>"+
   "<h3 style='margin:18px 0 8px'>逐檔顯示／隱藏（總覽）</h3>"+
-  "<p class='sub'>每列右邊會即時標示「總覽顯示」或未顯示原因。取消勾選不會刪除標的，仍保留在台股／美股分頁；每日名單換新批次後，新標的預設顯示。</p>"+
+  "<p class='sub'>每列右邊即時標示「總覽顯示」或未顯示原因；點「☆ 加入自訂」可把該檔放進你的自訂名單。取消勾選不會刪除標的（自訂模式以自訂名單為準）；每日名單換新批次後，新標的預設顯示，但你的自訂名單不會被換掉。</p>"+
   "<div style='max-height:300px;overflow:auto;display:grid;gap:6px'>"+all.map(function(x){
    var k=listKey(x),hidden=pref.hiddenList.indexOf(k)>=0;
    return "<label data-listrow='"+esc(k)+"' style='display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer'>"+
     "<input type='checkbox' data-listhide='"+esc(k)+"' "+(hidden?"":"checked")+" style='width:20px;height:20px;flex:none'>"+
     "<span style='flex:1'><b>"+esc(x.code)+" "+esc(x.name)+"</b> <span class='tag'>"+(x.market==="US"?"美股":"台股")+"</span> <span class='tag style'>"+esc(x.style||"")+"</span> <span class='enh-small'>"+(isOwnStock(x)?"自有標的":"每日名單")+"</span></span>"+
+    "<button type='button' class='btn small' data-custom-toggle='"+esc(k)+"' style='flex:none;padding:4px 8px;font-size:12px'></button>"+
     "<span data-liststate='"+esc(k)+"' style='font-size:12px;font-weight:700;white-space:nowrap'></span></label>";
   }).join("")+"</div>"+
   "<div class='actions'><button class='btn' id='listReset'>恢復預設（全部顯示）</button><button class='btn primary' id='listDone'>完成</button></div>");
+ function styleCount(st){
+  if(pref.listMode==="custom")return pref.customList.filter(function(x){return x.style===st;}).length;
+  return all.filter(function(x){return x.style===st;}).length;
+ }
+ function renderCustom(){
+  var sum=document.getElementById("customSummary"),rows=document.getElementById("customRows");
+  if(!sum||!rows)return;
+  var counts=LIST_STYLES.map(function(st){
+   var n=pref.customList.filter(function(x){return x.style===st;}).length;
+   return n?"<span class='tag' style='font-size:12px;padding:3px 8px'>"+esc(st)+" "+n+"</span>":"";
+  }).join(" ");
+  sum.innerHTML="<b>⭐ 自訂名單 "+pref.customList.length+" 檔</b>"+
+   (counts?"<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px'>"+counts+"</div>"
+   :"<div class='enh-small' style='margin-top:4px'>尚未建立：用上方按鈕以每日名單／自有標的建立，或貼上代碼加入。</div>");
+  rows.innerHTML=pref.customList.map(function(e,i){
+   var k=listKey(e);
+   return "<div style='display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px'>"+
+    "<span style='flex:none;font-weight:800;min-width:28px'>"+(i+1)+"</span>"+
+    "<span style='flex:1;min-width:0'><b>"+esc(e.code)+" "+esc(e.name)+"</b> <span class='tag'>"+(e.market==="US"?"美股":"台股")+"</span></span>"+
+    "<select data-custom-style='"+i+"' aria-label='分類風格' style='max-width:104px;flex:none'>"+LIST_STYLES.map(function(st){
+      return "<option"+(st===e.style?" selected":"")+">"+esc(st)+"</option>";}).join("")+"</select>"+
+    "<button type='button' class='btn small' style='flex:none;padding:4px 8px' data-custom-up='"+i+"' "+(i===0?"disabled":"")+" aria-label='上移'>↑</button>"+
+    "<button type='button' class='btn small' style='flex:none;padding:4px 8px' data-custom-down='"+i+"' "+(i===pref.customList.length-1?"disabled":"")+" aria-label='下移'>↓</button>"+
+    "<button type='button' class='btn small' style='flex:none;padding:4px 8px' data-custom-del='"+i+"' aria-label='移除'>✕</button></div>";
+  }).join("");
+  rows.querySelectorAll("[data-custom-style]").forEach(function(sel){
+   sel.onchange=function(){pref.customList[Number(sel.dataset.customStyle)].style=sel.value;apply();};});
+  rows.querySelectorAll("[data-custom-up]").forEach(function(b){
+   b.onclick=function(){var i=Number(b.dataset.customUp);if(i<=0)return;
+    var x=pref.customList.splice(i,1)[0];pref.customList.splice(i-1,0,x);apply();};});
+  rows.querySelectorAll("[data-custom-down]").forEach(function(b){
+   b.onclick=function(){var i=Number(b.dataset.customDown);if(i>=pref.customList.length-1)return;
+    var x=pref.customList.splice(i,1)[0];pref.customList.splice(i+1,0,x);apply();};});
+  rows.querySelectorAll("[data-custom-del]").forEach(function(b){
+   b.onclick=function(){var x=pref.customList.splice(Number(b.dataset.customDel),1)[0];
+    apply();toast("已從自訂名單移除 "+(x?x.code:""));};});
+  document.querySelectorAll("[data-custom-count]").forEach(function(el){el.textContent=pref.customList.length;});
+ }
  function refresh(){
-  var list=all.filter(shown);
+  var list=ovList();
   var box=document.getElementById("listPreview");
   var hint="";
   if(!list.length){
-   if(pref.listMode==="own"&&ownN===0)hint="你還沒有自有標的，所以總覽會是空的。用搜尋新增代碼後就會出現，或改回「每日＋自有」。";
+   if(pref.listMode==="custom"&&!pref.customList.length)hint="自訂名單還是空的。用下方「用目前每日名單建立」當起點，或貼上代碼（例：0050 00878 AAPL）批次加入，組成完全由你決定。";
+   else if(pref.listMode==="own"&&ownN===0)hint="你還沒有自有標的，所以總覽會是空的。用搜尋新增代碼後就會出現，或改回「每日＋自有」。";
    else if(pref.listStyles.length)hint="目前模式＋所選風格沒有交集。取消部分風格，或改模式即可恢復。";
    else hint="目前設定把標的都隱藏了，可恢復預設全部顯示。";
   }
@@ -4067,21 +4216,62 @@ function openListPicker(){
   document.querySelectorAll("[data-listmode]").forEach(function(b){b.classList.toggle("primary",pref.listMode===b.dataset.listmode);});
   document.querySelectorAll("[data-liststyle]").forEach(function(b){
    var on=pref.listStyles.indexOf(b.dataset.liststyle)>=0;
-   var n=all.filter(function(x){return x.style===b.dataset.liststyle;}).length;
-   b.classList.toggle("primary",on);b.textContent=(on?"✓ ":"")+b.dataset.liststyle+"（"+n+"）";});
+   b.classList.toggle("primary",on);b.textContent=(on?"✓ ":"")+b.dataset.liststyle+"（"+styleCount(b.dataset.liststyle)+"）";});
   all.forEach(function(x){
    var k=listKey(x),ok=shown(x);
    var row=document.querySelector("[data-listrow='"+k+"']");
    var st=document.querySelector("[data-liststate='"+k+"']");
    var cb=document.querySelector("[data-listhide='"+k+"']");
+   var tg=document.querySelector("[data-custom-toggle='"+k+"']");
    if(cb)cb.checked=pref.hiddenList.indexOf(k)<0;
    if(row)row.style.opacity=ok?"1":".48";
    if(st){st.textContent=ok?"✓ 總覽顯示":"未顯示・"+whyNot(x);st.style.color=ok?"#35c759":"var(--muted)";}
+   if(tg)tg.textContent=inCustom(x)?"⭐ 已在自訂":"☆ 加入自訂";
   });
+  renderCustom();
  }
  function apply(){savePref();renderOverview();refresh();}
+ function buildFrom(stocks,label){
+  if(!stocks.length){toast("目前沒有可建立的"+label+"，請先新增標的或等每日名單同步");return;}
+  pref.customList=sanitizeCustom(stocks.map(function(s){return snapshotEntry(s);})).slice(0,customCap());
+  pref.listMode="custom";pref.listStyles=[];
+  apply();toast("⭐ 已用"+label+"建立自訂名單（"+pref.customList.length+" 檔），可再增刪、改風格與排序");
+ }
+ document.getElementById("customFromDaily").onclick=function(){
+  buildFrom(all.filter(function(s){return !isOwnStock(s);}),"目前每日名單");};
+ document.getElementById("customFromOwn").onclick=function(){
+  buildFrom(all.filter(isOwnStock),"自有標的");};
+ document.getElementById("customClear").onclick=function(){
+  if(!pref.customList.length){toast("自訂名單已經是空的");return;}
+  pref.customList=[];apply();toast("已清空自訂名單（每日名單與自有標的未刪除）");};
+ document.getElementById("customAddCodes").onclick=function(){
+  var codes=parseCustomCodes(document.getElementById("customCodes").value);
+  if(!codes.length){toast("請先貼上代碼，例：0050 00878 AAPL");return;}
+  var style=document.getElementById("customStyle").value,added=0,dup=0,cap=0;
+  codes.forEach(function(code){
+   var r=addCustomEntry(entryFromCode(code,style));
+   if(r==="ok")added++;else if(r==="dup")dup++;else cap++;
+  });
+  if(added){pref.listMode="custom";document.getElementById("customCodes").value="";}
+  apply();
+  toast(added?"⭐ 已加入自訂名單 "+added+" 檔"+(dup?"（"+dup+" 檔已在名單）":"")+(cap?"（"+cap+" 檔超過上限）":"")
+   :cap?"自訂名單已達上限 "+customCap()+" 檔"+(isTrial()?"（試用版）":"")
+   :"這些代碼已在自訂名單裡");
+ };
+ document.querySelectorAll("[data-custom-toggle]").forEach(function(b){
+  b.onclick=function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   var k=b.dataset.customToggle;
+   var i=pref.customList.findIndex(function(x){return listKey(x)===k;});
+   if(i>=0){pref.customList.splice(i,1);apply();toast("已從自訂名單移除");return;}
+   var s=all.filter(function(x){return listKey(x)===k;})[0];if(!s)return;
+   var r=addCustomEntry(snapshotEntry(s));
+   if(r==="cap"){toast("自訂名單已達上限 "+customCap()+" 檔"+(isTrial()?"（試用版）":""));return;}
+   apply();toast("⭐ 已加入自訂名單："+s.code+" "+s.name);
+  };});
  document.querySelectorAll("[data-listmode]").forEach(function(b){b.onclick=function(){
-  pref.listMode=b.dataset.listmode;apply();};});
+  pref.listMode=b.dataset.listmode;apply();
+  if(pref.listMode==="custom"&&!pref.customList.length)toast("自訂名單還是空的，用下方按鈕建立或貼上代碼加入");};});
  document.querySelectorAll("[data-liststyle]").forEach(function(b){b.onclick=function(){
   var st=b.dataset.liststyle,i=pref.listStyles.indexOf(st);
   if(i>=0)pref.listStyles.splice(i,1);else pref.listStyles.push(st);
@@ -4093,7 +4283,7 @@ function openListPicker(){
   apply();};});
  document.getElementById("listReset").onclick=function(){
   pref.listMode="all";pref.listStyles=[];pref.hiddenList=[];apply();
-  toast("已恢復全部顯示");};
+  toast("已恢復全部顯示（自訂名單保留 "+pref.customList.length+" 檔）");};
  document.getElementById("listDone").onclick=function(){closeModal();
   toast("總覽顯示 "+ovList().length+" 檔（"+listModeName()+(pref.listStyles.length?"・"+pref.listStyles.join("／"):"")+"）");};
  refresh();
@@ -4124,10 +4314,12 @@ function openDailyExplain(){
   "<p class='sub' style='margin-top:10px'>分數高，代表<b>當下技術條件較整齊</b>；它<b>不是上漲機率、不是回測勝率、不是獲利保證，也不是叫你買進</b>。高分但價格已遠離目標區，風險報酬比可能反而變差，請一起看目標區、警示線、理由與風險。</p>"+
   "<h3 style='margin:16px 0 6px'>為什麼其他分類風格是 0 檔？</h3>"+
   "<p class='sub'>因為每日名單固定由「穩健＋成長動能」組成，所以價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型在當日名單裡通常是 0，這是正常現象、不是故障。這 6 種是給你<b>分類自己標的</b>用的：搜尋加入自己的股票時可選風格，之後就能在篩選器與名單顯示裡用這些風格篩選，數字也會跟著增加。</p>"+
+  "<h3 style='margin:16px 0 6px'>可以讓使用者自己決定名單嗎？可以</h3>"+
+  "<p class='sub'>點「🧭 名單顯示／自訂」選「⭐ 我的自訂名單」，組成、順序與分類風格完全由你決定：可用目前每日名單或自有標的當起點再增刪，也可直接貼上任何代碼批次加入（例：0050 00878 AAPL），每檔可改成價值型、高股息等 8 種風格並用 ↑↓ 排序。切到自訂名單後總覽只看你的名單，每日名單同步更新<b>不會覆寫</b>它；標的之後離開每日名單也會保留在你的自訂名單裡。想看回建議名單，隨時切回「每日＋自有」即可。</p>"+
   "<h3 style='margin:16px 0 6px'>不想只看這 20 檔，怎麼辦？</h3>"+
-  "<p class='sub'>① 在總覽搜尋欄輸入任何完整代碼（如 0050、2330、AAPL），即時看收盤、走勢與訊號，並一鍵加入自有標的；② 點「🧭 名單顯示」可只看自有標的、依風格多選或逐檔隱藏每日名單；③ 點「📅 回溯日期」可看過去日期的名單並加入自有。每日名單只是起點，觀察範圍由你決定。</p>"+
+  "<p class='sub'>① 在總覽搜尋欄輸入任何完整代碼（如 0050、2330、AAPL），即時看收盤、走勢與訊號，並一鍵加入自有標的；② 點「🧭 名單顯示／自訂」建立自己的自訂名單，或只看自有標的、依風格多選、逐檔隱藏每日名單；③ 點「📅 回溯日期」可看過去日期的名單並加入自有。每日名單只是起點，觀察範圍由你決定。</p>"+
   "<p class='sub'>內容僅供一般資訊與技術面整理參考，非投資建議；名單與分數可能有誤、延遲或不適用於你的情況，請自行查證，盈虧自負。</p>"+
-  "<div class='actions'><button class='btn' id='explainList'>🧭 名單顯示設定</button><button class='btn' id='explainSearch'>🔍 搜尋加入標的</button><button class='btn primary' id='explainDone'>了解了</button></div>");
+  "<div class='actions'><button class='btn' id='explainList'>🧭 名單顯示／自訂設定</button><button class='btn' id='explainSearch'>🔍 搜尋加入標的</button><button class='btn primary' id='explainDone'>了解了</button></div>");
  document.getElementById("explainDone").onclick=closeModal;
  document.getElementById("explainList").onclick=function(){openListPicker();};
  document.getElementById("explainSearch").onclick=function(){
@@ -4297,7 +4489,7 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  var alerts=list.filter(function(s){return ["in","near","stop"].indexOf(stockStatus(s).key)>=0||state.alerts.indexOf(s.code)>=0});
  var order=ovOrder();
  var mods={};
- mods.morning="<div class='panel'><p class='sub'>每日名單是精選觀察短名單：台股 10 檔＋美股 10 檔，各穩健 5 檔＋成長動能 5 檔，依技術評分整理排序；不是全市場清單，你可再搜尋任何代碼加入自有標的。其他風格（價值型、高股息等）是分類自有標的用，當日名單為 0 屬正常。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
+ mods.morning="<div class='panel'><p class='sub'>每日名單是精選觀察短名單：台股 10 檔＋美股 10 檔，各穩健 5 檔＋成長動能 5 檔，依技術評分整理排序；不是全市場清單，你可再搜尋任何代碼加入自有標的。其他風格（價值型、高股息等）是分類自有標的用，當日名單為 0 屬正常。想自己決定組成，點上方「🧭 名單顯示／自訂」建立「⭐ 我的自訂名單」，每日同步不會覆寫它。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
  "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。卡片可開啟走勢圖（台股／美股每日收盤）；現價自動同步最新收盤，可手動覆寫或 CSV 更新。</p>"+
  "<div class='toolbar'><input type='text' id='ovSearch' placeholder='點選清單，或搜尋代碼／名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button><button class='btn' id='ovExplainBtn2'>ℹ️ 名單怎麼來／評分說明</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
@@ -4313,9 +4505,9 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  mods.etf="<div class='panel'><h2>ETF 專區</h2><p class='sub'>清單內 ETF；清單外可搜尋代碼新增。</p><div class='enh-list'>"+(etfs.length?etfs.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前名單沒有 ETF，搜尋 0050 / 0056 可新增</div>")+"</div></div>";
  var el=section("tab-overview",
  "<div class='ov-head'><div class='ov-mods'>總覽模組：<b>"+order.map(ovName).join("／")+"</b><br>名單顯示：<b>"+listModeName()+(pref.listStyles.length?"・"+esc(pref.listStyles.join("／")):"")+"</b>（"+list.length+" 檔"+(pref.hiddenList.length?"，已隱藏 "+pref.hiddenList.length+" 檔":"")+"）</div>"+
- "<span style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn ov-order' id='ovExplainBtn'>ℹ️ 名單怎麼來</button><button class='btn ov-order' id='ovHistBtn'>📅 回溯日期</button><button class='btn ov-order' id='ovListBtn'>🧭 名單顯示</button>"+
+ "<span style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn ov-order' id='ovExplainBtn'>ℹ️ 名單怎麼來</button><button class='btn ov-order' id='ovHistBtn'>📅 回溯日期</button><button class='btn ov-order' id='ovListBtn'>🧭 名單顯示／自訂</button>"+
  "<button class='btn ov-order' id='ovOrderBtn'>調整版面順序</button></span></div>"+
- (list.length?"":"<div class='panel' style='margin-bottom:14px'><h2>總覽目前沒有顯示的標的</h2><p class='sub'>"+(pref.listMode==="own"?"你選了「只看自有標的」，但還沒有自己新增的標的。用下方搜尋輸入代碼（如 0050、2330、AAPL）即可加入；或點「名單顯示」改回每日＋自有。":"目前的風格／隱藏設定把標的都濾掉了。點「名單顯示」調整，或恢復預設全部顯示。")+"</p><button class='btn primary' id='ovListBtn2'>🧭 名單顯示設定</button></div>")+
+ (list.length?"":"<div class='panel' style='margin-bottom:14px'><h2>總覽目前沒有顯示的標的</h2><p class='sub'>"+(pref.listMode==="custom"&&!pref.customList.length?"你選了「⭐ 我的自訂名單」，但自訂名單還是空的。點下方按鈕，用目前每日名單／自有標的建立，或貼上代碼批次加入，組成由你決定。":pref.listMode==="own"?"你選了「只看自有標的」，但還沒有自己新增的標的。用下方搜尋輸入代碼（如 0050、2330、AAPL）即可加入；或點「名單顯示／自訂」改回每日＋自有。":"目前的風格／隱藏設定把標的都濾掉了。點「名單顯示／自訂」調整，或恢復預設全部顯示。")+"</p><button class='btn primary' id='ovListBtn2'>🧭 名單顯示／自訂設定</button></div>")+
  "<div class='ov-modules'>"+order.map(function(id){return mods[id]||"";}).join("")+"</div>");
  bindJump(el);attachSearchDrop(el.querySelector("#ovSearch"));
  el.querySelector("#ovOrderBtn").onclick=function(){openOvOrderPicker();};
@@ -4804,7 +4996,7 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」；名單顯示也可自選：每日名單雖自動同步，但可切「只看自有標的」、依分類風格多選或逐檔隱藏，點總覽上方「🧭 名單顯示」，上方即時預覽會立刻顯示總覽將出現的檔數與名單；點「📅 回溯日期」可指定日期查看歷史每日名單，點「查看這天」會立刻在下方顯示結果並自動捲到結果，休市或未封存日期會提示原因與最近日期）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。卡片估值／籌碼檢查會自動代入公開資料（台股本益比／殖利率／淨值比與法人買賣超／融資餘額，美股市值／產業），免手動查證；公開源缺值時誠實標示，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpExplain'>ℹ️ 名單怎麼來／評分說明</button><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>每日名單怎麼來？為什麼只有 20 檔</h2><p class='sub' style='line-height:1.9'>每日名單是精選觀察短名單，不是全市場清單，也不是只能看這 20 檔：台股 10 檔＋美股 10 檔，各穩健 5 檔＋成長動能 5 檔，整理時看大盤與市場氣氛，再逐檔以技術信心分數排序取前段，並附觀察區間、設定目標區、警示線、理由與風險。技術信心滿分 100：趨勢 25、均線 20、量價 20、動能 15、相對強弱 10、乖離風險 10；分數高只代表當下技術條件較整齊，不是上漲機率、回測勝率或獲利保證。其他分類風格（價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型）當日通常為 0 檔，因為每日名單只由穩健＋成長動能組成；它們是分類自有標的用的。想看名單外的股票，搜尋任何完整代碼即可即時整理並加入自有標的（正式版不限檔數），也可用「🧭 名單顯示」只看自有或逐檔隱藏。完整說明點上方「ℹ️ 名單怎麼來／評分說明」。</p></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔；回溯日期每市場先看前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次；「📅 回溯日期」指定日期查看完整歷史名單並可加入自有標的</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，名單顯示可自選（每日＋自有／只看自有／只看每日、依風格多選、逐檔隱藏，附即時預覽），熱力圖自動更新所選標的每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新；卡片估值／籌碼檢查自動代入公開資料，免手動查證</td></tr><tr><td>報價走勢圖與同步方式</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片走勢圖；報價同步自己選：每日收盤自動（預設免費）／盤中報價（自備 FinMind token，訂閱費另付 FinMind）／手動模式，手動覆寫永遠保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗，輸入代碼自動套入名稱</td><td>✓ 不限筆數，含損益與個人紀錄勝率；代碼自動套入名稱，可手動修改保留</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽（模組版面順序可調整：晨報／統計／熱力圖／提醒／信心排行／ETF，點總覽上方「調整版面順序」；名單顯示也可自選：每日名單雖自動同步，但可切「⭐ 我的自訂名單」（組成、順序、分類風格由使用者自己決定，每日同步不覆寫；可由每日名單／自有標的建立或貼上代碼批次加入）、「只看自有標的」、依分類風格多選或逐檔隱藏，點總覽上方「🧭 名單顯示／自訂」，上方即時預覽會立刻顯示總覽將出現的檔數與名單；點「📅 回溯日期」可指定日期查看歷史每日名單，點「查看這天」會立刻在下方顯示結果並自動捲到結果，休市或未封存日期會提示原因與最近日期）、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟走勢圖（台股／美股皆為每日收盤走勢）；本軟體不連券商、不代下單，狀態判斷現價自動同步最新收盤，可手動覆寫或 CSV 更新。卡片估值／籌碼檢查會自動代入公開資料（台股本益比／殖利率／淨值比與法人買賣超／融資餘額，美股市值／產業），免手動查證；公開源缺值時誠實標示，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' href='https://gushi588.github.io/stock-compass/app/guide.html'>📘 正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpExplain'>ℹ️ 名單怎麼來／評分說明</button><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>每日名單怎麼來？為什麼只有 20 檔</h2><p class='sub' style='line-height:1.9'>每日名單是精選觀察短名單，不是全市場清單，也不是只能看這 20 檔：台股 10 檔＋美股 10 檔，各穩健 5 檔＋成長動能 5 檔，整理時看大盤與市場氣氛，再逐檔以技術信心分數排序取前段，並附觀察區間、設定目標區、警示線、理由與風險。技術信心滿分 100：趨勢 25、均線 20、量價 20、動能 15、相對強弱 10、乖離風險 10；分數高只代表當下技術條件較整齊，不是上漲機率、回測勝率或獲利保證。其他分類風格（價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型）當日通常為 0 檔，因為每日名單只由穩健＋成長動能組成；它們是分類自有標的用的。想看名單外的股票，搜尋任何完整代碼即可即時整理並加入自有標的（正式版不限檔數），也可用「🧭 名單顯示／自訂」建立自己的自訂名單，或只看自有、逐檔隱藏。完整說明點上方「ℹ️ 名單怎麼來／評分說明」。</p></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜試用版 vs 正式版 v1.x</h2><p class='sub'>先用 3 天免費試用確認工具合不合用；正式版一次買斷，解鎖完整每日名單與全部功能，試用期間建立的資料會完整保留。實際功能以試用版畫面、購買時商品頁與本頁說明為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>免費試用版（3 天）</th><th>正式版 v1.x</th></tr></thead><tbody><tr><td>使用期限</td><td>免費試用 3 天，到期後資料保留</td><td>✓ v1.x 買斷授權，無訂閱到期日，含 v1 系列小修復</td></tr><tr><td>每日名單</td><td>每日名單前 5 檔；回溯日期每市場先看前 5 檔</td><td>✓ 台股＋美股完整 20 檔，開啟時自動同步最新批次；「📅 回溯日期」指定日期查看完整歷史名單並可加入自有標的</td></tr><tr><td>主分頁與總覽</td><td>可體驗總覽、台股／美股、篩選器（批次排序、風格多選、狀態篩選）、熱力圖（自動更新每日收盤漲跌）與 ETF 專區，總覽模組順序可調整（依試用可見標的）</td><td>✓ 全部主分頁完整開放，啟用後預設進入總覽，模組版面順序可自訂，名單顯示可自選（每日＋自有／⭐ 我的自訂名單／只看自有／只看每日；自訂名單組成、順序與風格由使用者決定、每日同步不覆寫，附即時預覽），熱力圖自動更新所選標的每日收盤漲跌；篩選器可匯出篩選結果 CSV</td></tr><tr><td>股票卡片與到價提醒</td><td>試用可見標的可看排名、參考收盤價、觀察區間、設定目標區、信心分數與到價提醒</td><td>✓ 完整 20 檔與自有標的皆可使用；現價自動同步最新收盤，可手動覆寫或 CSV 更新；卡片估值／籌碼檢查自動代入公開資料，免手動查證</td></tr><tr><td>報價走勢圖與同步方式</td><td>試用可見卡片可開啟走勢圖（台股／美股每日收盤，現價自動同步最新收盤、可手動覆寫）</td><td>✓ 全部卡片走勢圖；報價同步自己選：每日收盤自動（預設免費）／盤中報價（自備 FinMind token，訂閱費另付 FinMind）／手動模式，手動覆寫永遠保留</td></tr><tr><td>搜尋即時生成</td><td>輸入完整代碼即時看價格、近3月走勢、技術訊號與分享圖卡</td><td>✓ 再解鎖關鍵指標、法人籌碼、四維評級、同類比較；清單外代碼也能即時整理並加入</td></tr><tr><td>自有標的</td><td>自加 3 檔</td><td>✓ 不限檔數</td></tr><tr><td>交易日誌</td><td>先記 3 筆體驗，輸入代碼自動套入名稱</td><td>✓ 不限筆數，含損益與個人紀錄勝率；代碼自動套入名稱，可手動修改保留</td></tr><tr><td>自選分組／事件行事曆／週六統籌</td><td>可先瀏覽體驗；新增分組、指派標的與新增自己的事件為正式版功能</td><td>✓ 完整使用；事件行事曆內建 2027 休市、FOMC、結算與申報期限，也可新增自己的事件</td></tr><tr><td>教學圖卡</td><td>前 6 張完整內容，可收藏與下載 PNG 分享</td><td>✓ 完整 20 張，可分類／搜尋／收藏／下載 PNG 分享</td></tr><tr><td>回測</td><td>可用示範資料體驗（非真實行情）</td><td>✓ 可貼上或匯入自己的歷史收盤價／CSV，含成本、最大回撤與買入持有比較</td></tr><tr><td>CSV／列印 PDF／JSON 備份</td><td>🔒 鎖定</td><td>✓ CSV 匯入匯出、列印 PDF、JSON 備份還原</td></tr><tr><td>外觀主題</td><td>✓ 7 種主題可切換，含跟隨系統</td><td>✓ 7 種主題可切換，含跟隨系統，選擇存本機</td></tr><tr><td>啟用與備援</td><td>免序號開始試用，試用資料購買後保留</td><td>✓ Gumroad 序號無啟用次數上限，可在自己的多台裝置使用；官方線上版＋單機 zip 備份，每 7 天連網開啟時自動驗證</td></tr></tbody></table></div><p class='sub'><b>未來更新展望：</b>我們仍持續開發與優化，未來更新後可能新增更多實用功能，例如更方便的分享方式、電子報與跨裝置同步等，敬請期待。上述為開發方向，不代表保證新增或上線時間；實際新增內容以每次版本更新說明為準。</p><p class='sub'>內容僅供參考，非投資建議。</p></div>");
  document.getElementById("helpTour").onclick=openTour;document.getElementById("helpExplain").onclick=openDailyExplain;document.getElementById("helpTheme").onclick=openThemePicker;}
 
 /* ===== 估值／籌碼自動代入：卡片開啟即查 FinMind 公開資料，免手動查證 =====
