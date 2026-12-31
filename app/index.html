@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101a">
+<meta name="app-version" content="20270101b">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -456,6 +456,10 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
 .idx-cell .c{font-weight:800;font-size:14px}.idx-cell svg{width:100%;height:34px;display:block;margin-top:4px}
 .sr-event{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--amber);border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--panel2)}
 .sr-event .t{font-weight:900;font-size:17px;flex:1;min-width:180px}
+.chart-scrub{position:relative;touch-action:pan-y}
+.scrub-line{position:absolute;top:0;bottom:34px;width:2px;background:#4f8ff7;pointer-events:none;display:none}
+.scrub-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#4f8ff7;border:3px solid #fff;transform:translate(-50%,-50%);pointer-events:none;display:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.scrub-label{position:absolute;top:-4px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--amber);color:var(--text);border-radius:10px;padding:4px 10px;font-weight:900;font-size:14px;white-space:nowrap;pointer-events:none;display:none;z-index:3}
 .chart-ranges{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chart-ranges::-webkit-scrollbar{display:none}
 .chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
 .chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
@@ -2186,7 +2190,8 @@ function srChart(rows,cur,rangeKey,market){
  var periodChg=base?(data[data.length-1].close/base-1)*100:0;
  var col=periodChg>=0?"#e05252":"#2ea36b";
  var note=chartIsLong(key)?(market==="US"?"・美股使用還原權息收盤價":"・台股為未還原權息收盤，除權息／分割處會跳空，長期漲跌僅供參考"):"";
- return "<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+label+"走勢圖'>"+grid+
+ window._srScrub={data:data,cur:cur};
+ return "<div class='chart-scrub' id='srScrub'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+label+"走勢圖'>"+grid+
   "<path d='"+area+"' fill='"+col+"' opacity='.18'/>"+
   "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+volBars+
   (ma.length>1?"<polyline points='"+ma.join(" ")+"' fill='none' stroke='#e0aa3e' stroke-width='1.8' stroke-dasharray='6 4'/>":"")+
@@ -2194,6 +2199,10 @@ function srChart(rows,cur,rangeKey,market){
   "<text x='"+L+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14'>"+esc(data[0].date)+"</text>"+
   "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='#93a4c4' font-size='14' text-anchor='end'>"+esc(data[data.length-1].date)+"</text>"+
   (volMax>0?"<text x='"+(W-R+7)+"' y='"+(H-14)+"' fill='#93a4c4' font-size='12'>成交量</text>":"")+"</svg>"+
+  "<div class='scrub-line'></div><div class='scrub-line'></div>"+
+  "<div class='scrub-dot'></div><div class='scrub-dot'></div>"+
+  "<div class='scrub-label'></div></div>"+
+  "<p class='enh-small'>手指按住走勢圖左右滑查任一天價格，兩指可比較兩點漲跌。</p>"+
   "<p class='enh-small'>"+label+"走勢（"+data.length+" 個交易日）・期間 <b class='"+srCls(periodChg)+"'>"+(periodChg>0?"+":"")+periodChg.toFixed(2)+"%</b>・高 "+srF(hi-pad)+"・低 "+srF(lo+pad)+"・金虛線 MA20"+note+"</p>"+
   srRangeButtons(key);
 }
@@ -2261,6 +2270,59 @@ function intraChartHtml(res,prevClose){
   (chg>0?"+":"")+chg.toFixed(2)+"%</b>（對前一交易日收盤）・高 "+srF(hi-pad)+"・低 "+srF(lo+pad)+
   "・灰虛線為前收盤；資料為你自備 FinMind token 的分鐘資料，可能延遲、非下單依據</p>";
 }
+function srBindScrub(){
+ var box=document.getElementById("srScrub"),info=window._srScrub;
+ if(!box||!info||!info.data||info.data.length<2)return;
+ var lines=box.querySelectorAll(".scrub-line"),dots=box.querySelectorAll(".scrub-dot"),
+     label=box.querySelector(".scrub-label"),pointers={};
+ function pointAt(clientX){
+  var r=box.getBoundingClientRect(),W=640,H=262,L=8,R=64,T=12,B=58;
+  var vx=(clientX-r.left)/r.width*W;
+  var i=Math.round((vx-L)/(W-L-R)*(info.data.length-1));
+  i=Math.max(0,Math.min(info.data.length-1,i));
+  var row=info.data[i];
+  var lo=Math.min.apply(null,info.data.map(function(x){return x.close;})),
+      hi=Math.max.apply(null,info.data.map(function(x){return x.close;}));
+  var pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  var px=(L+i/(info.data.length-1)*(W-L-R))/W*r.width;
+  var py=(T+(hi-row.close)/(hi-lo)*(H-T-B))/H*r.height;
+  return {i:i,row:row,px:px,py:py};
+ }
+ function draw(){
+  var ids=Object.keys(pointers);
+  if(!ids.length){lines.forEach(function(x){x.style.display="none";});
+   dots.forEach(function(x){x.style.display="none";});label.style.display="none";return;}
+  var pts=ids.slice(0,2).map(function(id){return pointAt(pointers[id]);})
+   .sort(function(a,b){return a.i-b.i;});
+  pts.forEach(function(p,k){
+   lines[k].style.display="block";lines[k].style.left=p.px+"px";
+   dots[k].style.display="block";dots[k].style.left=p.px+"px";dots[k].style.top=p.py+"px";
+  });
+  for(var k=pts.length;k<2;k++){lines[k].style.display="none";dots[k].style.display="none";}
+  var r=box.getBoundingClientRect(),txt;
+  if(pts.length===2){
+   var chg=pts[0].row.close?(pts[1].row.close/pts[0].row.close-1)*100:0;
+   txt=pts[0].row.date+" "+info.cur+srF(pts[0].row.close)+" → "+
+       pts[1].row.date+" "+info.cur+srF(pts[1].row.close)+"（"+
+       (chg>0?"+":"")+chg.toFixed(2)+"%）";
+  }else txt=pts[0].row.date+"　"+info.cur+srF(pts[0].row.close);
+  label.textContent=txt;label.style.display="block";
+  var mid=pts.reduce(function(a,p){return a+p.px;},0)/pts.length;
+  label.style.left=Math.max(90,Math.min(r.width-90,mid))+"px";
+ }
+ box.addEventListener("pointerdown",function(e){
+  pointers[e.pointerId]=e.clientX;
+  try{box.setPointerCapture(e.pointerId);}catch(err){}
+  draw();
+ });
+ box.addEventListener("pointermove",function(e){
+  if(pointers[e.pointerId]==null)return;
+  pointers[e.pointerId]=e.clientX;draw();
+ });
+ ["pointerup","pointercancel"].forEach(function(ev){
+  box.addEventListener(ev,function(e){delete pointers[e.pointerId];draw();});
+ });
+}
 function srBindChart(el,d){
  el.querySelectorAll("[data-sr-days]").forEach(function(b){
   b.onclick=function(){
@@ -2284,7 +2346,7 @@ function srBindChart(el,d){
     srBindChart(box,d);
     fetchLongRows(d.market,d.code).then(function(rows){
      d.longRows=rows;
-     box.innerHTML=srChart(rows,d.cur,key,d.market);srBindChart(box,d);
+     box.innerHTML=srChart(rows,d.cur,key,d.market);srBindChart(box,d);srBindScrub();
     }).catch(function(){
      box.innerHTML="<p class='enh-small' style='line-height:1.8'>長年期歷史資料暫時讀不到（網路或資料源忙碌），稍後再點一次；其他區間可正常看。</p>"+srRangeButtons(key);
      srBindChart(box,d);
@@ -2292,7 +2354,7 @@ function srBindChart(el,d){
     return;
    }
    box.innerHTML=srChart(chartIsLong(key)?d.longRows:d.rows,d.cur,key,d.market);
-   srBindChart(box,d);
+   srBindChart(box,d);srBindScrub();
   };});
 }
 function srBox(k,v){return "<div class='sr-box'><div class='k'>"+esc(k)+"</div><div class='v'>"+v+"</div></div>";}
@@ -2546,7 +2608,7 @@ function srRender(d){
   "<button class='btn' id='srCopy'>複製分享內容</button>"+
   "<button class='btn ghost' id='srClose'>× 關閉結果</button></div></div>";
  el.innerHTML=html;
- srBindChart(el,d);
+ srBindChart(el,d);srBindScrub();
  var evBtn=document.getElementById("srEvAdd");
  if(evBtn)evBtn.onclick=function(){
   if(!requireFull("事件行事曆"))return;
