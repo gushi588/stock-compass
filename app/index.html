@@ -54,8 +54,20 @@ header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-conte
 .btn.small{padding:6px 12px;min-height:38px;font-size:13.5px;border-radius:9px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 /* ---------- nav ---------- */
-nav.tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);
-  border-radius:13px;padding:6px;margin-bottom:16px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;background:rgba(14,22,38,.96);border:1px solid var(--line);
+  border-radius:13px;padding:6px;margin-bottom:16px;position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:40;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+.brand{cursor:pointer}
+.splash-topbar{position:sticky;top:calc(-26px + env(safe-area-inset-top,0px));z-index:55;display:flex;gap:8px;align-items:center;
+  padding:10px 0;margin:-10px 0 8px;background:linear-gradient(180deg,var(--bg) 78%,transparent)}
+.splash-topbar .spacer{flex:1}
+.bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:45;
+  display:flex;gap:6px;background:rgba(14,22,38,.97);border:1px solid var(--line);border-radius:16px;padding:6px;
+  box-shadow:0 12px 32px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+.bottom-nav button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:11px;padding:9px 4px;font-weight:800;font-size:13.5px;white-space:nowrap}
+.bottom-nav button.on{background:var(--amber);color:#171106}
+.wrap{padding-bottom:96px}
+@media(min-width:821px){.bottom-nav{display:none}.wrap{padding-bottom:40px}}
 nav.tabs button{flex:1 1 auto;border:0;background:transparent;color:var(--muted);border-radius:9px;
   padding:10px 12px;font-weight:700;white-space:nowrap}
 nav.tabs button.on{background:var(--amber);color:#171106}
@@ -169,7 +181,7 @@ textarea.keys{min-height:170px;resize:vertical}
 .print-only{display:none}
 @media print{
   body{background:#fff;color:#111;padding:0}
-  header.top,nav.tabs,.toolbar,.no-print,#toast,#splash,.card .foot,.trade .acts{display:none!important}
+  header.top,nav.tabs,.bottom-nav,.toolbar,.no-print,#toast,#splash,.card .foot,.trade .acts{display:none!important}
   .wrap{max-width:none;padding:0}
   .panel,.card,.stat,.trade{border-color:#bbb;background:#fff;color:#111;break-inside:avoid}
   .sub,.name,.kv .k,.stat .k,footer.legal{color:#444}
@@ -306,6 +318,11 @@ table.cmp .no{color:var(--faint)}
 <!-- ================= 啟動畫面 ================= -->
 <div id="splash" role="dialog" aria-label="啟動畫面">
   <div class="splash-in">
+    <div class="splash-topbar">
+      <button type="button" class="btn small primary hidden" id="btnSplashHome">← 返回首頁</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn small ghost hidden" id="btnSplashWatch">觀察清單</button>
+    </div>
     <div class="logo" aria-hidden="true">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -512,7 +529,7 @@ table.cmp .no{color:var(--faint)}
 
 <div class="wrap hidden" id="app">
   <header class="top">
-    <div class="brand">
+    <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="返回首頁" title="返回首頁">
       <div class="logo" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V6M15 20v-9M20.5 20V4" stroke="#e0aa3e" stroke-width="2.6" stroke-linecap="round"/><path d="M3 8l6-3 5 3 7-5" stroke="#4f9cf9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
@@ -523,6 +540,7 @@ table.cmp .no{color:var(--faint)}
     </div>
     <div class="top-actions">
       <span class="badge" id="licenseBadge">未啟用</span>
+      <button type="button" class="btn small primary" id="btnHome">⌂ 首頁</button>
       <button type="button" class="btn small ghost" id="btnShowSplash">啟動畫面</button>
     </div>
   </header>
@@ -672,6 +690,12 @@ table.cmp .no{color:var(--faint)}
 </div>
 
 <div id="modalRoot"></div>
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="快速導覽">
+  <button type="button" data-nav="home" class="on">⌂ 首頁</button>
+  <button type="button" data-nav="watch">觀察清單</button>
+  <button type="button" data-nav="journal">交易日誌</button>
+  <button type="button" data-nav="settings">設定</button>
+</nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1332,6 +1356,11 @@ function showSplash(){
   renderCountdown();
   renderMorningBrief();
   renderDailySyncNote();
+  var canEnter = (ls === "full" || ls === "trial");
+  ["btnSplashHome","btnSplashWatch"].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.classList.toggle("hidden", !canEnter);
+  });
+  var bn=document.getElementById("bottomNav"); if(bn) bn.classList.add("hidden");
   document.getElementById("app").classList.add("hidden");
   document.getElementById("splash").classList.remove("hidden");
   window.scrollTo({top:0});
@@ -1339,6 +1368,12 @@ function showSplash(){
 function hideSplash(){
   document.getElementById("splash").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
+  var bn=document.getElementById("bottomNav"); if(bn) bn.classList.remove("hidden");
+}
+function goHome(){
+  hideSplash();
+  switchTab("watch");
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 /* ---------------- 觀察清單 ---------------- */
@@ -2017,7 +2052,11 @@ function syncDaily(manual){
 /* ---------------- 分頁 ---------------- */
 function switchTab(tab){
   if(tab === "journal" && !requireFull("交易日誌")) return;
+  hideSplash();
   ui.tab = tab;
+  document.querySelectorAll("#bottomNav button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.nav === tab || (tab==="watch" && b.dataset.nav==="home"));
+  });
   document.querySelectorAll("#mainTabs button").forEach(function(b){
     b.classList.toggle("on", b.dataset.tab === tab);
   });
@@ -2084,6 +2123,15 @@ function bindSplashButtons(){
     else toast("電子報連結尚未設定");
   };
   document.getElementById("btnShowSplash").onclick = showSplash;
+  document.getElementById("btnHome").onclick = goHome;
+  document.getElementById("btnSplashHome").onclick = goHome;
+  document.getElementById("btnSplashWatch").onclick = goHome;
+  var brand=document.getElementById("brandHome");
+  brand.onclick = goHome;
+  brand.onkeydown = function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); goHome(); } };
+  document.querySelectorAll("#bottomNav button").forEach(function(b){
+    b.onclick = function(){ if(b.dataset.nav==="home") goHome(); else switchTab(b.dataset.nav); };
+  });
 
   document.getElementById("btnActivate2").onclick = function(){
     activateSerial(document.getElementById("serialInput2").value);
