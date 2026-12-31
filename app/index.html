@@ -2237,8 +2237,11 @@ function srRender(d){
  if(add)add.onclick=function(){
   if(isTrial()&&ownStockCount()>=TRIAL_OWN_LIMIT){lockedModal("自有標的超過試用上限（"+TRIAL_OWN_LIMIT+" 檔）");return;}
   var known=KNOWN_STOCKS[d.code];
-  stockForm(null,{market:d.market,code:d.code,name:d.name,style:known?known[1]:"穩健",
-   refPrice:m.last.close,currentPrice:m.last.close,confidence:m.conf});
+  var sug=suggestRangesFromRows(d.rows,m.last.close);
+ stockForm(null,{market:d.market,code:d.code,name:d.name,style:known?known[1]:"穩健",
+   refPrice:m.last.close,currentPrice:null,confidence:m.conf,
+   watchLow:sug.watchLow,watchHigh:sug.watchHigh,buyLow:sug.buyLow,buyHigh:sug.buyHigh,
+   stopLoss:sug.stopLoss,trigger:sug.trigger,suggestBasis:sug.basis});
  };
  var inl=document.getElementById("srInList");
  if(inl)inl.onclick=function(){var g=document.getElementById("stockGrid");if(g)g.scrollIntoView({behavior:"smooth"});};
@@ -2681,10 +2684,75 @@ function field(label, id, value, attrs, hint){
     "<input id='"+id+"' value='"+esc(value==null?"":value)+"' "+(attrs||"")+">"+
     (hint?"<div class='hint'>"+esc(hint)+"</div>":"")+"</div>";
 }
+
+/* ===== 區間建議：一般使用者不用自己猜數字 =====
+   依近 60 日高低、20/60 日均線與近 20 日波動，在本機算一組「起始整理區間」：
+   觀察區間（大範圍）／設定目標區（想密切觀察的價格）／設定警示線（原假設需檢視）。
+   只是整理起點、不是投資建議；只填空白欄位，使用者手動改過的數字永遠保留。 */
+function roundSuggestPrice(v){
+ if(!(v>0))return null;
+ if(v>=1000)return Math.round(v/5)*5;
+ if(v>=100)return Math.round(v);
+ if(v>=10)return Math.round(v*10)/10;
+ return Math.round(v*100)/100;
+}
+function suggestRangesFromPrice(price){
+ if(!(price>0))return null;
+ return {watchLow:roundSuggestPrice(price*0.92),watchHigh:roundSuggestPrice(price*1.08),
+  buyLow:roundSuggestPrice(price*0.97),buyHigh:roundSuggestPrice(price*1.01),
+  stopLoss:roundSuggestPrice(price*0.90),confidence:null,
+  trigger:"價格回到設定目標區時，再對照 20 日均線與量能確認",
+  basis:"暫依目前價格 ±% 估算（尚無歷史資料）：觀察區間約 -8%～+8%、目標區約 -3%～+1%、警示線約 -10%。連網讀到歷史收盤後可再按一次自動建議。"};
+}
+function suggestRangesFromRows(rows,fallbackPrice){
+ var clean=(rows||[]).filter(function(r){return r&&r.close>0;});
+ if(clean.length<20)return suggestRangesFromPrice(fallbackPrice||(clean.length?clean[clean.length-1].close:null));
+ var closes=clean.map(function(r){return r.close;});
+ var last=closes[closes.length-1];
+ var ma20=srMA(closes,20),ma60=srMA(closes,60)||ma20;
+ var s20=clean.slice(-20),s60=clean.slice(-60);
+ var lo20=Math.min.apply(null,s20.map(function(r){return r.low||r.close;}));
+ var hi20=Math.max.apply(null,s20.map(function(r){return r.high||r.close;}));
+ var lo60=Math.min.apply(null,s60.map(function(r){return r.low||r.close;}));
+ var hi60=Math.max.apply(null,s60.map(function(r){return r.high||r.close;}));
+ var rets=[];for(var i=closes.length-20;i<closes.length;i++)rets.push(closes[i]/closes[i-1]-1);
+ var mean=rets.reduce(function(a,b){return a+b;},0)/rets.length;
+ var vol=Math.sqrt(rets.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/rets.length);
+ var band=Math.max(0.015,Math.min(0.05,vol*1.8)); /* 依波動調整寬度，1.5%～5% */
+ var center=ma20||last;
+ var buyLow=Math.min(center*(1-band),last*(1-band*0.4));
+ var buyHigh=Math.max(center*(1+band*0.6),buyLow*1.015);
+ var watchLow=lo60<buyLow?Math.max(lo60,buyLow*(1-band*2)):buyLow*(1-band*1.5);
+ var watchHigh=Math.max(hi20,last*1.02,buyHigh*1.03);
+ var stop=watchLow*(1-Math.max(0.015,band*0.8));if(lo60<watchLow)stop=Math.min(stop,lo60*0.99);
+ if(!(stop<buyLow))stop=buyLow*0.94;
+ if(!(watchLow<buyLow))watchLow=buyLow*0.96;
+ if(!(watchHigh>buyHigh))watchHigh=buyHigh*1.05;
+ var conf=null;try{conf=srCompute(clean).conf;}catch(e){}
+ return {watchLow:roundSuggestPrice(watchLow),watchHigh:roundSuggestPrice(watchHigh),
+  buyLow:roundSuggestPrice(buyLow),buyHigh:roundSuggestPrice(buyHigh),
+  stopLoss:roundSuggestPrice(stop),confidence:conf,
+  trigger:"價格回到設定目標區，且收盤站回 20 日均線（約 "+roundSuggestPrice(ma20)+"）時再確認量能",
+  basis:"依最新收盤 "+roundSuggestPrice(last)+"、20 日均線 "+roundSuggestPrice(ma20)+
+   (ma60?"、60 日均線 "+roundSuggestPrice(ma60):"")+"、近 60 日低 "+roundSuggestPrice(lo60)+
+   "／高 "+roundSuggestPrice(hi60)+" 與近 20 日波動估算。這是整理起點、不是投資建議，可直接改成你的數字。"};
+}
+function fetchSuggestRows(market,code){
+ var isUS=market==="US";
+ var apiCode=String(code||"").trim().toUpperCase().replace(/\.(TW|TWO)$/,"");
+ if(isUS)apiCode=apiCode.replace(/\./g,"-");
+ return srFetch(isUS?"USStockPrice":"TaiwanStockPrice",apiCode,210).then(function(raw){
+  return (raw||[]).map(function(r){return isUS?
+   {date:r.date,high:srNum(r.High),low:srNum(r.Low),close:srNum(r.Close),volume:srNum(r.Volume)}:
+   {date:r.date,high:srNum(r.max),low:srNum(r.min),close:srNum(r.close),volume:srNum(r.Trading_Volume)};})
+   .filter(function(r){return r.date&&r.close>0;})
+   .sort(function(a,b){return a.date<b.date?-1:1;});
+ });
+}
 function stockForm(id, prefill){
   var s = id ? state.stocks.find(function(x){ return x.id===id; }) : null;
   var v = s || prefill || {market:ui.market,style:"穩健",confidence:60};
-  openModal("<h2>"+(s?"編輯股票":"新增股票")+"</h2><p class='sub'>區間與信心分數為你自己的整理，軟體不提供投資建議。</p>"+
+  openModal("<h2>"+(s?"編輯股票":"新增股票")+"</h2><p class='sub'>不用自己猜數字：輸入完整代碼後，下方區間會自動建議（只填空白、手動改過保留），你再依自己的判斷調整。區間與信心分數為整理起點，軟體不提供投資建議。</p>"+
     "<div class='form-grid'>"+
     "<div class='field'><label for='fMarket'>市場</label><select id='fMarket'>"+
       "<option value='TW'"+(v.market==="TW"?" selected":"")+">台股（TWD）</option>"+
@@ -2694,20 +2762,97 @@ function stockForm(id, prefill){
     "<div class='field'><label for='fStyle'>分類風格</label><select id='fStyle'>"+
       STYLES.map(function(x){ return "<option"+(x===v.style?" selected":"")+">"+x+"</option>"; }).join("")+
       "</select></div>"+
-    field("參考價","fRef",v.refPrice,"type='number' step='any' inputmode='decimal'")+
-    field("現價（留空自動同步最新收盤；填寫＝手動覆寫保留）","fCur",v.currentPrice,"type='number' step='any' inputmode='decimal'")+
-    field("觀察區間下緣","fWatchLow",v.watchLow,"type='number' step='any'")+
-    field("觀察區間上緣","fWatchHigh",v.watchHigh,"type='number' step='any'")+
-    field("設定目標區下緣","fBuyLow",v.buyLow,"type='number' step='any'")+
-    field("設定目標區上緣","fBuyHigh",v.buyHigh,"type='number' step='any'")+
-    field("設定警示線","fStop",v.stopLoss,"type='number' step='any'")+
-    field("技術信心分數（0–100）","fConf",v.confidence,"type='number' min='0' max='100'","非回測勝率，僅為你的主觀評分整理")+
-    "<div class='field full'><label for='fTrigger'>自訂觸發條件</label><input id='fTrigger' type='text' value='"+esc(v.trigger||"")+"' placeholder='例：站回 5 日線且量增'></div>"+
-    "<div class='field full'><label for='fReason'>理由</label><textarea id='fReason' rows='2'>"+esc(v.reason||"")+"</textarea></div>"+
-    "<div class='field full'><label for='fRisk'>風險</label><textarea id='fRisk' rows='2'>"+esc(v.risk||"")+"</textarea></div>"+
+    field("參考價（留空自動帶最新收盤）","fRef",v.refPrice,"type='number' step='any' inputmode='decimal' placeholder='自動帶入'")+
+    field("現價（留空自動同步最新收盤；填寫＝手動覆寫保留）","fCur",v.currentPrice,"type='number' step='any' inputmode='decimal' placeholder='留空＝自動同步'")+
+    "<div class='field full' style='border:1px solid rgba(224,170,62,.55);border-radius:12px;padding:12px'>"+
+      "<b>🧭 區間自動建議（不用自己想數字）</b>"+
+      "<div class='hint' style='margin:6px 0'>觀察區間＝大範圍先看；設定目標區＝想密切觀察的價格；設定警示線＝跌到這裡先檢視原假設。輸入完整代碼會自動填空白欄位，也可按按鈕重新建議；你手動改過的數字不會被覆寫。</div>"+
+      "<button type='button' class='btn small primary' id='fSuggest'>依最新收盤自動建議區間</button> "+
+      "<span class='hint' id='fSuggestMsg'>"+esc(v.suggestBasis||"輸入完整代碼後自動建議，或按左邊按鈕。")+"</span></div>"+
+    field("觀察區間下緣（大範圍低點）","fWatchLow",v.watchLow,"type='number' step='any' inputmode='decimal' placeholder='自動建議'")+
+    field("觀察區間上緣（大範圍高點）","fWatchHigh",v.watchHigh,"type='number' step='any' inputmode='decimal' placeholder='自動建議'")+
+    field("設定目標區下緣（密切觀察）","fBuyLow",v.buyLow,"type='number' step='any' inputmode='decimal' placeholder='自動建議'")+
+    field("設定目標區上緣（密切觀察）","fBuyHigh",v.buyHigh,"type='number' step='any' inputmode='decimal' placeholder='自動建議'")+
+    field("設定警示線（檢視原假設）","fStop",v.stopLoss,"type='number' step='any' inputmode='decimal' placeholder='自動建議'")+
+    field("技術信心分數（0–100）","fConf",v.confidence,"type='number' min='0' max='100' placeholder='自動估算'","自動依技術條件估算，非回測勝率；可改成你的主觀評分")+
+    "<div class='field full'><label for='fTrigger'>自訂觸發條件</label><input id='fTrigger' type='text' value='"+esc(v.trigger||"")+"' placeholder='自動建議，可修改；例：站回 20 日均線且量增'></div>"+
+    "<div class='field full'><label for='fReason'>理由（可留空）</label><textarea id='fReason' rows='2' placeholder='例：趨勢向上、量能配合；可留空，之後再補'>"+esc(v.reason||"")+"</textarea></div>"+
+    "<div class='field full'><label for='fRisk'>風險（可留空）</label><textarea id='fRisk' rows='2' placeholder='例：跌破警示線先檢視原假設；可留空，之後再補'>"+esc(v.risk||"")+"</textarea></div>"+
     "</div><div class='actions'><button class='btn ghost' id='mCancel'>取消</button>"+
     "<button class='btn primary' id='mSave'>儲存</button></div>");
   var autoNameCtl = bindCodeAutoName({market:"fMarket",code:"fCode",name:"fName",hint:"fNameHint",initialManual:!!s});
+  /* 區間建議：只填空白或先前自動填入的欄位；使用者一手動修改就標記保留，永不覆寫 */
+  var sugIds={refPrice:"fRef",watchLow:"fWatchLow",watchHigh:"fWatchHigh",buyLow:"fBuyLow",buyHigh:"fBuyHigh",stopLoss:"fStop",confidence:"fConf",trigger:"fTrigger"};
+  Object.keys(sugIds).forEach(function(k){
+   var el=document.getElementById(sugIds[k]);if(!el)return;
+   if(!s&&v.suggestBasis&&v[k]!=null&&v[k]!=="")el.dataset.auto="1";
+   el.addEventListener("input",function(){delete el.dataset.auto;});
+  });
+  var sugSeq=0,sugTimer=null;
+  function applySuggest(sug,force){
+   if(!sug)return 0;
+   var filled=0;
+   Object.keys(sugIds).forEach(function(k){
+    if(sug[k]==null||sug[k]==="")return;
+    var el=document.getElementById(sugIds[k]);if(!el)return;
+    if(force||el.value.trim()===""||el.dataset.auto==="1"){
+     el.value=sug[k];el.dataset.auto="1";filled++;
+    }
+   });
+   var msg=document.getElementById("fSuggestMsg");
+   if(msg)msg.textContent=(filled?"✅ 已自動建議 "+filled+" 個欄位。":"欄位已有你的數字，未覆寫。")+(sug.basis||"");
+   return filled;
+  }
+  function runSuggest(force){
+   var code=document.getElementById("fCode").value.trim().toUpperCase();
+   var market=document.getElementById("fMarket").value;
+   var msg=document.getElementById("fSuggestMsg");
+   var price=num(document.getElementById("fCur").value)||num(document.getElementById("fRef").value);
+   if(!code){
+    if(price){applySuggest(suggestRangesFromPrice(price),force);toast("已依目前價格建議區間");}
+    else if(msg)msg.textContent="請先輸入完整代碼（例：2330、0050、AAPL），就會自動建議區間。";
+    return;
+   }
+   var seq=++sugSeq;
+   if(msg)msg.textContent="⏳ 正在讀取 "+code+" 最新收盤與近 60 日走勢，計算建議區間…";
+   fetchSuggestRows(market,code).then(function(rows){
+    if(seq!==sugSeq||!document.getElementById("fSuggest"))return;
+    if(rows.length>=5){
+     var sug=suggestRangesFromRows(rows,price);
+     sug.refPrice=roundSuggestPrice(rows[rows.length-1].close);
+     var n=applySuggest(sug,force);
+     toast(n?"✅ 已自動建議區間，可直接修改":"區間已有你的數字，未覆寫");
+    }else if(price){
+     applySuggest(suggestRangesFromPrice(price),force);
+     if(msg)msg.textContent="⚠ 暫時讀不到歷史資料，已先依目前價格 ±% 建議；稍後可再按一次。";
+    }else if(msg){
+     msg.textContent="⚠ 暫時讀不到 "+code+" 的公開價格（請確認代碼與市場別），可稍後再按一次，或先填參考價再按建議。";
+    }
+   });
+  }
+  document.getElementById("fSuggest").onclick=function(){
+   var hasManual=Object.keys(sugIds).some(function(k){
+    var el=document.getElementById(sugIds[k]);
+    return el&&el.value.trim()!==""&&el.dataset.auto!=="1";});
+   if(hasManual&&!window.confirm("已有你手動填寫的數字。要用自動建議覆寫全部區間欄位嗎？按取消則只填空白欄位。")){
+    runSuggest(false);return;
+   }
+   runSuggest(hasManual);
+  };
+  function scheduleSuggest(){
+   clearTimeout(sugTimer);
+   sugTimer=setTimeout(function(){
+    var code=document.getElementById("fCode").value.trim();
+    var market=document.getElementById("fMarket").value;
+    var ok=(market==="TW"&&/^[0-9]{4,6}[A-Z]?$/i.test(code))||(market==="US"&&/^[A-Z]{1,5}([.-][A-Z])?$/i.test(code));
+    var hasBlank=Object.keys(sugIds).some(function(k){
+     var el=document.getElementById(sugIds[k]);return el&&(el.value.trim()===""||el.dataset.auto==="1");});
+    if(ok&&hasBlank)runSuggest(false);
+   },700);
+  }
+  document.getElementById("fCode").addEventListener("input",scheduleSuggest);
+  document.getElementById("fMarket").addEventListener("change",scheduleSuggest);
+  if(!s&&v.code&&!(v.watchLow!=null&&v.buyLow!=null))scheduleSuggest();
   document.getElementById("mCancel").onclick = closeModal;
   document.getElementById("mSave").onclick = async function(){
     function g(i){ return document.getElementById(i).value.trim(); }
@@ -2715,6 +2860,15 @@ function stockForm(id, prefill){
     var code = g("fCode").toUpperCase();
     if(!code){ toast("請輸入股票代碼"); return; }
     await autoNameCtl.ensure();
+    /* 儲存前若區間仍空白，自動補建議，避免一般使用者存到一堆空白 */
+    if(!g("fWatchLow")&&!g("fBuyLow")&&!g("fStop")){
+     try{
+      var sugRows=await Promise.race([fetchSuggestRows(g("fMarket"),code),
+       new Promise(function(res){setTimeout(function(){res([]);},3500);})]);
+      var sugSave=suggestRangesFromRows(sugRows,gn("fCur")||gn("fRef"));
+      if(sugSave)applySuggest(sugSave,false);
+     }catch(e){}
+    }
     var data = {
       market:g("fMarket"), code:code, name:g("fName"), style:g("fStyle"),
       refPrice:gn("fRef"), currentPrice:gn("fCur"),
@@ -2725,6 +2879,9 @@ function stockForm(id, prefill){
     };
     if(data.buyLow!=null && data.buyHigh!=null && data.buyLow>data.buyHigh){
       toast("設定目標區下緣不可大於上緣"); return;
+    }
+    if(data.watchLow!=null && data.watchHigh!=null && data.watchLow>data.watchHigh){
+      toast("觀察區間下緣不可大於上緣"); return;
     }
     if(!s && isTrial() && ownStockCount() >= TRIAL_OWN_LIMIT){
       toast("試用自有標的已達上限 "+TRIAL_OWN_LIMIT+" 檔，輸入序號可不限新增"); return;
