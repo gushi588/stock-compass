@@ -361,6 +361,50 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
 .tv-wrap{margin-top:10px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
 .tv-wrap iframe{width:100%;height:230px;border:0;display:block}
 .tv-note{padding:8px 10px;font-size:12px;color:var(--muted);line-height:1.6}
+/* 搜尋下拉清單（比照私人版：點搜尋欄跳出清單內標的） */
+.search-wrap{position:relative;flex:1 1 200px;min-width:min(240px,100%)}
+.toolbar .search-wrap input[type=text]{width:100%;flex:none}
+.search-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:65;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);
+  max-height:min(58vh,460px);overflow-y:auto;padding:6px;-webkit-overflow-scrolling:touch}
+html.light .search-drop{background:#fff;box-shadow:0 18px 44px rgba(20,33,61,.18)}
+.search-head{font-size:12px;color:var(--faint);padding:7px 12px 3px;font-weight:700;letter-spacing:.04em}
+.search-item{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;
+  padding:9px 12px;color:var(--text);min-height:0}
+.search-item .sc{display:block;font-size:19px;font-weight:800;letter-spacing:.02em;line-height:1.3}
+.search-item .sn{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}
+.search-item:hover,.search-item.on{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.search-empty{color:var(--muted);font-size:13.5px;padding:14px 12px}
+@media print{.search-drop{display:none!important}}
+/* 多套主題：跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑 */
+:root{--input:#0b1425}
+html[data-theme="light"]{--input:#ffffff}
+html[data-theme="warm"]{--bg:#faf6ee;--bg2:#f3ead9;--panel:#fffdf7;--panel2:#fbf3e2;--line:#e5d5b8;
+  --text:#3a2c14;--muted:#7a6748;--faint:#a08c68;--amber:#b9822c;--amber2:#8a5a12;--blue:#2563eb;--input:#fffdf7}
+html[data-theme="forest"]{--bg:#07130e;--bg2:#0b1d15;--panel:#10241a;--panel2:#143024;--line:#24503a;
+  --text:#e6f4ec;--muted:#9dbfab;--faint:#6f8f7d;--amber:#e0aa3e;--amber2:#f2c66d;--blue:#34d399;--input:#08170f}
+html[data-theme="purple"]{--bg:#120a24;--bg2:#1a1033;--panel:#211543;--panel2:#2a1c54;--line:#43307a;
+  --text:#efeaff;--muted:#b7a8dd;--faint:#8d7cb8;--amber:#f2c66d;--amber2:#ffd98a;--blue:#a78bfa;--input:#150c2b}
+html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0a;--panel:#111111;--panel2:#1a1a1a;--line:#2e2e2e;
+  --text:#f5f5f5;--muted:#a3a3a3;--faint:#737373;--amber:#e0aa3e;--amber2:#f2c66d;--blue:#60a5fa;--input:#0a0a0a}
+html[data-theme] body{background:radial-gradient(1100px 500px at 85% -10%,var(--panel2) 0,var(--bg) 55%)}
+html[data-theme] nav.tabs,html[data-theme] .bottom-nav{background:var(--panel)}
+html[data-theme] input[type=text],html[data-theme] input[type=number],html[data-theme] input[type=date],
+html[data-theme] input[type=url],html[data-theme] input[type=password],html[data-theme] select,
+html[data-theme] textarea,html[data-theme] .price-row,html[data-theme] .bar,html[data-theme] .ph{background:var(--input)}
+html[data-theme] #splash{background:radial-gradient(900px 480px at 80% -10%,var(--panel2) 0,transparent 60%),var(--bg)}
+html[data-theme] .logo{background:linear-gradient(145deg,var(--panel2),var(--bg2))}
+html[data-theme] .why{color:var(--muted)}
+html.light .tag.style{background:#fff7df}
+html.light .guide{background:linear-gradient(180deg,#eaf2ff,var(--bg2))}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:14px 0}
+.theme-opt{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);border-radius:12px;padding:12px;min-height:0}
+.theme-opt.on{border-color:var(--amber);box-shadow:0 0 0 2px rgba(224,170,62,.4)}
+.theme-sw{width:38px;height:38px;border-radius:10px;flex:none;border:1px solid var(--line)}
+.theme-opt b{display:block;font-size:14.5px}
+.theme-opt .td{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.theme-check{margin-left:auto;color:var(--amber2);font-weight:800;flex:none}
 </style>
 </head>
 <body>
@@ -661,7 +705,7 @@ body.mask-pl #journalStats .v,body.mask-pl #posGrid .v,body.mask-pl .trade .num{
         <button data-market="TW" class="on">台股</button>
         <button data-market="US">美股</button>
       </div>
-      <input type="text" id="searchBox" placeholder="搜尋清單，或輸入代碼新增（如 0056）…" aria-label="搜尋">
+      <input type="text" id="searchBox" placeholder="點選清單，或搜尋代碼／名稱（如 0056）…" aria-label="搜尋">
       <select id="styleFilter" aria-label="分類風格篩選"></select>
       <select id="statusFilter" aria-label="設定價位狀態篩選">
         <option value="">全部狀態</option>
@@ -2599,16 +2643,159 @@ function copyText(t){if(navigator.share){navigator.share({title:"股市每日指
  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("已複製分享文案");});else toast(t);}
 function morningText(){var list=visible().slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5);
  return "股市每日指南針｜開盤前觀察重點\n"+list.map(function(s,i){return (i+1)+". "+s.code+" "+s.name+"｜信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)}).join("\n")+"\n內容僅供參考，非投資建議。\nhttps://gushi588.github.io/stock-compass/app/";}
-function applyPref(){document.documentElement.classList.toggle("light",pref.theme==="light");
+var THEMES=[
+ {id:"system",name:"跟隨系統",short:"系統",desc:"依手機／電腦深淺色自動切換",sw:"linear-gradient(135deg,#0f1e4d 50%,#f4f6fb 50%)"},
+ {id:"dark",name:"深海軍藍",short:"深藍",desc:"預設・沉穩專業",sw:"linear-gradient(135deg,#1a2c52 55%,#e0aa3e)",bar:"#0f1e4d"},
+ {id:"light",name:"淺色清爽",short:"淺色",desc:"白天閱讀清爽",sw:"linear-gradient(135deg,#ffffff 55%,#b9822c)",bar:"#f4f6fb"},
+ {id:"warm",name:"暖陽米金",short:"暖陽",desc:"米白底配金色，柔和不刺眼",sw:"linear-gradient(135deg,#faf6ee 55%,#b9822c)",bar:"#faf6ee"},
+ {id:"forest",name:"墨綠深色",short:"墨綠",desc:"護眼深綠夜間版",sw:"linear-gradient(135deg,#0b1d15 55%,#34d399)",bar:"#07130e"},
+ {id:"purple",name:"紫夜",short:"紫夜",desc:"紫色夜幕配金色",sw:"linear-gradient(135deg,#1a1033 55%,#a78bfa)",bar:"#120a24"},
+ {id:"black",name:"純黑 OLED",short:"純黑",desc:"純黑省電・高對比",sw:"linear-gradient(135deg,#000000 55%,#e0aa3e)",bar:"#000000"}];
+function themeDef(id){return THEMES.find(function(x){return x.id===id;})||THEMES[1];}
+function resolvedTheme(){
+ if(pref.theme==="system")
+  return (window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
+ return themeDef(pref.theme).id==="system"?"dark":themeDef(pref.theme).id;
+}
+function applyPref(){
+ var resolved=resolvedTheme();
+ var isLight=(resolved==="light"||resolved==="warm");
+ document.documentElement.dataset.theme=resolved;
+ document.documentElement.classList.toggle("light",isLight);
+ document.documentElement.style.colorScheme=isLight?"light":"dark";
+ var meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",themeDef(resolved).bar||"#0f1e4d");
  document.body.classList.toggle("simple-mode",pref.mode==="simple");
  document.body.classList.toggle("mask-pl",!!pref.mask);
  var m=document.getElementById("btnMode");if(m)m.textContent=pref.mode==="simple"?"◎ 簡易":"◎ 專業";
- var t=document.getElementById("btnTheme");if(t)t.textContent=pref.theme==="light"?"◐ 深色":"◐ 淺色";
+ var t=document.getElementById("btnTheme");
+ if(t){t.textContent="🎨 "+themeDef(pref.theme).short;
+  t.setAttribute("aria-label","切換主題，目前："+themeDef(pref.theme).name);
+  t.title="主題："+themeDef(pref.theme).name;}
  var k=document.getElementById("btnMask");if(k)k.textContent=pref.mask?"👁 顯示損益":"🙈 遮罩損益";}
+function openThemePicker(){
+ openModal("<h2>🎨 外觀主題</h2>"+
+  "<p class='sub'>點選即時預覽，選擇會存在這台裝置，下次開啟自動套用。跟隨系統會依手機／電腦的深淺色設定自動切換。</p>"+
+  "<div class='theme-grid'>"+THEMES.map(function(x){
+   return "<button type='button' class='theme-opt"+(pref.theme===x.id?" on":"")+"' data-theme-pick='"+x.id+"'>"+
+    "<span class='theme-sw' style='background:"+x.sw+"'></span>"+
+    "<span><b>"+esc(x.name)+"</b><span class='td'>"+esc(x.desc)+"</span></span>"+
+    (pref.theme===x.id?"<span class='theme-check'>✓</span>":"")+"</button>";
+  }).join("")+"</div>"+
+  "<div class='actions'><button class='btn primary' id='themeDone'>完成</button></div>");
+ document.querySelectorAll("[data-theme-pick]").forEach(function(b){
+  b.onclick=function(){
+   pref.theme=b.dataset.themePick;savePref();applyPref();openThemePicker();
+  };
+ });
+ document.getElementById("themeDone").onclick=function(){
+  closeModal();toast("主題："+themeDef(pref.theme).name);
+ };
+}
+if(window.matchMedia){
+ var mqLight=window.matchMedia("(prefers-color-scheme: light)");
+ var onMqChange=function(){if(pref.theme==="system")applyPref();};
+ if(mqLight.addEventListener)mqLight.addEventListener("change",onMqChange);
+ else if(mqLight.addListener)mqLight.addListener(onMqChange);
+}
+applyPref();
 function section(id,html){var el=document.getElementById(id);if(!el){el=document.createElement("section");el.id=id;el.className="hidden";
  document.getElementById("tab-watch").parentNode.insertBefore(el,document.getElementById("tab-watch"));}el.innerHTML=html;return el;}
 function stockRow(s,extra){var st=stockStatus(s);return "<div class='enh-row'><div class='grow'><b>"+esc(s.code)+" "+esc(s.name)+"</b> <span class='tag'>"+esc(s.market)+"</span> <span class='tag style'>"+esc(s.style||"")+"</span><div class='enh-small'>信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)+"｜"+esc(st.label)+"</div></div>"+(extra||"")+"<button class='btn small' data-jump='"+esc(s.code)+"'>查看</button></div>";}
 function bindJump(root){root.querySelectorAll("[data-jump]").forEach(function(b){b.onclick=function(){var s=state.stocks.find(function(x){return x.code===b.dataset.jump});if(s)ui.market=s.market;document.getElementById("searchBox").value=b.dataset.jump;switchTab("watch");renderAll();};});}
+
+/* 搜尋下拉：清單內標的＋常見清單外代碼，點選直接跳卡片／新增 */
+function searchCandidates(q){
+ var ql=(q||"").trim().toLowerCase();
+ var visIds={};visible().forEach(function(s){visIds[s.id]=1;});
+ var items=[],seen={};
+ state.stocks.forEach(function(s){
+  var key=s.market+":"+String(s.code).toUpperCase();if(seen[key])return;seen[key]=1;
+  var locked=!isFull()&&!visIds[s.id];
+  var kind=locked?(isOwnStock(s)?"自有標的・試用顯示上限":"清單內・正式版解鎖"):(isOwnStock(s)?"自有標的":"清單內");
+  items.push({code:String(s.code),name:s.name||"",market:s.market,kind:kind,inList:true,rank:s.rank||999});
+ });
+ Object.keys(KNOWN_STOCKS).forEach(function(code){
+  var market=/^[0-9]/.test(code)?"TW":"US";
+  var key=market+":"+code.toUpperCase();if(seen[key])return;seen[key]=1;
+  items.push({code:code,name:KNOWN_STOCKS[code][0],market:market,kind:"清單外，可新增",inList:false,rank:999});
+ });
+ function score(it){
+  var c=it.code.toLowerCase(),n=(it.name||"").toLowerCase();
+  if(c===ql)return 0;if(c.indexOf(ql)===0)return 1;
+  if(c.indexOf(ql)>=0)return 2;if(n.indexOf(ql)>=0)return 3;return -1;
+ }
+ if(ql){
+  items=items.map(function(it){it._sc=score(it);return it;}).filter(function(it){return it._sc>=0;});
+  items.sort(function(a,b){return a._sc-b._sc||(b.inList-a.inList)||
+   (a.market===b.market?(a.rank-b.rank||a.code.localeCompare(b.code)):(a.market==="TW"?-1:1));});
+  var exact=items.some(function(it){return it.code.toUpperCase()===ql.toUpperCase();});
+  if(!items.length&&/^[0-9A-Za-z.\-]{2,10}$/.test(ql)){
+   var code=ql.toUpperCase();
+   items.push({code:code,name:"輸入的代碼",market:/^[0-9]/.test(code)?"TW":"US",kind:"清單外，可新增",inList:false,rank:999});
+  }
+  return items.slice(0,20);
+ }
+ items.sort(function(a,b){return (b.inList-a.inList)||
+  (a.market===b.market?(a.rank-b.rank||a.code.localeCompare(b.code)):(a.market==="TW"?-1:1));});
+ return items.slice(0,30);
+}
+function attachSearchDrop(input){
+ if(!input||input.dataset.dropBound)return;input.dataset.dropBound="1";
+ var wrap=document.createElement("div");wrap.className="search-wrap";
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ var drop=document.createElement("div");drop.className="search-drop hidden";
+ drop.setAttribute("role","listbox");wrap.appendChild(drop);
+ input.setAttribute("autocomplete","off");input.setAttribute("autocorrect","off");
+ input.setAttribute("spellcheck","false");input.setAttribute("aria-haspopup","listbox");
+ input.setAttribute("aria-expanded","false");
+ var items=[],active=-1;
+ function hide(){drop.classList.add("hidden");input.setAttribute("aria-expanded","false");active=-1;}
+ function mark(){
+  drop.querySelectorAll(".search-item").forEach(function(el,i){
+   el.classList.toggle("on",i===active);
+   if(i===active)el.scrollIntoView({block:"nearest"});
+  });
+ }
+ function pick(it){
+  if(!it)return;
+  pref.recent=[it.code].concat(pref.recent.filter(function(x){return x!==it.code})).slice(0,5);savePref();
+  var stock=state.stocks.find(function(x){return String(x.code).toUpperCase()===it.code.toUpperCase();});
+  if(stock)ui.market=stock.market;
+  document.getElementById("searchBox").value=it.code;
+  hide();input.blur();switchTab("watch");renderAll();
+ }
+ function show(){
+  items=searchCandidates(input.value);
+  active=input.value.trim()&&items.length?0:-1;
+  var head=input.value.trim()?"符合的標的":"清單內標的（點選直接查看）";
+  drop.innerHTML="<div class='search-head'>"+head+"</div>"+
+   (items.length?items.map(function(it,i){
+     return "<button type='button' class='search-item' role='option' data-idx='"+i+"'>"+
+      "<span class='sc'>"+esc(it.code)+"</span>"+
+      "<span class='sn'>"+esc(it.name)+"（"+(it.market==="US"?"美股":"台股")+"，"+esc(it.kind)+"）</span></button>";
+    }).join("")
+    :"<div class='search-empty'>找不到符合的標的；輸入完整代碼後可直接新增。</div>");
+  drop.classList.remove("hidden");input.setAttribute("aria-expanded","true");
+  drop.querySelectorAll(".search-item").forEach(function(el){
+   var i=+el.dataset.idx;
+   el.addEventListener("pointerdown",function(e){e.preventDefault();pick(items[i]);});
+   el.addEventListener("mouseenter",function(){active=i;mark();});
+  });
+  mark();
+ }
+ input.addEventListener("focus",show);
+ input.addEventListener("click",show);
+ input.addEventListener("input",show);
+ input.addEventListener("blur",function(){setTimeout(hide,160);});
+ input.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){hide();return;}
+  if(drop.classList.contains("hidden"))return;
+  if(e.key==="ArrowDown"){e.preventDefault();active=Math.min(items.length-1,active+1);mark();}
+  else if(e.key==="ArrowUp"){e.preventDefault();active=Math.max(0,active-1);mark();}
+  else if(e.key==="Enter"&&items.length){e.preventDefault();pick(items[active>=0?active:0]);}
+ });
+}
 function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high:0};
  list.forEach(function(s){var k=stockStatus(s).key;if(counts[k]!=null)counts[k]++;});
  var avg=list.length?Math.round(list.reduce(function(a,s){return a+(s.confidence||0)},0)/list.length):0;
@@ -2618,7 +2805,7 @@ function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high
  var el=section("tab-overview",
  "<div class='panel'><p class='sub'>每日名單整理：穩健 5 檔＋成長動能 5 檔；另有價值型、高股息、動能突破、籌碼法人、低波動防禦、主題型。</p><h2 style='font-size:26px'>開盤前觀察重點</h2>"+
  "<p class='sub'>台股交易日早上約 8 點、美股交易日台灣時間晚上約 9 點（額度許可時）各一份前十檔名單；每週六上午統籌檢討與重新排名。卡片可開啟第三方延遲報價走勢圖；狀態判斷現價請手動輸入或 CSV 更新。</p>"+
- "<div class='toolbar'><input type='text' id='ovSearch' placeholder='搜尋代碼或名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button></div>"+
+ "<div class='toolbar'><input type='text' id='ovSearch' placeholder='點選清單，或搜尋代碼／名稱（如 0050）'><button class='btn primary' id='ovGo'>🔍 搜尋</button><a class='btn' style='background:#06c755;color:#fff;border-color:#06c755' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>加入 LINE 官方帳號</a><button class='btn' id='ovShare'>分享晨報摘要</button></div>"+
  (pref.recent.length?"<div class='enh-small'>最近搜尋："+pref.recent.map(function(x){return "<button class='enh-chip' data-recent='"+esc(x)+"'>"+esc(x)+"</button>"}).join(" ")+"</div>":"")+
  "<p class='enh-small'>漲跌採台股慣例：<span class='up'>紅色＋上漲</span>、<span class='down'>綠色−下跌</span>，同時標示正負號。</p></div>"+
  "<div class='stats'>"+stat("庫存／觀察天氣",weather,"依目標區與警示線整理")+stat("平均技術信心",avg+" / 100","非回測勝率")+stat("進入目標區",counts.in+" 檔","")+stat("接近價位",counts.near+" 檔","")+stat("觸及警示線",counts.stop+" 檔","先檢視假設")+"</div>"+
@@ -2629,7 +2816,7 @@ function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high
  (alerts.length?alerts.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前沒有提醒</div>")+"</div></div></div>"+
  "<div class='enh-grid'><div class='panel'><h2>信心排行</h2><div class='enh-list'>"+list.slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5).map(function(s){return stockRow(s)}).join("")+"</div></div>"+
  "<div class='panel'><h2>ETF 專區</h2><p class='sub'>清單內 ETF；清單外可搜尋代碼新增。</p><div class='enh-list'>"+(etfs.length?etfs.map(function(s){return stockRow(s)}).join(""):"<div class='empty'>目前名單沒有 ETF，搜尋 0050 / 0056 可新增</div>")+"</div></div></div>");
- bindJump(el);
+ bindJump(el);attachSearchDrop(el.querySelector("#ovSearch"));
  el.querySelector("#ovGo").onclick=function(){var q=el.querySelector("#ovSearch").value.trim();if(!q)return;
   pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();
   document.getElementById("searchBox").value=q;switchTab("watch");renderAll();};
@@ -2865,8 +3052,8 @@ function renderBacktest(){
    "\n過去績效不代表未來，內容僅供參考，非投資建議。");};
  };
 }
-function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、深淺色與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜完整功能藍圖 vs 正式版 v1.x</h2><p class='sub'>這張表讓已啟用序號的消費者看清楚差異：左欄是內部完整功能藍圖（私人測試版），右欄是目前買斷正式版實際交付內容。正式版以「不依賴 Muse、購買後穩定使用」為優先；報價走勢採第三方延遲資料呈現，未提供的功能就不假裝有。未來增加或移除功能，會在版本更新時同步說明；實際功能以購買時商品頁與本頁為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>完整功能藍圖（私人版）</th><th>消費者正式版 v1.x</th></tr></thead><tbody><tr><td>主分頁與總覽</td><td>總覽、台股、美股、篩選器、自選分組、交易日誌、事件、週六統籌、教學、授權、說明</td><td>✓ 相同主分頁，啟用後預設進入總覽</td></tr><tr><td>每日名單</td><td>台股＋美股前十檔、參考區間、警示線、信心分數</td><td>✓ 完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>報價</td><td>延遲報價約 15–20 分鐘、約每 5 分鐘更新</td><td>✓ 卡片開啟第三方延遲報價走勢圖（TradingView）；狀態判斷現價手動或 CSV</td></tr><tr><td>股票搜尋</td><td>全市場搜尋、清單外結果卡與延遲報價</td><td>△ 搜尋清單與常見代碼（如 0050／0056）並新增；價格需手動輸入</td></tr><tr><td>篩選器／熱力圖／ETF</td><td>篩選、市場熱力圖、ETF 專區、提醒與觀察天氣</td><td>✓ 皆有；提醒為開啟軟體時在本機整理，不推播</td></tr><tr><td>教學圖卡</td><td>20 張，含分類、搜尋、收藏</td><td>✓ 正式版完整 20 張（試用前 6 張）</td></tr><tr><td>交易日誌／分組／事件／週六統籌</td><td>不限筆數、損益、個人紀錄勝率、重新排名</td><td>✓ 皆有，資料存在本機，可 CSV／JSON 備份</td></tr><tr><td>估值／籌碼／四維整理</td><td>有估值、籌碼、反轉與健檢欄位，多項正式資料仍待補</td><td>△ 顯示待補與技術狀態提示，不編造數字</td></tr><tr><td>迷你走勢圖／關鍵指標</td><td>卡片內走勢與指標整理</td><td>✓ 卡片內延遲報價迷你走勢圖（1 個月，可開完整圖表）</td></tr><tr><td>回測</td><td>另有回測勝率整理（與信心分數分開）</td><td>✓ 本機回測：均線交叉／定期定額，自備歷史收盤價或 CSV，含成本、最大回撤與買入持有比較；信心分數仍非回測勝率</td></tr><tr><td>分享</td><td>分享圖卡、文案與 LINE QR</td><td>△ 單檔／晨報／週六文字摘要分享</td></tr><tr><td>電子報名單管理</td><td>訂閱表單與名單管理</td><td>— 不含名單管理；客服與教學走 LINE @ebu2381r</td></tr><tr><td>資料保存與同步</td><td>Muse 後端保存</td><td>△ 本機保存＋JSON 匯出還原；無雲端多裝置自動同步</td></tr><tr><td>使用方式與備援</td><td>需在 Muse 內使用</td><td>✓ 不需 Muse，官方線上版＋單機 zip 備份，序號無啟用次數上限、每 7 天自動驗證</td></tr></tbody></table></div><p class='sub'>✓＝已提供　△＝簡化版／本機版　—＝目前未提供。內容僅供參考，非投資建議。</p></div>");
- document.getElementById("helpTour").onclick=openTour;}
+function renderHelp(){section("tab-help","<div class='panel'><h2>說明</h2><p class='sub' style='line-height:1.9'>日常使用請開官方線上版並輸入買斷序號（無啟用次數上限）；單機 zip 為電腦備份。正式版含總覽、台股／美股、篩選器、自選分組、交易日誌、事件行事曆、週六統籌、回測、20 張教學圖卡、熱力圖、提醒中心、ETF 專區、簡易／專業模式、多套主題（跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑，點上方🎨切換）與損益遮罩。</p><p class='sub'>卡片可開啟第三方延遲報價走勢圖（TradingView）；本軟體不連券商、不代下單，狀態判斷現價手動輸入或 CSV 更新。估值／籌碼欄位未提供正式資料時顯示待補，不編造數字。</p><div style='display:flex;gap:8px;flex-wrap:wrap'><a class='btn primary' target='_blank' rel='noopener' href='https://gushi588.github.io/stock-compass/app/guide.html'>正確使用手冊</a><a class='btn' target='_blank' rel='noopener' href='https://line.me/R/ti/p/@ebu2381r'>LINE 客服 @ebu2381r</a><button class='btn' id='helpTour'>🧭 新手導覽</button><button class='btn' id='helpTheme'>🎨 切換主題</button></div></div><div class='panel' style='margin-top:14px'><h2>功能比較表｜完整功能藍圖 vs 正式版 v1.x</h2><p class='sub'>這張表讓已啟用序號的消費者看清楚差異：左欄是內部完整功能藍圖（私人測試版），右欄是目前買斷正式版實際交付內容。正式版以「不依賴 Muse、購買後穩定使用」為優先；報價走勢採第三方延遲資料呈現，未提供的功能就不假裝有。未來增加或移除功能，會在版本更新時同步說明；實際功能以購買時商品頁與本頁為準。</p><div style='overflow-x:auto'><table class='cmp'><thead><tr><th>功能</th><th>完整功能藍圖（私人版）</th><th>消費者正式版 v1.x</th></tr></thead><tbody><tr><td>主分頁與總覽</td><td>總覽、台股、美股、篩選器、自選分組、交易日誌、事件、週六統籌、教學、授權、說明</td><td>✓ 相同主分頁，啟用後預設進入總覽</td></tr><tr><td>每日名單</td><td>台股＋美股前十檔、參考區間、警示線、信心分數</td><td>✓ 完整 20 檔，開啟時自動同步最新批次</td></tr><tr><td>報價</td><td>延遲報價約 15–20 分鐘、約每 5 分鐘更新</td><td>✓ 卡片開啟第三方延遲報價走勢圖（TradingView）；狀態判斷現價手動或 CSV</td></tr><tr><td>股票搜尋</td><td>全市場搜尋、清單外結果卡與延遲報價</td><td>△ 點搜尋欄跳出下拉清單（清單內＋常見代碼如 0050／0056），選取直接跳到卡片或新增；價格需手動輸入</td></tr><tr><td>篩選器／熱力圖／ETF</td><td>篩選、市場熱力圖、ETF 專區、提醒與觀察天氣</td><td>✓ 皆有；提醒為開啟軟體時在本機整理，不推播</td></tr><tr><td>教學圖卡</td><td>20 張，含分類、搜尋、收藏</td><td>✓ 正式版完整 20 張（試用前 6 張）</td></tr><tr><td>交易日誌／分組／事件／週六統籌</td><td>不限筆數、損益、個人紀錄勝率、重新排名</td><td>✓ 皆有，資料存在本機，可 CSV／JSON 備份</td></tr><tr><td>估值／籌碼／四維整理</td><td>有估值、籌碼、反轉與健檢欄位，多項正式資料仍待補</td><td>△ 顯示待補與技術狀態提示，不編造數字</td></tr><tr><td>迷你走勢圖／關鍵指標</td><td>卡片內走勢與指標整理</td><td>✓ 卡片內延遲報價迷你走勢圖（1 個月，可開完整圖表）</td></tr><tr><td>回測</td><td>另有回測勝率整理（與信心分數分開）</td><td>✓ 本機回測：均線交叉／定期定額，自備歷史收盤價或 CSV，含成本、最大回撤與買入持有比較；信心分數仍非回測勝率</td></tr><tr><td>外觀主題</td><td>外觀主題（含跟隨系統）</td><td>✓ 7 種：跟隨系統、深海軍藍、淺色清爽、暖陽米金、墨綠、紫夜、純黑 OLED，選擇存本機</td></tr><tr><td>分享</td><td>分享圖卡、文案與 LINE QR</td><td>△ 單檔／晨報／週六文字摘要分享</td></tr><tr><td>電子報名單管理</td><td>訂閱表單與名單管理</td><td>— 不含名單管理；客服與教學走 LINE @ebu2381r</td></tr><tr><td>資料保存與同步</td><td>Muse 後端保存</td><td>△ 本機保存＋JSON 匯出還原；無雲端多裝置自動同步</td></tr><tr><td>使用方式與備援</td><td>需在 Muse 內使用</td><td>✓ 不需 Muse，官方線上版＋單機 zip 備份，序號無啟用次數上限、每 7 天自動驗證</td></tr></tbody></table></div><p class='sub'>✓＝已提供　△＝簡化版／本機版　—＝目前未提供。內容僅供參考，非投資建議。</p></div>");
+ document.getElementById("helpTour").onclick=openTour;document.getElementById("helpTheme").onclick=openThemePicker;}
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
  var lo=s.stopLoss!=null?s.stopLoss:s.watchLow,hi=s.watchHigh;var pos="";
@@ -2907,16 +3094,16 @@ function build(){
   .map(function(x){return "<button data-tab='"+x[0]+"'>"+x[1]+"</button>"}).join("");
  nav.querySelectorAll("button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)};});
  var actions=document.querySelector(".top-actions");
- [["btnMode","◎ 專業"],["btnTheme","◐ 淺色"],["btnMask","🙈 遮罩損益"]].forEach(function(x){
+ [["btnMode","◎ 專業"],["btnTheme","🎨 主題"],["btnMask","🙈 遮罩損益"]].forEach(function(x){
   var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.id=x[0];b.textContent=x[1];actions.appendChild(b);});
  document.getElementById("btnMode").onclick=function(){pref.mode=pref.mode==="simple"?"pro":"simple";savePref();applyPref();toast(pref.mode==="simple"?"簡易模式":"專業模式");};
- document.getElementById("btnTheme").onclick=function(){pref.theme=pref.theme==="light"?"dark":"light";savePref();applyPref();};
+ document.getElementById("btnTheme").onclick=openThemePicker;
  document.getElementById("btnMask").onclick=function(){pref.mask=!pref.mask;savePref();applyPref();};
  var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・手動輸入價格";
  renderOverview();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
  applyPref();decorateCards();
  if(isFull()||isTrial())switchTab("overview");
- var sb=document.getElementById("searchBox");sb.addEventListener("change",function(){var q=sb.value.trim();if(q){pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();}});
+ var sb=document.getElementById("searchBox");attachSearchDrop(sb);sb.addEventListener("change",function(){var q=sb.value.trim();if(q){pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(build,0)});else setTimeout(build,0);
 })();
