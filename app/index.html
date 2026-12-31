@@ -5653,7 +5653,7 @@ function vcPaintCard(card,s){
  if(!val||!chip)return;
  if(!isFull()){val.innerHTML="🔒 正式版自動代入";chip.innerHTML="🔒 正式版自動代入";return;}
  var c=vcCache[vcKey(s)];
- if(c){val.innerHTML=c.val;chip.innerHTML=c.chip;return;}
+ if(c){val.innerHTML=c.val;chip.innerHTML=c.chip;vcBindRetry(card,s);return;}
  val.textContent="自動查詢中…";chip.textContent="自動查詢中…";
  vcObserve(card,s);
 }
@@ -5685,13 +5685,27 @@ function vcPaintAll(s){
   var x=state.stocks.find(function(y){return y.id===card.dataset.id;});
   if(x&&vcKey(x)===vcKey(s))vcPaintCard(card,x);});
 }
+function vcFailHtml(s){
+ return "資料源忙碌或免費額度暫時用完，稍等幾分鐘再查 "+
+  "<button type='button' class='btn small' data-vc-retry='"+esc(s.id)+"'>↻ 重新查詢</button>";
+}
+function vcBindRetry(card,s){
+ var b=card.querySelector("[data-vc-retry]");
+ if(b)b.onclick=function(){
+  delete vcFailAt[vcKey(s)];delete vcCache[vcKey(s)];
+  var val=card.querySelector("[data-vc-val]"),chip=card.querySelector("[data-vc-chip]");
+  if(val)val.textContent="自動查詢中…";if(chip)chip.textContent="自動查詢中…";
+  vcEnqueue(s);
+ };
+}
 function vcPaintFail(s){
  document.querySelectorAll("#stockGrid .card").forEach(function(card){
   var x=state.stocks.find(function(y){return y.id===card.dataset.id;});
   if(!x||vcKey(x)!==vcKey(s))return;
   var val=card.querySelector("[data-vc-val]"),chip=card.querySelector("[data-vc-chip]");
-  if(val)val.textContent="暫時讀不到公開資料，稍後重開自動再查";
-  if(chip)chip.textContent="暫時讀不到公開資料，稍後重開自動再查";});
+  if(val)val.innerHTML=vcFailHtml(s);
+  if(chip)chip.innerHTML=vcFailHtml(s);
+  vcBindRetry(card,s);});
 }
 function vcFetch(s){
  var code=String(s.code).toUpperCase(),isUS=s.market==="US";
@@ -5703,14 +5717,17 @@ function vcFetch(s){
   var val="",chip="";
   if(isUS){
    var info=(res[0]||[])[0]||{},ud=res[1]||{};
+   var usPartial=!!(res[0]&&res[0].failed)||!!ud.failed;
    if(!info.MarketCap&&!info.Subsector&&ud.yieldPct==null)throw new Error("empty");
    val=(ud.yieldPct>0?"殖利率（預估年化）"+srF(ud.yieldPct)+"%・年配息 US$ "+srF(ud.annual)+"・"
      :ud.yieldPct===0?"殖利率 無配息（0%）・":"")+
     "市值 "+(info.MarketCap?srF(info.MarketCap/1e9,1)+" 十億美元":"公開源未提供")+
     (info.Subsector?"・"+esc(info.Subsector):"")+(ud.asOf?"（"+esc(ud.asOf)+"）":"");
    chip="公開源未提供法人籌碼（已自動查詢）";
+   return vcFinish(s,val,chip,usPartial);
   }else{
    var perRows=res[0]||[],inst=res[1]||[],margin=res[2]||[];
+   var perFail=!!perRows.failed,chipFail=!!inst.failed&&!!margin.failed;
    if(!perRows.length&&!inst.length&&!margin.length)throw new Error("empty");
    var per=srMergePer(perRows);
    var parts=[];
@@ -5718,6 +5735,9 @@ function vcFetch(s){
    if(per&&per.dividend_yield!=null)parts.push("殖利率 "+srF(per.dividend_yield)+"%");
    if(per&&per.PBR>0)parts.push("淨值比 "+srF(per.PBR)+" 倍");
    val=parts.length?parts.join("・")+(per&&per.date?"（"+esc(per.date)+"）":""):"";
+   if(!val&&perFail&&!/^00/.test(code)){
+    return vcFinish(s,vcFailHtml(s),chipFail?vcFailHtml(s):chipFrom(inst,margin),true);
+   }
    if(!val){
     /* ETF 等官方估值表無資料：用近一年現金配息計算殖利率，並標明不適用原因 */
     var isEtf=/^00/.test(code)||/ETF/i.test(s.name||"");
@@ -5731,10 +5751,12 @@ function vcFetch(s){
        :SR_NO_DIST[code]?"殖利率 "+SR_NO_DIST[code]+"・"
        :isEtf?"殖利率 近一年無現金配息紀錄・":"")+
       (isEtf?"本益比／淨值比不適用（ETF）":"公開源暫無估值資料（已自動查詢）");
-     return vcFinish(s,val,chipFrom(inst,margin));
+     return vcFinish(s,val,chipFail?vcFailHtml(s):chipFrom(inst,margin),
+      chipFail||!!(fb[0]&&fb[0].failed));
     });
    }
-   chip=chipFrom(inst,margin);
+   chip=chipFail?vcFailHtml(s):chipFrom(inst,margin);
+   return vcFinish(s,val,chip,chipFail);
   }
   return vcFinish(s,val,chip);
  }).catch(function(){vcFailAt[vcKey(s)]=Date.now();vcPaintFail(s);});
@@ -5758,8 +5780,10 @@ function chipFrom(inst,margin){
    }else chip="公開源暫無籌碼資料（已自動查詢）";
    return chip;
 }
-function vcFinish(s,val,chip){
-  vcCache[vcKey(s)]={at:Date.now(),val:val,chip:chip};vcSave();vcPaintAll(s);
+function vcFinish(s,val,chip,partial){
+  /* 部分資料源失敗時只暫存 5 分鐘，避免把「暫時讀不到」快取 6 小時 */
+  vcCache[vcKey(s)]={at:partial?Date.now()-21600000+300000:Date.now(),val:val,chip:chip};
+  vcSave();vcPaintAll(s);
 }
 function decorateCards(){document.querySelectorAll("#stockGrid .card").forEach(function(card){
  var s=state.stocks.find(function(x){return x.id===card.dataset.id});if(!s||card.dataset.enh)return;card.dataset.enh="1";
