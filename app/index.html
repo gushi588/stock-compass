@@ -1968,7 +1968,7 @@ function srRender(d){
   (inList?"<button class='btn primary' id='srInList'>✓ 已在觀察清單（看卡片）</button>"
          :"<button class='btn primary' id='srAdd'>＋ 加入觀察清單</button>")+
   "<button class='btn' id='srPng'>🖼 分享圖卡</button>"+
-  "<button class='btn' id='srCopy'>複製分享文案</button>"+
+  "<button class='btn' id='srCopy'>複製分享內容</button>"+
   "<button class='btn ghost' id='srClose'>× 關閉結果</button></div></div>";
  el.innerHTML=html;
  var add=document.getElementById("srAdd");
@@ -1981,7 +1981,7 @@ function srRender(d){
  var inl=document.getElementById("srInList");
  if(inl)inl.onclick=function(){var g=document.getElementById("stockGrid");if(g)g.scrollIntoView({behavior:"smooth"});};
  document.getElementById("srPng").onclick=function(){srSharePng(d);};
- document.getElementById("srCopy").onclick=function(){copyText(srShareText(d));};
+ document.getElementById("srCopy").onclick=function(){copyText(srShareText(d),this);};
  document.getElementById("srClose").onclick=function(){
   document.getElementById("searchBox").value="";srKey="";el.innerHTML="";renderStocks();};
  var un=document.getElementById("srUnlock");if(un)un.onclick=function(){lockedModal("搜尋即時完整判讀");};
@@ -3191,8 +3191,26 @@ var TEACH=[
 ["紀律","每週復盤：修正流程","復盤不是檢討賺賠，而是找出流程哪裡可以改，讓下週少犯同樣的錯。",["記錄三類：有觸發的、沒觸發的、誤判的，各寫一句原因就好。","把個人紀錄勝率與信心分數分開看：一個是你的執行結果，一個是技術整理。","每週只改一件事：例如追價、部位或警示線執行，改完再驗證，不要一次全改。"]]];
 function visible(){return isFull()?state.stocks:trialVisibleStocks(state.stocks);}
 function pct(s){var p=num(s.currentPrice);return p!=null&&s.refPrice?(p-s.refPrice)/s.refPrice*100:null;}
-function copyText(t){if(navigator.share){navigator.share({title:"股市每日指南針",text:t}).catch(function(){});return;}
- if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("已複製分享文案");});else toast(t);}
+function copyText(t,btn){
+ var done=function(){toast("✅ 已複製分享內容，可貼到 LINE／訊息分享");
+  if(btn&&btn.textContent){var o=btn.textContent;btn.textContent="✓ 已複製";setTimeout(function(){btn.textContent=o;},1500);}};
+ var manual=function(){
+  openModal("<h2>複製分享內容</h2><p class='sub'>瀏覽器未允許自動複製，請長按下方文字全選複製：</p>"+
+   "<textarea id='copyManual' readonly rows='8' style='width:100%'>"+esc(t)+"</textarea>"+
+   "<div class='actions'><button class='btn primary' id='copyManualOk'>完成</button></div>");
+  var ta=document.getElementById("copyManual");if(ta){ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length);}catch(e){}}
+  document.getElementById("copyManualOk").onclick=closeModal;};
+ var fallback=function(){
+  try{var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");
+   ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";document.body.appendChild(ta);
+   ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length);}catch(e){}
+   var ok=document.execCommand("copy");document.body.removeChild(ta);
+   if(ok){done();return;}}catch(e){}
+  manual();};
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(done).catch(fallback);
+ }else fallback();
+}
 function morningText(){var list=visible().slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)}).slice(0,5);
  return "股市每日指南針｜開盤前觀察重點\n"+list.map(function(s,i){return (i+1)+". "+s.code+" "+s.name+"｜信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)}).join("\n")+"\n內容僅供參考，非投資建議。\nhttps://gushi588.github.io/stock-compass/app/";}
 var THEMES=[
@@ -3662,7 +3680,7 @@ function renderOverview(){var list=visible();var counts={in:0,near:0,stop:0,high
  el.querySelector("#ovGo").onclick=function(){var q=el.querySelector("#ovSearch").value.trim();if(!q)return;
   pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();
   document.getElementById("searchBox").value=q;switchTab("watch");renderAll();};
- el.querySelector("#ovShare").onclick=function(){copyText(morningText())};
+ el.querySelector("#ovShare").onclick=function(){copyText(morningText(),this)};
  el.querySelectorAll("[data-recent]").forEach(function(b){b.onclick=function(){document.getElementById("searchBox").value=b.dataset.recent;switchTab("watch");renderAll();};});
 }
 var SCR_STYLES=[["穩健","#e0aa3e"],["成長動能","#4f8ff7"],["價值型","#22c55e"],["高股息","#ec4899"],["動能突破","#ef4444"],["籌碼法人","#a78bfa"],["低波動防禦","#2dd4bf"],["主題型","#f97316"]];
@@ -3926,7 +3944,7 @@ function renderTeach(){var cats=["全部","估值","技術","籌碼","基本面"
  el.querySelectorAll("[data-cat]").forEach(function(b){b.onclick=function(){teachCat=b.dataset.cat;renderTeach();};});
  el.querySelectorAll("[data-fav]").forEach(function(b){b.onclick=function(){var i=+b.dataset.fav;var k=pref.favs.indexOf(i);if(k>=0)pref.favs.splice(k,1);else pref.favs.push(i);savePref();renderTeach();};});
  el.querySelectorAll("[data-png]").forEach(function(b){b.onclick=function(){var i=+b.dataset.png;var x=TEACH[i];teachPng({cat:x[0],title:x[1],sum:x[2],pts:x[3],i:i});};});
- el.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var i=+b.dataset.copy;var x=TEACH[i];copyText(teachText({cat:x[0],title:x[1],sum:x[2],pts:x[3],i:i}));};});}
+ el.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var i=+b.dataset.copy;var x=TEACH[i];copyText(teachText({cat:x[0],title:x[1],sum:x[2],pts:x[3],i:i}),b);};});}
 /* ---- 回測（本機運算，使用者自備歷史收盤價） ---- */
 var btState={result:null};
 try{btState.cfg=JSON.parse(storeGet("twus-backtest")||"{}");}catch(e){btState.cfg={};}
