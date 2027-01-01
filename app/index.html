@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101j">
+<meta name="app-version" content="20270101k">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -5764,10 +5764,16 @@ function renderEvents(){
   stat("我的事件",(state.events||[]).length+" 筆","本機保存")+"</div>"+
   "<div class='enh-chips'>"+EV_CATS.map(function(c){return "<button class='enh-chip"+(evFilter===c[0]?" on":"")+"' data-evcat='"+c[0]+"'>"+c[1]+"</button>";}).join("")+
   "<button class='enh-chip"+(evShowPast?" on":"")+"' id='evPast'>"+(evShowPast?"隱藏過去":"顯示過去")+"</button></div>"+
-  "<div class='ev-form'><label>日期<input type='date' id='evDate' aria-label='事件日期'></label><label>事件名稱<input type='text' id='evTitle' placeholder='例：2330 除權息' aria-label='事件名稱'></label><button class='btn primary' id='evAdd'>＋ 新增事件</button></div><p class='ev-hint'>新增我的事件：先選日期，再填事件名稱（例：2330 除權息、AAPL 財報、自己的檢討日），按「＋ 新增事件」即可，存在這台裝置。</p>"+
+  "<div class='ev-form'><label>日期<input type='date' id='evDate' aria-label='事件日期'></label><label>事件名稱<input type='text' id='evTitle' placeholder='例：2330 除權息' aria-label='事件名稱'></label><button class='btn primary' id='evAdd'>＋ 新增事件</button></div>"+
+  "<p class='ev-hint'>不用自己打：先在事件名稱輸入代碼（如 2330），再點下方常用事件自動帶入；也可以完全自己打，保有彈性。</p>"+
+  "<div class='enh-chips'>"+["除權息","法說會","財報公布","月營收公布","股東會","配息入帳","定期定額扣款日","自己的檢討日"].map(function(t){return "<button class='enh-chip' data-evquick='"+t+"'>"+t+"</button>";}).join("")+"</div>"+
   "<div class='enh-list'>"+(rows||"<div class='empty'>此分類目前沒有事件</div>")+"</div></div>");
  el.querySelectorAll("[data-evcat]").forEach(function(b){b.onclick=function(){evFilter=b.dataset.evcat;renderEvents();};});
  el.querySelector("#evPast").onclick=function(){evShowPast=!evShowPast;renderEvents();};
+ el.querySelectorAll("[data-evquick]").forEach(function(b){b.onclick=function(){
+  var inp=el.querySelector("#evTitle"),cur=inp.value.trim(),t=b.dataset.evquick;
+  inp.value=cur?(cur.indexOf(t)>=0?cur:cur+" "+t):t;inp.focus();
+ };});
  el.querySelector("#evAdd").onclick=function(){if(!requireFull("事件行事曆"))return;var d=el.querySelector("#evDate").value,t=el.querySelector("#evTitle").value.trim();if(!d||!t){toast("請填日期與事件");return;}state.events.push({id:uid(),date:d,title:t,cat:"mine"});save();evFilter="mine";renderEvents();toast("已加入我的事件");};
  el.querySelectorAll("[data-evdel]").forEach(function(b){b.onclick=function(){state.events=state.events.filter(function(e){return e.id!==b.dataset.evdel});save();renderEvents();};});}
 function renderSaturday(){var list=visible().slice().sort(function(a,b){return (b.confidence||0)-(a.confidence||0)});
