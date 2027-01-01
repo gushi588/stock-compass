@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101k">
+<meta name="app-version" content="20270101l">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -5972,8 +5972,8 @@ function btChart(r){
 function renderBacktest(){
  var c=Object.assign({symbol:"",capital:100000,strategy:"ma",fast:5,slow:20,cost:0.2,monthly:10000,every:20,data:""},btState.cfg||{});
  var el=section("tab-backtest",
- "<div class='panel'><h2>回測</h2><p class='sub'>用你提供的歷史收盤價，在本機模擬策略過去表現。正式版可貼上或匯入自己的 CSV；試用可先用示範資料體驗。回測不是未來保證，也不等同技術信心分數。</p>"+
- "<div class='toolbar'><input type='text' id='btSymbol' placeholder='標的名稱／代碼（例：0050）' value='"+esc(c.symbol)+"' style='max-width:220px'>"+
+ "<div class='panel'><h2>回測</h2><p class='sub'>① 輸入代碼 ② 選策略 ③ 按「自動抓歷史收盤並回測」，軟體自動抓近 2 年每日收盤在本機模擬。正式版也可貼上或匯入自己的 CSV；試用可先用示範資料體驗。回測不是未來保證，也不等同技術信心分數。</p>"+
+ "<div class='toolbar'><input type='text' id='btSymbol' placeholder='輸入代碼（例：0050、AAPL）' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false' value='"+esc(c.symbol)+"' style='max-width:220px'>"+
  "<select id='btStrategy' style='width:auto'><option value='ma'"+(c.strategy==="ma"?" selected":"")+">均線交叉</option><option value='dca'"+(c.strategy==="dca"?" selected":"")+">定期定額</option></select>"+
  "<label class='enh-small'>初始資金 <input type='number' id='btCapital' value='"+c.capital+"' min='1000' style='width:120px'></label>"+
  "<label class='enh-small'>單邊成本% <input type='number' id='btCost' value='"+c.cost+"' min='0' step='0.01' style='width:80px'></label></div>"+
@@ -5985,7 +5985,7 @@ function renderBacktest(){
  "<span class='enh-small'>約 20 根≈每月一次（日資料）。</span></div>"+
  "<p class='sub'>歷史資料格式：每行 <b>日期,收盤價</b>（也可貼日期,開,高,低,收；或只貼收盤價）。資料只存在這台裝置，不上傳。</p>"+
  "<textarea id='btData' rows='8' style='width:100%;box-sizing:border-box' placeholder='2024-01-02,100&#10;2024-01-03,101.5'>"+esc(c.data)+"</textarea>"+
- "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'><button class='btn primary' id='btRun'>▶ 執行回測</button>"+
+ "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'><button class='btn primary' id='btFetch' style='min-height:50px;font-size:16px;font-weight:800'>⬇ 自動抓歷史收盤並回測</button><button class='btn' id='btRun'>▶ 用下方資料執行</button>"+
  "<button class='btn' id='btSample'>載入示範資料</button><button class='btn' id='btImport'>匯入 CSV</button>"+
  "<input type='file' id='btFile' accept='.csv,text/csv,text/plain' class='hidden'>"+
  "<button class='btn ghost' id='btClear'>清除資料</button></div>"+
@@ -6004,6 +6004,23 @@ function renderBacktest(){
   var f=this.files&&this.files[0];if(!f)return;
   var rd=new FileReader();rd.onload=function(){el.querySelector("#btData").value=String(rd.result||"");toast("CSV 已載入，請按執行回測");};
   rd.readAsText(f);};
+ el.querySelector("#btFetch").onclick=function(){
+  if(!requireFull("回測自動抓歷史收盤"))return;
+  var code=el.querySelector("#btSymbol").value.trim().toUpperCase();
+  if(!code){toast("請先輸入代碼，例：0050 或 AAPL");el.querySelector("#btSymbol").focus();return;}
+  var isUS=/^[A-Z]/.test(code),apiCode=isUS?code.replace(/\./g,"-"):code;
+  var btn=el.querySelector("#btFetch");btn.disabled=true;btn.textContent="⏳ 抓取歷史收盤中…";
+  srFetch(isUS?"USStockPrice":"TaiwanStockPrice",apiCode,730).then(function(rows){
+   btn.disabled=false;btn.textContent="⬇ 自動抓歷史收盤並回測";
+   var lines=(rows||[]).map(function(r){
+    var d=r.date,cl=r.close!=null?r.close:r.Close;
+    return (d&&cl!=null)?d+","+cl:null;}).filter(Boolean);
+   if(lines.length<30){toast("抓不到足夠歷史資料，請確認代碼與市場，或稍後再試（免費額度可能暫時用完）");return;}
+   el.querySelector("#btData").value=lines.join("\n");
+   toast("已抓取 "+code+" 近 "+lines.length+" 個交易日收盤，執行回測中");
+   el.querySelector("#btRun").click();
+  });
+ };
  el.querySelector("#btRun").onclick=function(){
   var data=el.querySelector("#btData").value;
   var isSample=/示範資料/.test(el.querySelector("#btSymbol").value);
