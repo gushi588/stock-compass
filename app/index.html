@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270101h">
+<meta name="app-version" content="20270101i">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -4912,11 +4912,14 @@ function openListPicker(){
   "<button class='btn small' id='customFromOwn'>用自有標的建立</button>"+
   "<button class='btn small' id='customClear'>清空自訂名單</button></div>"+
   "<div style='display:grid;gap:8px'>"+
-  "<textarea id='customCodes' rows='2' placeholder='貼上代碼批次加入，例：0050 00878 2330 AAPL NVDA（空白／逗號／換行分隔）' style='width:100%;box-sizing:border-box'></textarea>"+
-  "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'>"+
-  "<label class='enh-small'>新加入風格 <select id='customStyle'><option value='auto'>自動判斷</option>"+
+  "<label style='font-weight:700'>① 輸入代碼（可一次多檔，空白分隔）</label>"+
+  "<textarea id='customCodes' rows='2' placeholder='例：0056 00878 2330 AAPL' style='width:100%;box-sizing:border-box;font-size:17px'></textarea>"+
+  "<label style='font-weight:700'>② 選擇分類風格（不確定就選自動判斷）</label>"+
+  "<label class='enh-small'><select id='customStyle' style='font-size:16px;padding:10px'><option value='auto'>自動判斷</option>"+
   LIST_STYLES.map(function(st){return "<option>"+esc(st)+"</option>";}).join("")+"</select></label>"+
-  "<button class='btn small primary' id='customAddCodes'>＋ 加入自訂名單</button></div></div>"+
+  "<label style='font-weight:700'>③ 按下方黃色按鈕加入</label>"+
+  "<button class='btn primary' id='customAddCodes' style='width:100%;min-height:54px;font-size:18px;font-weight:800'>＋ 加入自訂名單</button>"+
+  "<p class='sub' style='margin:0'>加入後會出現在下方「自訂名單」清單，並自動切換到自訂名單模式顯示在總覽。</p></div>"+
   "<div id='customSummary' style='margin:10px 0'></div>"+
   "<div id='customRows' style='max-height:320px;overflow:auto;display:grid;gap:6px'></div>"+
   "<h3 style='margin:18px 0 8px'>依分類風格（可多選，不選＝全部）</h3>"+
@@ -5018,6 +5021,11 @@ function openListPicker(){
  document.getElementById("customClear").onclick=function(){
   if(!pref.customList.length){toast("自訂名單已經是空的");return;}
   pref.customList=[];apply();toast("已清空自訂名單（每日名單與自有標的未刪除）");};
+ var _cc=document.getElementById("customCodes"),_cb=document.getElementById("customAddCodes");
+ _cc.addEventListener("input",function(){
+  var cs=parseCustomCodes(_cc.value);
+  _cb.textContent=cs.length?("＋ 加入 "+cs.join("、")+" 到自訂名單"):"＋ 加入自訂名單";
+ });
  document.getElementById("customAddCodes").onclick=function(){
   var codes=parseCustomCodes(document.getElementById("customCodes").value);
   if(!codes.length){toast("請先貼上代碼，例：0050 00878 AAPL");return;}
