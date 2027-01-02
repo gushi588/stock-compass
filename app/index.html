@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102m">
+<meta name="app-version" content="20270102n">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -487,14 +487,16 @@ html[data-font] input,html[data-font] select,html[data-font] textarea{font-size:
 .chart-scrub{position:relative;touch-action:pan-y}
 .scrub-line{position:absolute;top:0;bottom:34px;width:2px;background:#4f8ff7;pointer-events:none;display:none}
 .scrub-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#4f8ff7;border:3px solid #fff;transform:translate(-50%,-50%);pointer-events:none;display:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.scrub-label{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:min(94%,360px);box-sizing:border-box;"
-"background:var(--panel);border:1px solid var(--amber);color:var(--text);border-radius:12px;padding:7px 12px;"
-"font-weight:800;font-size:14px;line-height:1.45;pointer-events:none;display:none;z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.35)}"
-".scrub-label .sl-row{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}"
-".scrub-label .sl-row b{font-variant-numeric:tabular-nums}"
-".scrub-label .sl-sum{text-align:center;font-size:16px;font-weight:900;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-variant-numeric:tabular-nums}
+.scrub-label{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:min(94%,360px);box-sizing:border-box;background:var(--panel);border:1px solid var(--amber);color:var(--text);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;line-height:1.45;pointer-events:none;display:none;z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.scrub-label .sl-row{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+.scrub-label .sl-row b{font-variant-numeric:tabular-nums}
+.scrub-label .sl-sum{text-align:center;font-size:16px;font-weight:900;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-variant-numeric:tabular-nums}
+.own-chart svg{color:var(--muted)}
+html.light .chart-legend .lg-target,html[data-theme="warm"] .chart-legend .lg-target{color:#9a6508}
+html.light .chart-legend .lg-stop,html[data-theme="warm"] .chart-legend .lg-stop{color:#c22f2f}
+html.light .chart-legend .lg-ma,html[data-theme="warm"] .chart-legend .lg-ma{color:#2f5fb3}
 .chart-ranges{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chart-ranges::-webkit-scrollbar{display:none}
-.chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
+.chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:4px 11px;font-size:13px;line-height:1.35;min-height:34px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
 .chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
 .chart-loading{padding:22px 12px;text-align:center;color:var(--muted);line-height:1.8}
 /* 搜尋下拉清單（點搜尋欄跳出清單內標的） */
@@ -2246,7 +2248,7 @@ function fetchLongRows(market,code){
   "&data_id="+encodeURIComponent(apiCode)+"&start_date="+(isUS?"1980-01-01":"1990-01-01");
  return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
   var rows=((j&&j.data)||[]).map(function(r){
-    return {date:r.date,close:srNum(isUS?(r.Adj_Close!=null?r.Adj_Close:r.Close):r.close)};})
+    return {date:r.date,close:srNum(isUS?(r.Adj_Close!=null?r.Adj_Close:r.Close):r.close),volume:srNum(isUS?r.Volume:r.Trading_Volume)};})
    .filter(function(r){return r.date&&r.close>0;})
    .sort(function(a,b){return a.date<b.date?-1:1;});
   if(rows.length<5)throw new Error("nodata");
@@ -2374,20 +2376,21 @@ function intraChartHtml(res,prevClose){
   (chg>0?"+":"")+chg.toFixed(2)+"%</b>（對前一交易日收盤）・高 "+srF(hi-pad)+"・低 "+srF(lo+pad)+
   "・灰虛線為前收盤；資料為你自備 FinMind token 的分鐘資料，可能延遲、非下單依據</p>";
 }
-function srBindScrub(){
- var box=document.getElementById("srScrub"),info=window._srScrub;
+function srBindScrub(boxEl,infoOverride){
+ var box=boxEl||document.getElementById("srScrub"),info=infoOverride||window._srScrub;
  if(!box||!info||!info.data||info.data.length<2)return;
  var lines=box.querySelectorAll(".scrub-line"),dots=box.querySelectorAll(".scrub-dot"),
      label=box.querySelector(".scrub-label"),pointers={};
  function pointAt(clientX){
-  var r=box.getBoundingClientRect(),W=640,H=262,L=8,R=64,T=12,B=58;
+  var r=box.getBoundingClientRect(),W=info.W||640,H=info.H||262,L=info.L!=null?info.L:8,R=info.R!=null?info.R:64,T=info.T!=null?info.T:12,B=info.B!=null?info.B:58;
   var vx=(clientX-r.left)/r.width*W;
   var i=Math.round((vx-L)/(W-L-R)*(info.data.length-1));
   i=Math.max(0,Math.min(info.data.length-1,i));
   var row=info.data[i];
-  var lo=Math.min.apply(null,info.data.map(function(x){return x.close;})),
+  var lo=info.lo,hi=info.hi;
+  if(lo==null||hi==null){lo=Math.min.apply(null,info.data.map(function(x){return x.close;}));
       hi=Math.max.apply(null,info.data.map(function(x){return x.close;}));
-  var pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+      var pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;}
   var px=(L+i/(info.data.length-1)*(W-L-R))/W*r.width;
   var py=(T+(hi-row.close)/(hi-lo)*(H-T-B))/H*r.height;
   return {i:i,row:row,px:px,py:py};
@@ -3110,7 +3113,7 @@ function renderStocks(){
     var lo=Math.min.apply(null,closes),hi=Math.max.apply(null,closes);
     [s.buyLow,s.buyHigh,s.stopLoss].forEach(function(v){if(v!=null&&isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
     var pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
-    var W=640,H=240,L=8,R=66,T=14,B=30;
+    var W=640,H=262,L=8,R=66,T=14,B=58;
     function X(i){return L+i/(data.length-1)*(W-L-R);}
     function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
     var step=Math.max(1,Math.ceil(data.length/600)),idxs=[];
@@ -3124,15 +3127,25 @@ function renderStocks(){
     var band=(s.buyLow!=null&&s.buyHigh!=null)?"<rect x='"+L+"' y='"+Y(s.buyHigh).toFixed(1)+"' width='"+(W-L-R)+"' height='"+Math.max(3,Y(s.buyLow)-Y(s.buyHigh)).toFixed(1)+"' fill='rgba(224,170,62,.20)'/>":"";
     var last=data[data.length-1],first=data[0],chg=((sel.base||first.close)?(last.close/(sel.base||first.close)-1)*100:0);
     var col=chg>=0?"#e05252":"#2ea36b";
-    var svg="<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+chartEsc(s.code)+" 近"+days+"個交易日收盤走勢圖'>"+band+
+    var grid="";[0,1,2,3].forEach(function(g){var v=(hi-pad)-(hi-lo-2*pad)*g/3,y=Y(v);
+      grid+="<line x1='"+L+"' y1='"+y.toFixed(1)+"' x2='"+(W-R)+"' y2='"+y.toFixed(1)+"' stroke='currentColor' opacity='.25' stroke-width='1'/>"+
+       "<text x='"+(W-R+7)+"' y='"+(y+5).toFixed(1)+"' fill='currentColor' font-size='14' font-weight='700'>"+chartEsc(fmt(v,Math.abs(v)>=1000?0:undefined))+"</text>";});
+    var volMax=0;data.forEach(function(r){if(r.volume>volMax)volMax=r.volume;});
+    var volBars="";
+    if(volMax>0){var bw=Math.max(1,(W-L-R)/idxs.length*0.7);
+      volBars=idxs.map(function(i){var v=0;for(var j=i;j<Math.min(i+step,data.length);j++)v=Math.max(v,data[j].volume||0);
+       var bh=Math.max(1,v/volMax*26);
+       return "<rect x='"+(X(i)-bw/2).toFixed(1)+"' y='"+(H-32-bh).toFixed(1)+"' width='"+bw.toFixed(1)+"' height='"+bh.toFixed(1)+"' fill='currentColor' opacity='.45'/>";}).join("");}
+    var svg="<div class='chart-scrub own-scrub'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+chartEsc(s.code)+" 近"+days+"個交易日收盤走勢圖'>"+band+grid+
       hline(s.buyHigh,"#e0aa3e")+hline(s.buyLow,"#e0aa3e")+hline(s.stopLoss,"#e05252")+
-      "<path d='"+area+"' fill='"+col+"' opacity='.16'/><polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+
+      "<path d='"+area+"' fill='"+col+"' opacity='.18'/><polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+volBars+
       (ma.length>1?"<polyline points='"+ma.join(" ")+"' fill='none' stroke='#8fb3e8' stroke-width='1.6' stroke-dasharray='5 3'/>":"")+
       "<circle cx='"+X(data.length-1).toFixed(1)+"' cy='"+Y(last.close).toFixed(1)+"' r='4.5' fill='"+col+"'/>"+
-      "<text x='"+L+"' y='"+(H-7)+"' fill='#93a4c4' font-size='14'>"+chartEsc(first.date)+"</text>"+
-      "<text x='"+(W-R)+"' y='"+(H-7)+"' fill='#93a4c4' font-size='14' text-anchor='end'>"+chartEsc(last.date)+"</text>"+
-      "<text x='"+(W-R+7)+"' y='"+(Y(hi-pad)+5).toFixed(1)+"' fill='#93a4c4' font-size='15' font-weight='700'>"+chartEsc(fmt(hi-pad,Math.abs(hi-pad)>=1000?0:undefined))+"</text>"+
-      "<text x='"+(W-R+7)+"' y='"+(Y(lo+pad)+5).toFixed(1)+"' fill='#93a4c4' font-size='15' font-weight='700'>"+chartEsc(fmt(lo+pad,Math.abs(lo+pad)>=1000?0:undefined))+"</text></svg>";
+      "<text x='"+L+"' y='"+(H-6)+"' fill='currentColor' font-size='14'>"+chartEsc(first.date)+"</text>"+
+      "<text x='"+(W-R)+"' y='"+(H-6)+"' fill='currentColor' font-size='14' text-anchor='end'>"+chartEsc(last.date)+"</text>"+
+      (volMax>0?"<text x='"+(W-R+7)+"' y='"+(H-14)+"' fill='currentColor' font-size='12'>成交量</text>":"")+"</svg>"+
+      "<div class='scrub-line'></div><div class='scrub-line'></div><div class='scrub-dot'></div><div class='scrub-dot'></div><div class='scrub-label'></div></div>"+
+      "<p class='enh-small'>手指按住走勢圖左右滑查任一天價格，兩指可比較兩點漲跌。</p>";
     function lgPrice(v){return fmt(v,Math.abs(v)>=1000?0:undefined);}
     var legend="<div class='chart-legend' aria-label='走勢圖圖例'>"+
       ((s.buyLow!=null&&s.buyHigh!=null)?"<span class='lg-target'><i></i>目標區 <b>"+chartEsc(lgPrice(s.buyLow))+"–"+chartEsc(lgPrice(s.buyHigh))+"</b></span>":
@@ -3148,6 +3161,7 @@ function renderStocks(){
       "<button type='button' data-fill-close='"+chartEsc(Math.round(last.close*100)/100)+"' data-fill-date='"+chartEsc(last.date)+"'>↻ 同步最新收盤到現價</button></div>"+
       "<div class='tv-note'>"+(s.market==="US"?"美股":"台股")+"走勢由本軟體依 FinMind 公開每日收盤資料繪製，不再嵌入第三方小工具（避免部分代碼顯示「無效商品」）；資料為每日收盤、可能延遲或與券商有差異，非即時報價，僅供參考、非投資建議，下單前請以券商或官方來源為準。圖上方圖例列出金色目標區、紅色警示線的實際價位與藍色 20 日均線，圖內不再擠小字。近 2 年以上長年期圖點選時才抓取：美股使用還原權息收盤價，台股為未還原權息收盤，除權息／分割處會跳空，長期漲跌僅供參考。現價預設自動同步最新收盤；手動改過的現價會保留，按上方按鈕才會恢復自動同步。</div>";
     slot.querySelectorAll("[data-days]").forEach(function(btn){btn.onclick=function(){drawOwnChart(slot,s,rows,String(btn.dataset.days));};});
+    srBindScrub(slot.querySelector(".own-scrub"),{data:data,cur:(s.market==="US"?"US$ ":"NT$ "),W:W,H:H,L:L,R:R,T:T,B:B,lo:lo,hi:hi});
     /* 自動同步：未手動覆寫時，最新收盤即時套入現價（不強迫手動輸入）；手動值保留彈性 */
     if(s.autoPrice!==false && !s.sample && window.__quoteMode!=="manual" && window.__quoteMode!=="intraday"){
       var lp=Math.round(last.close*100)/100;
@@ -3171,16 +3185,16 @@ function renderStocks(){
     slot.innerHTML="<div class='tv-wrap'><div class='chart-body'><div class='chart-loading'>📈 正在讀取 "+chartEsc(s.code)+" 每日收盤走勢…</div></div></div>";
     function useRows(rows){chartCache[cacheKey]=rows;drawOwnChart(slot,s,rows,"66");}
     if(chartCache[cacheKey]){useRows(chartCache[cacheKey]);return;}
-    try{var cached=JSON.parse(localStorage.getItem("chart2:"+cacheKey)||"null");
+    try{var cached=JSON.parse(localStorage.getItem("chart3:"+cacheKey)||"null");
       if(cached&&cached.day===new Date().toISOString().slice(0,10)&&cached.rows&&cached.rows.length>5){useRows(cached.rows);return;}}catch(e){}
     var start=new Date(Date.now()-430*864e5).toISOString().slice(0,10);
     var url="https://api.finmindtrade.com/api/v4/data?dataset="+(isUS?"USStockPrice":"TaiwanStockPrice")+"&data_id="+encodeURIComponent(code)+"&start_date="+start;
     fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
-      var rows=((j&&j.data)||[]).map(function(r){return {date:r.date,close:Number(isUS?r.Close:r.close)};})
+      var rows=((j&&j.data)||[]).map(function(r){return {date:r.date,close:Number(isUS?r.Close:r.close),volume:Number(isUS?r.Volume:r.Trading_Volume)||0};})
         .filter(function(r){return r.date&&isFinite(r.close)&&r.close>0;})
         .sort(function(a,b){return a.date<b.date?-1:1;});
       if(rows.length<5)throw new Error("no data");
-      try{localStorage.setItem("chart2:"+cacheKey,JSON.stringify({day:new Date().toISOString().slice(0,10),rows:rows}));}catch(e){}
+      try{localStorage.setItem("chart3:"+cacheKey,JSON.stringify({day:new Date().toISOString().slice(0,10),rows:rows}));}catch(e){}
       useRows(rows);
     }).catch(function(){
       slot.querySelector(".chart-body").innerHTML=rangeFallbackHtml(s,"歷史走勢資料暫時讀不到（網路、資料源忙碌，或代碼查無公開收盤資料；請確認代碼與市場別）。");
@@ -7007,6 +7021,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270102n",date:"2027-01-02",title:"卡片走勢圖補齊",items:[
+  "卡片走勢圖比照搜尋圖：成交量柱、右側價位軸多刻度、面積填色",
+  "單指滑動查價、兩指比較兩點漲跌，目標區／警示線／20日均線圖例保留",
+  "區間按鈕改一列左右滑動小按鈕，不再佔版面；各主題對比檢查"]},
  {v:"20270102m",date:"2027-01-02",title:"指標排版更整齊",items:[
   "最新交易日、關鍵指標與法人籌碼改手機2欄格子，標籤小字、數值粗體，不再單欄直列留大片空白",
   "四維評級4格並排，桌機指標自動3至4欄",
