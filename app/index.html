@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102d">
+<meta name="app-version" content="20270102e">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -3660,11 +3660,11 @@ function parseCsv(text){
   if(row.length > 1 || row[0] !== "") rows.push(row);
   return rows;
 }
-var WATCH_HEADERS = ["市場","代碼","名稱","分類風格","參考價","現價","觀察區間下緣","觀察區間上緣","設定目標區下緣","設定目標區上緣","設定警示線","技術信心分數","自訂觸發條件","理由","風險"];
+var WATCH_HEADERS = ["市場","代碼","名稱","分類風格","參考價","現價","觀察區間下緣","觀察區間上緣","設定目標區下緣","設定目標區上緣","設定警示線","技術信心分數","自訂觸發條件","理由","風險","備註"];
 function exportWatchCsv(){
   var rows = state.stocks.map(function(s){
     return [s.market==="US"?"美股":"台股",s.code,s.name,s.style,s.refPrice,s.currentPrice,
-      s.watchLow,s.watchHigh,s.buyLow,s.buyHigh,s.stopLoss,s.confidence,s.trigger,s.reason,s.risk];
+      s.watchLow,s.watchHigh,s.buyLow,s.buyHigh,s.stopLoss,s.confidence,s.trigger,s.reason,s.risk,s.note||""];
   });
   downloadFile("觀察清單-"+todayStr()+".csv", toCsv(WATCH_HEADERS, rows), "text/csv;charset=utf-8");
   toast("觀察清單 CSV 已匯出（UTF-8，Excel 可直接開）");
@@ -3678,7 +3678,7 @@ function importWatchCsv(text){
     style:idx(["分類風格","選股風格","風格","style"]), ref:idx(["參考價"]), cur:idx(["現價"]),
     wl:idx(["觀察區間下緣"]), wh:idx(["觀察區間上緣"]), bl:idx(["設定目標區下緣"]),
     bh:idx(["設定目標區上緣"]), stop:idx(["設定警示線"]), conf:idx(["技術信心分數","信心分數"]),
-    trigger:idx(["自訂觸發條件"]), reason:idx(["理由"]), risk:idx(["風險"]) };
+    trigger:idx(["自訂觸發條件"]), reason:idx(["理由"]), risk:idx(["風險"]), note:idx(["備註","note"]) };
   if(col.code < 0){ toast("找不到「代碼」欄位，請先匯出一次當範本"); return; }
   var added = 0, updated = 0;
   rows.slice(1).forEach(function(r){
@@ -3693,7 +3693,7 @@ function importWatchCsv(text){
       watchLow:num(g(col.wl)), watchHigh:num(g(col.wh)),
       buyLow:num(g(col.bl)), buyHigh:num(g(col.bh)), stopLoss:num(g(col.stop)),
       confidence:Math.max(0,Math.min(100,num(g(col.conf))||0)),
-      trigger:g(col.trigger), reason:g(col.reason), risk:g(col.risk) };
+      trigger:g(col.trigger), reason:g(col.reason), risk:g(col.risk), note:g(col.note) };
     var exist = state.stocks.find(function(s){ return s.market===market && s.code===code; });
     if(exist){ Object.assign(exist, data); delete exist.sample; updated++; }
     else { state.stocks.push(Object.assign({id:uid()}, data)); added++; }
@@ -5962,15 +5962,28 @@ function teachPng(x){
  while(pSize>=28){g.font="400 "+pSize+"px sans-serif";
   pLines=x.pts.map(function(t){return teachWrap(g,t,maxW-44);});
   var pTotal=pLines.reduce(function(a,l){return a+l.length;},0);
-  if(y+pTotal*(pSize+17)+x.pts.length*22<=H-210)break;pSize-=3;}
+  if(y+pTotal*(pSize+17)+x.pts.length*22<=H-360)break;pSize-=3;}
  g.font="400 "+pSize+"px sans-serif";g.fillStyle="#dbe4f5";
  pLines=x.pts.map(function(t){return teachWrap(g,t,maxW-44);});
  pLines.forEach(function(lines){lines.forEach(function(l,j){
-  if(y>H-210)return;
+  if(y>H-360)return;
   g.fillText((j===0?"• ":"  ")+l,pad,y);y+=pSize+17;});y+=22;});
- g.fillStyle="#93a5c4";g.font="400 29px sans-serif";
- var discLines=teachWrap(g,TEACH_DISC,maxW);discLines.forEach(function(l,j){g.fillText(l,pad,H-150-(discLines.length-1-j)*38);});
- g.fillStyle="#e0aa3e";g.font="700 29px sans-serif";g.fillText("gushi588.github.io/stock-compass/app",pad,H-96);
+ /* 底部品牌區：指南針圖示＋試用 QR（內嵌矩陣，原生 Canvas 繪製，無外部套件） */
+ var qrSize=196,qrX=W-pad-qrSize,qrY=H-84-qrSize;
+ g.fillStyle="#ffffff";g.fillRect(qrX-14,qrY-14,qrSize+28,qrSize+28);
+ var QR_M="111111100110001001000011101111111100000100100011011011000001000001101110101000001011100111001011101101110100101000011010000101011101101110101100110000101001001011101100000101001000010011010001000001111111101010101010101010101111111000000000010000001100101100000000010010101111101111011101110110100010100011100100010100011010001110001111111100101011000111000001010010000010011111011001101011000010000011101100011010110111101011010010001011111011011100111010101000100101101010110001100111111000110001111011110011110100110111001000001000110100000010110101101010010111100010001001001000011010001110111001100010001111101011101101010101010010101110101100100011100001111001100100001100000110111011000110100010001100000100111010101010000111110010110010101111110110110001011011100011100000110011010010111110101111111101111100111111000000000001010110101100001100010110111111100010011010101010101011000100000100001011001111100100010001101110101101000111011100111111011101110100100011011000101101110110101110100011100101001000011110100100000101111000010111111111000000111111100000000010001111101001001",cell=qrSize/33;
+ g.fillStyle="#0f1e4d";
+ for(var qi=0;qi<1089;qi++){if(QR_M.charAt(qi)==="1")g.fillRect(qrX+(qi%33)*cell,qrY+Math.floor(qi/33)*cell,cell+0.5,cell+0.5);}
+ /* 指南針圖示 */
+ var cx=pad+42,cy=H-196;
+ g.strokeStyle="#e0aa3e";g.lineWidth=5;g.beginPath();g.arc(cx,cy,40,0,Math.PI*2);g.stroke();
+ g.fillStyle="#e0aa3e";g.beginPath();g.moveTo(cx,cy-30);g.lineTo(cx+11,cy+8);g.lineTo(cx-11,cy+8);g.closePath();g.fill();
+ g.fillStyle="#dbe4f5";g.beginPath();g.moveTo(cx,cy+30);g.lineTo(cx+11,cy-8);g.lineTo(cx-11,cy-8);g.closePath();g.fill();
+ g.fillStyle="#ffffff";g.font="800 40px sans-serif";g.fillText("買斷一次，每天有方向",pad+102,H-214);
+ g.fillStyle="#f5e7c6";g.font="700 32px sans-serif";g.fillText("掃碼免費試用 3 天",pad+102,H-164);
+ g.fillStyle="#93a5c4";g.font="400 27px sans-serif";
+ var discLines=teachWrap(g,TEACH_DISC,qrX-pad-24);discLines.forEach(function(l,j){g.fillText(l,pad,H-96-(discLines.length-1-j)*36);});
+ g.fillStyle="#e0aa3e";g.font="700 27px sans-serif";g.fillText("gushi588.github.io/stock-compass/app",pad,H-84);
  var name="教學圖卡"+(x.i+1)+"-"+x.title.split("：")[0]+".png";
  c.toBlob(function(blob){if(!blob){toast("PNG 產生失敗，請改用複製文字");return;}
   var file=null;try{file=new File([blob],name,{type:"image/png"});}catch(e){}
@@ -6676,7 +6689,7 @@ function renderFontSettings(){
 
 
 /* ---------------- 動能雷達 ---------------- */
-var radarData=null,radarPeriod="240",radarLoading=false;
+var radarData=null,radarPeriod="240",radarLoading=false,radarMarket="TW";
 function renderRadar(){
  var el=section("tab-radar","<div class='panel'><h2>動能雷達</h2><p class='sub'>載入中…</p></div>");
  if(!radarData&&!radarLoading){radarLoading=true;
@@ -6687,18 +6700,23 @@ function renderRadar(){
    .then(function(d){radarData=d;radarLoading=false;renderRadar();}).catch(function(){next(i+1);});})(0);
   return;}
  if(!radarData)return;
- var full=isFull(),list=radarData.stocks||[],show=full?list:list.slice(0,2);
+ var full=isFull();
+ var mk=(radarData.markets&&radarData.markets[radarMarket])||{date:radarData.date,currency:radarMarket==="US"?"USD":"NTD",stocks:radarData.stocks||[]};
+ var list=mk.stocks||[],show=full?list:list.slice(0,2);
+ var mkName=radarMarket==="US"?"美股":"台股";
  var periods=[["5","近1週"],["20","近1個月"],["60","近3個月"],["120","近半年"],["240","近1年"]];
  var html="<div class='panel'><h2>動能雷達</h2>"+
-  "<div class='note' style='margin-bottom:12px'><b>歷史模擬不代表未來，非投資建議。</b>篩選：收盤&gt;20MA且20MA&gt;60MA、創20日新高且量≥20日均量1.8倍、20MA正乖離&lt;20%。模擬隔日開盤進場，-8%／+20%／持有20個交易日出場，扣來回成本0.585%。資料日期 "+esc(radarData.date||"")+"，每日收盤版、非即時；"+esc(radarData.source||"")+"</div>"+
+  "<div class='note' style='margin-bottom:12px'><b>歷史模擬不代表未來，非投資建議。</b>篩選：收盤&gt;20MA且20MA&gt;60MA、創20日新高且量≥20日均量1.8倍、20MA正乖離&lt;20%。模擬隔日開盤進場，-8%／+20%／持有20個交易日出場，扣來回成本0.585%"+(radarMarket==="US"?"（美股未含匯率與海外稅費差異）":"")+"。資料日期 "+esc(mk.date||"")+"，每日收盤版、非即時；"+esc(radarData.source||"")+"</div>"+
+  "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px'>"+[["TW","台股"],["US","美股"]].map(function(x){
+   return "<button type='button' class='btn small"+(radarMarket===x[0]?" primary":"")+"' data-radar-market='"+x[0]+"'>"+x[1]+"</button>";}).join("")+"</div>"+
   "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px'>"+periods.map(function(x){
    return "<button type='button' class='btn small"+(radarPeriod===x[0]?" primary":"")+"' data-radar-period='"+x[0]+"'>"+x[1]+"（"+x[0]+"日）</button>";}).join("")+"</div>"+
-  "<p class='sub'>目前符合條件 "+list.filter(function(x){return x.signalNow;}).length+" 檔（共掃描 "+list.length+" 檔台股前50大市值），其餘依信心分數排序供對照。"+(full?"":"試用版先看前2檔，正式版解鎖完整名單與所有週期。")+"</p>"+
+  "<p class='sub'>目前符合條件 "+list.filter(function(x){return x.signalNow;}).length+" 檔（共掃描 "+list.length+" 檔"+mkName+"前50大市值），其餘依信心分數排序供對照。"+(full?"":"試用版先看前2檔，正式版解鎖完整名單與所有週期。")+"</p>"+
   "<div class='grid'>"+show.map(function(x){
    var st=(x.periods||{})[radarPeriod]||{triggers:0};
-   var inList=state.stocks.some(function(y){return y.market==="TW"&&y.code===x.code;});
+   var inList=state.stocks.some(function(y){return y.market===radarMarket&&y.code===x.code;});
    return "<div class='card'><div style='display:flex;justify-content:space-between;gap:8px'><b>"+esc(x.code)+" "+esc(x.name)+"</b><span class='badge"+(x.signalNow?"":" trial")+"'>"+(x.signalNow?"目前符合":"未符合")+"</span></div>"+
-   "<p class='sub'>收盤 "+x.close+"（"+esc(x.date||"")+"）・信心分數 "+x.confidence+"<br>"+
+   "<p class='sub'>收盤 "+x.close+" "+esc(mk.currency||"")+"（"+esc(x.date||"")+"）・信心分數 "+x.confidence+"<br>"+
    "歷史模擬（近"+radarPeriod+"日）：觸發 "+st.triggers+" 次"+
    (st.avgReturnPct==null?"，尚無完整模擬結果":"，平均報酬 "+st.avgReturnPct+"%，正報酬比例 "+st.positivePct+"%")+
    (st.triggers<5?"<br><span class='badge trial'>樣本數較少，建議對照近1年數據</span>":"")+
@@ -6708,16 +6726,18 @@ function renderRadar(){
   (!full&&list.length>2?"<div class='note' style='margin-top:12px'>🔒 其餘 "+(list.length-2)+" 檔與完整週期為正式版功能，推廣價 NT$990 買斷解鎖。</div>":"")+
   "</div>";
  el.innerHTML=html;
+ el.querySelectorAll("[data-radar-market]").forEach(function(b){b.onclick=function(){
+  radarMarket=b.dataset.radarMarket;renderRadar();};});
  el.querySelectorAll("[data-radar-period]").forEach(function(b){b.onclick=function(){
   if(!isFull()&&b.dataset.radarPeriod!=="240"){toast("完整回測週期為正式版功能");return;}
   radarPeriod=b.dataset.radarPeriod;renderRadar();};});
  el.querySelectorAll("[data-radar-add]").forEach(function(b){b.onclick=function(){
   var x=list.find(function(y){return y.code===b.dataset.radarAdd;});if(!x)return;
-  if(state.stocks.some(function(y){return y.market==="TW"&&y.code===x.code;})){toast("已在觀察清單");return;}
+  if(state.stocks.some(function(y){return y.market===radarMarket&&y.code===x.code;})){toast("已在觀察清單");return;}
   if(isTrial()&&ownStockCount()>=TRIAL_OWN_LIMIT){toast("試用自有標的已達上限 "+TRIAL_OWN_LIMIT+" 檔");return;}
   if(!isFull()&&!isTrial()){requireFull("加入觀察清單");return;}
   var c=Number(x.close);
-  state.stocks.push({id:uid(),market:"TW",code:x.code,name:x.name,style:"成長動能",
+  state.stocks.push({id:uid(),market:radarMarket,code:x.code,name:x.name,style:"動能突破",note:"來自：動能雷達",
    refPrice:c,currentPrice:c,autoPrice:true,priceDate:x.date||null,
    watchLow:Math.round(c*0.98*100)/100,watchHigh:Math.round(c*1.03*100)/100,
    buyLow:Math.round(c*0.98*100)/100,buyHigh:Math.round(c*1.03*100)/100,
