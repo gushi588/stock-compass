@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102e">
+<meta name="app-version" content="20270102f">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -1360,6 +1360,7 @@ function openModal(html){
 function closeModal(){
   var root=document.getElementById("modalRoot");
   if(root && root.querySelector("#tourSkip")) markTourSeen();
+  if(root && root.querySelector("#changelogOk") && window.markChangelogSeen) window.markChangelogSeen();
   root.innerHTML = "";
 }
 /* 全域複製備援：搜尋結果（主程式）與後段增強程式共用。
@@ -4226,6 +4227,7 @@ else boot();
 "use strict";
 var LS="twus-enh-v2";
 var pref={theme:"dark",mode:"pro",mask:false,favs:[],recent:[],ovOrder:[],quoteMode:"daily",quoteInterval:5,listMode:"all",listStyles:[],hiddenList:[],customList:[],fontSize:"standard"};
+var hadPref=!!storeGet(LS);
 try{Object.assign(pref,JSON.parse(storeGet(LS)||"{}"));}catch(e){}
 function savePref(){storeSet(LS,JSON.stringify(pref));}
 if(["daily","intraday","manual"].indexOf(pref.quoteMode)<0)pref.quoteMode="daily";
@@ -4678,6 +4680,7 @@ function quoteSyncNowManual(){
  if(pref.quoteMode==="manual"){
   quoteFeedback("目前：手動模式，不自動抓價；現價依手動輸入／CSV。",false);
   toast("手動模式不自動抓價；改現價欄位或用 CSV 更新");return;}
+ setTimeout(maybeShowChangelog,700);
  if(pref.quoteMode==="intraday"){quoteSyncIntraday(true,true);return;}
  quoteFeedback("⏳ 正在同步每日收盤報價，請稍候…",true);
  var syncList=visible().slice(),syncSeen={};
@@ -6746,6 +6749,59 @@ function renderRadar(){
   save();renderAll();toast("已加入觀察清單 "+x.code+"，目標區與警示線已帶入");};});
 }
 
+
+/* ---------------- 新版公告＋更新紀錄 ----------------
+   維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
+   並同步 meta app-version，公告自動觸發。 */
+var CHANGELOG=[
+ {v:"20270102f",date:"2027-01-02",title:"新版公告上線・功能大升級",items:[
+  "動能雷達：台股／美股前50大市值歷史模擬篩選，一鍵加入觀察清單",
+  "持股總覽：市值、未實現損益、資產趨勢、報酬日曆",
+  "字體大小：標準／大／特大三段",
+  "全市場熱力圖：台美股前50大市值方塊圖",
+  "教學圖卡擴充至30張，分享圖下方加品牌與試用QR Code",
+  "每日名單結論顯示修復，不再出現表格符號",
+  "更新後第一次開啟會跳本次更新公告，授權管理可回看更新紀錄"]},
+ {v:"20270102e",date:"2027-01-02",title:"美股動能雷達＋圖卡QR",items:["動能雷達新增美股切換","教學圖卡分享圖加品牌圖示與試用QR Code","雷達加入清單標記動能突破"]},
+ {v:"20270102d",date:"2027-01-02",title:"動能雷達（台股）",items:["多週期歷史模擬篩選","一鍵加入觀察清單帶目標區與警示線"]},
+ {v:"20270102c",date:"2027-01-02",title:"結論顯示修復",items:["每日名單結論清除表格符號，只留敘述"]},
+ {v:"20270102b",date:"2027-01-02",title:"全市場熱力圖＋圖卡30張",items:["台美股前50大市值 treemap 熱力圖","教學圖卡由20張擴充至30張"]},
+ {v:"20270102a",date:"2027-01-02",title:"持股總覽＋字體大小",items:["持股總覽與損益分析","字體標準／大／特大"]},
+ {v:"20270101l",date:"2027-01-01",title:"回測自動抓取",items:["輸入代碼自動抓近2年收盤並回測","事件行事曆快速選項","自訂市場指數與排序"]},
+ {v:"20261231",date:"2026-12-31",title:"正式版大幅升級",items:["每日名單同步與歷史回溯","輸入即查、估值籌碼自動代入","自訂名單、最新批次、走勢圖多區間","序號無啟用次數上限、7天退款保障"]}
+];
+var CHANGELOG_SEEN_KEY="twus-changelog-seen";
+window.markChangelogSeen=function markChangelogSeen(){try{storeSet(CHANGELOG_SEEN_KEY,CHANGELOG[0].v);}catch(e){}};
+function changelogHtml(entry){
+ return "<h2>🎉 本次更新</h2><p class='sub'>"+esc(entry.date)+"・版本 "+esc(entry.v)+"<br><b>"+esc(entry.title)+"</b></p>"+
+  "<div class='tour-points'>"+entry.items.map(function(x){
+   return "<div class='tour-point'><span class='tour-check'>✓</span><span>"+esc(x)+"</span></div>";}).join("")+"</div>"+
+  "<p class='sub'>謝謝你使用股市每日指南針，我們持續升級中。更新紀錄可在「授權管理」回看。</p>"+
+  "<div class='actions'><button class='btn primary' id='changelogOk'>知道了，開始使用</button></div>";
+}
+function maybeShowChangelog(){
+ try{
+  var seen=storeGet(CHANGELOG_SEEN_KEY);
+  if(seen===CHANGELOG[0].v)return;
+  var existing=hadPref||tourSeen()||isFull()||isTrial();
+  if(!existing){markChangelogSeen();return;}
+  if(!(isFull()||isTrial()))return;
+  openModal(changelogHtml(CHANGELOG[0]));
+  document.getElementById("changelogOk").onclick=function(){markChangelogSeen();closeModal();};
+ }catch(e){}
+}
+function renderChangelogSettings(){
+ var host=document.getElementById("tab-settings");
+ if(!host||document.getElementById("changelogPanel"))return;
+ var panel=document.createElement("div");panel.className="panel";panel.id="changelogPanel";
+ panel.innerHTML="<h2>更新紀錄</h2><p class='sub'>我們持續升級中，每次更新內容都記在這裡。目前版本 "+esc(CHANGELOG[0].v)+"。</p>"+
+  CHANGELOG.map(function(e){
+   return "<div style='border-top:1px solid var(--line);padding:10px 0'><b>"+esc(e.date)+"・"+esc(e.title)+"</b> <span class='sub'>("+esc(e.v)+")</span>"+
+    "<ul style='margin:6px 0 0;padding-left:20px;line-height:1.8'>"+e.items.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul></div>";
+  }).join("");
+ host.appendChild(panel);
+}
+
 var origSwitch=switchTab,origRender=renderAll;
 gohomeFix();function gohomeFix(){goHome=function(){hideSplash();switchTab("overview");window.scrollTo({top:0,behavior:"smooth"});};}
 var ALL=["overview","watch","journal","holdings","radar","settings","screener","groups","events","saturday","backtest","teach","help"];
@@ -6776,7 +6832,7 @@ function build(){
  document.getElementById("btnTheme").onclick=openThemePicker;
  document.getElementById("btnMask").onclick=function(){pref.mask=!pref.mask;savePref();applyPref();};
  var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・現價自動同步最新收盤";
- renderFontSettings();renderQuoteSettings();renderOverview();renderHoldings();renderRadar();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
+ renderFontSettings();renderChangelogSettings();renderQuoteSettings();renderOverview();renderHoldings();renderRadar();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
  applyPref();decorateCards();
  if(isFull()||isTrial()){var _rt="";try{_rt=new URLSearchParams(location.search).get("tab")||""}catch(e){}switchTab(ALL.indexOf(_rt)>=0?_rt:"overview");if(_rt){try{history.replaceState(null,"",location.pathname)}catch(e){}}}
  if(pref.quoteMode==="intraday"&&(isFull()||isTrial()))setTimeout(function(){quoteSyncIntraday(false);},800);
