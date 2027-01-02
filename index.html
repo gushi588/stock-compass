@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="https://gushi588.github.io/stock-compass/app/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://gushi588.github.io/stock-compass/app/apple-touch-icon.png">
-<title>台股美股觀察清單 線上版 v1.x｜產品銷售頁</title>
-<meta name="description" content="台股美股觀察清單線上版：每日觀察名單整理、參考區間紀律、搜尋代碼輸入即查、熱力圖每日收盤自動更新、交易日誌與 20 張教學圖卡。免費試用 3 天，買斷制；內容僅供整理參考，非投資建議。">
+<title>買斷一次，每天有方向｜股市每日指南針・台股美股觀察清單</title>
+<meta name="description" content="買斷一次，每天有方向。股市每日指南針：台股美股每日觀察名單、參考區間、輸入即查、熱力圖、交易日誌與 20 張教學圖卡。無廣告、無月費、不用註冊，資料只存你的裝置，不連券商。免費試用 3 天，推廣價 NT$990；內容僅供整理參考，非投資建議。">
 <style>
   :root{
     --bg:#0a0f16; --bg2:#0d141f; --panel:#111a28; --panel2:#162233;
@@ -184,10 +184,10 @@
     border-top:1px solid var(--line-soft);padding-top:16px}
 
   /* pricing */
-  .price-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:18px;align-items:stretch;max-width:920px;margin:0 auto}
-  @media(max-width:780px){.price-grid{grid-template-columns:1fr}}
+  .price-grid{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:18px;align-items:stretch;max-width:1080px;margin:0 auto}
+  @media(max-width:900px){.price-grid{grid-template-columns:1fr}.plan.featured{order:-1}}
   .plan{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px 28px;display:flex;flex-direction:column}
-  .plan.featured{border-color:var(--gold);background:linear-gradient(180deg,#1a2130,var(--panel) 55%)}
+  .plan.featured{border-color:var(--gold);background:linear-gradient(180deg,#1a2130,var(--panel) 55%);box-shadow:0 18px 44px rgba(0,0,0,.35);padding:38px 30px;position:relative}.plan-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--gold-ink,#1a1405);font-weight:900;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap}.consent-box{max-width:1080px;margin:22px auto 0;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start;background:var(--panel);font-size:14.5px;color:var(--muted)}.consent-box input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#e3b34c}.consent-box.warn{border-color:#f87171;outline:2px solid rgba(248,113,113,.35)}.anchor-note{max-width:1080px;margin:18px auto 0;text-align:center;color:var(--muted);font-size:15px}
   .plan .pname{font-weight:900;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .early{background:var(--gold);color:var(--gold-ink);font-size:12.5px;font-weight:900;border-radius:999px;padding:3px 12px}
   .price{margin:16px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -500,8 +500,8 @@
   <div class="wrap hero-grid">
     <div>
       <span class="ver-badge"><span class="dot"></span>線上版 v1.x ・ 買斷制 ・ 手機桌機都能用</span>
-      <h1>台股美股觀察清單，<br>開盤前<span class="accent">名單與紀律</span>一次到位</h1>
-      <p class="subtitle">官方線上入口開啟就能用（無額外橫幅）：每日觀察名單整理、參考區間紀律、搜尋代碼輸入即查、熱力圖每日收盤自動更新、交易日誌；另附單機版作備份。<br><span class="mono" style="font-size:14px;color:var(--teal);word-break:break-all">gushi588.github.io/stock-compass/app/</span></p>
+      <h1>買斷一次，<br><span class="accent">每天有方向</span></h1>
+      <p class="subtitle">股市每日指南針｜台股美股觀察清單。每天打開，先看台股與美股觀察名單、參考區間與風險警示線；用「輸入即查」快速看一檔股票，再把自己的名單、交易紀錄與復盤留在同一個工具裡。官方線上入口開啟就能用，另附單機版作備份。<br><span class="mono" style="font-size:14px;color:var(--teal);word-break:break-all">gushi588.github.io/stock-compass/app/</span></p>
       <p class="value">別人賣看盤工具，我們給你「<strong>每天先整理名單、定好自己的紀律</strong>」的結果感：開盤前拿到台股與美股觀察名單，每檔附觀察區間、參考區間、技術信心分數、參考觸發條件與風險警示參考線。</p>
       <div class="cta-row">
         <a class="btn btn-gold" href="https://gushi588.github.io/stock-compass/app/" target="_blank" rel="noopener" data-link="trial">
@@ -512,9 +512,10 @@
       </div>
       <div class="hero-notes">
         <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>試用 3 天、免信用卡</span>
-        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>買斷一次，v1.x 買斷授權（無訂閱到期日）</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>無廣告・無月費・不用註冊</span>
         <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Gumroad 自動發送序號</span>
         <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>購買後 7 天內可申請退款</span>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>資料只存你的裝置・不連券商</span>
       </div>
     </div>
 
@@ -799,7 +800,7 @@
         <tbody>
           <tr><th scope="row">費用模式</th>
             <td class="us" data-label="本產品">買斷制，推廣價 <span data-price="early">NT$990</span>／原價 <span data-price="regular">NT$1,490</span>，v1.x 買斷授權（無訂閱到期日）、無月費</td>
-            <td data-label="年費制軟體">年費訂閱，常見約每年數千元，停繳即停用</td></tr>
+            <td data-label="年費制軟體">同類軟體年費約 NT$2,990–4,680（2026 年 12 月標價：Yahoo 股市 VIP 年繳 NT$2,990、籌碼K線 App 一年 NT$4,680），停繳即停用</td></tr>
           <tr><th scope="row">每日名單整理</th>
             <td class="us" data-label="本產品">台股與美股開盤前晨報＋週六統籌，名單、參考區間、信心分數整理呈現</td>
             <td data-label="年費制軟體">多為工具與數據，名單需自行整理</td></tr>
@@ -830,7 +831,7 @@
   <div class="wrap">
     <div class="sec-head" style="max-width:48em">
       <h2>資安與買斷優勢：工具幫你整理，<br>下單永遠由你親自確認</h2>
-      <p>AI 與自動化工具越來越進步，甚至能串接帳號代替真人下單，確實方便；但只要交出證券密碼、憑證或 API 金鑰，就多了一層帳號被盜用、程式失控誤下單的風險。我們的設計刻意劃清界線：<strong style="color:var(--ink)">只做資訊整理與紀律工具，不碰你的券商帳號。</strong></p>
+      <p>AI 與自動化工具越來越進步，甚至能串接帳號代替真人下單，確實方便；但只要交出證券密碼、憑證或 API 金鑰，就多了一層帳號被盜用、程式失控誤下單的風險。我們的設計刻意劃清界線：<strong style="color:var(--ink)">只做資訊整理與紀律工具，不碰你的券商帳號。</strong>無廣告、無廣告追蹤；不用註冊，資料只存你的裝置；不連券商、不代下單。序號只用於向 Gumroad 驗證授權，你的名單與交易紀錄不會因此傳送給我們。</p>
     </div>
 
     <div class="sec-grid">
@@ -945,12 +946,12 @@
   <div class="wrap">
     <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center">
       <h2>定價</h2>
-      <p>先免費試用，覺得合用再買斷。沒有訂閱、沒有自動續扣。</p>
+      <p>買斷一次，每天有方向。先免費試用，覺得合用再買斷。無廣告、無月費、不用註冊，資料只存你的裝置，不連券商。沒有訂閱、沒有自動續扣。</p>
     </div>
     <div class="price-grid">
       <article class="plan">
-        <div class="pname">試用版</div>
-        <div class="price"><span class="now">免費</span><span class="per">3 天</span></div>
+        <div class="pname">免費體驗版</div>
+        <div class="price"><span class="now">NT$0</span><span class="per">免費試用 3 天</span></div>
         <p class="pdesc">點開官方線上入口直接開始免費試用 3 天，免下載、不用填信用卡。</p>
         <ul>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>試用 3 天</li>
@@ -962,13 +963,14 @@
       </article>
 
       <article class="plan featured">
-        <div class="pname">買斷版 <span class="early">推廣價</span></div>
+        <div class="plan-badge">最划算・推廣推薦</div>
+        <div class="pname">標準買斷版 <span class="early">推廣價</span></div>
         <div class="price">
           <span class="now" data-price="early">NT$990</span>
           <span class="was" data-price="regular">NT$1,490</span>
           <span class="per">一次付清</span>
         </div>
-        <p class="pdesc">線上版 v1.x 買斷授權（無訂閱到期日，含小修復；不承諾終身更新），另附單機版備份。透過 Gumroad 結帳，付款後自動收到序號。</p>
+        <p class="pdesc">推廣價 NT$990 一次付清，換算每天不到 2.7 元。線上版 v1.x 買斷授權（無訂閱到期日，含小修復），另附單機版備份。透過 Gumroad 結帳，付款後自動收到序號。購買後 7 天內可依下方流程申請退款保證。</p>
         <ul>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>每日台美股名單整理與 8 種分類風格</li>
           <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>總覽熱力圖每日收盤自動更新、參考區間與到價警示、版面順序可調整</li>
@@ -979,9 +981,27 @@
         </ul>
         <a class="btn btn-gold" href="https://4974212738028.gumroad.com/l/soogge" target="_blank" rel="noopener" data-link="purchase">前往 Gumroad 購買</a>
       </article>
+
+      <article class="plan">
+        <div class="pname">未來正式原價</div>
+        <div class="price"><span class="now">NT$1,490</span><span class="per">原價維持不調</span></div>
+        <p class="pdesc">推廣結束後，標準買斷版將回到原價 NT$1,490。功能與推廣價相同，差別只在購買時機；推廣期間與實際金額以 Gumroad 結帳頁為準。</p>
+        <ul>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>與標準買斷版相同的完整功能</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>v1.x 買斷授權、無月費、無訂閱到期日</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>無廣告、不用註冊，資料只存你的裝置</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>不連券商、不代下單</li>
+        </ul>
+        <a class="btn btn-ghost" href="#pricing">目前推廣價 NT$990</a>
+      </article>
     </div>
+    <p class="anchor-note">同類軟體年費約 2,990–4,680，我們買斷 990。（同類軟體年費約 NT$2,990–4,680 為 2026 年 12 月標價：Yahoo 股市 VIP 年繳 NT$2,990、籌碼K線 App 一年 NT$4,680；各產品功能與價格以其官方公告為準。）</p>
+    <label class="consent-box" id="purchase-consent-box">
+      <input type="checkbox" id="purchase-consent">
+      <span><strong>購買前勾選告知：</strong>我已了解本軟體為個人觀察清單與紀錄整理工具，不構成投資建議或報酬保證；買斷為 v1.x 版本授權、無訂閱到期日；推廣價 NT$990／原價 NT$1,490，幣別為新台幣，推廣期間、稅費與實際金額以 Gumroad 結帳頁為準；購買後 7 天內可經 LINE 客服申請退款。勾選同意後，才能前往 Gumroad 結帳。完整說明見頁尾<a href="#disclaimer">重要說明</a>。</span>
+    </label>
     <div class="price-note">
-      <strong>購買前請先了解：</strong>買斷價<strong>不含盤中報價訂閱</strong>：預設熱力圖、走勢與搜尋結果為每日收盤資料自動更新，現價也可手動輸入或 CSV 匯入；正式版可自備 FinMind token 同步盤中報價（訂閱費另付 FinMind）；不連接券商、不代為下單。本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。預設每日收盤資料僅供參考，盤中報價需使用者自備 FinMind 訂閱；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。 推廣價 NT$990／原價 NT$1,490，推廣期間、正式售價、稅費與付款條件以 Gumroad 結帳頁顯示為準。序號為數位內容，付款後自動交付並開始提供；軟體內購買前有勾選告知，確認同意後才前往結帳。
+      <strong>購買前請先了解：</strong>所有價格幣別為新台幣（NT$），結帳金額、稅費與付款條件以 Gumroad 結帳頁顯示為準。買斷價不含盤中報價訂閱：預設為每日收盤資料自動更新，正式版可自備 FinMind token 同步盤中報價（訂閱費另付 FinMind）；不連接券商、不代為下單。序號為數位內容，付款後自動交付。請先勾選上方購買前告知，確認同意後再前往結帳；完整免責與授權說明集中於頁尾「重要說明」，請一併閱讀。
     </div>
     <div class="refund" id="refund">
       <div>
@@ -1244,8 +1264,8 @@
 
 <footer>
   <div class="wrap">
-    <p class="disclaimer">
-      <strong>重要說明：</strong>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。預設每日收盤資料僅供參考，盤中報價需使用者自備 FinMind 訂閱；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。 投資有風險，過去紀錄不代表未來表現。
+    <p class="disclaimer" id="disclaimer">
+      <strong>重要說明：</strong>本軟體為個人觀察清單與紀錄整理工具，內容僅供一般資訊與技術面整理參考，不構成證券投資顧問、推介買賣、投資建議或任何報酬保證；名單、區間、觸發條件、警示線與信心分數可能有誤、延遲或不適用於個人情況，請自行查證並依自身風險承受度決定，盈虧自負。預設每日收盤資料僅供參考，盤中報價需使用者自備 FinMind 訂閱；本軟體不連接券商、不代為下單，價格請以券商或官方來源為準。 買斷為 v1.x 版本授權、無訂閱到期日，含 v1 系列小修復；不承諾終身更新、每日名單永久供應，或第三方服務（Gumroad 驗證、GitHub Pages、LINE 等）永久可用。序號供購買者本人於自己的裝置使用，請勿轉售、公開分享或供他人共用；退款、退單或爭議成立時，授權得停用。實際功能以試用版畫面與購買時商品頁說明為準，示意圖與範例數值非實際行情。推廣價 NT$990／原價 NT$1,490，幣別為新台幣，推廣期間、正式售價、稅費與付款條件以 Gumroad 結帳頁顯示為準。序號為數位內容，付款後自動交付並開始提供；購買前有勾選告知，確認同意後才前往結帳。買斷價不含盤中報價訂閱，盤中報價需使用者自備 FinMind 訂閱。投資有風險，過去紀錄不代表未來表現。
     </p>
     <div class="foot-line">
       <span>台股美股觀察清單 線上版 v1.x</span>
@@ -1543,5 +1563,23 @@ var PRICE_REGULAR = "NT$1,490";
 })();
 </script>
 <script data-goatcounter="https://gushi588.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var box=document.getElementById('purchase-consent');
+  var wrap=document.getElementById('purchase-consent-box');
+  if(!box) return;
+  document.querySelectorAll('a[data-link="purchase"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(!box.checked){
+        e.preventDefault();
+        wrap.classList.add('warn');
+        wrap.scrollIntoView({behavior:'smooth',block:'center'});
+        box.focus({preventScroll:true});
+      }
+    });
+  });
+  box.addEventListener('change',function(){ if(box.checked) wrap.classList.remove('warn'); });
+})();
+</script>
 </body>
 </html>
