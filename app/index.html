@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102n">
+<meta name="app-version" content="20270102o">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -495,9 +495,10 @@ html[data-font] input,html[data-font] select,html[data-font] textarea{font-size:
 html.light .chart-legend .lg-target,html[data-theme="warm"] .chart-legend .lg-target{color:#9a6508}
 html.light .chart-legend .lg-stop,html[data-theme="warm"] .chart-legend .lg-stop{color:#c22f2f}
 html.light .chart-legend .lg-ma,html[data-theme="warm"] .chart-legend .lg-ma{color:#2f5fb3}
-.chart-ranges{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chart-ranges::-webkit-scrollbar{display:none}
-.chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:4px 11px;font-size:13px;line-height:1.35;min-height:34px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
-.chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
+.chart-ranges{display:flex!important;gap:6px;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;margin-top:8px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}.chart-ranges::-webkit-scrollbar{display:none}
+.chart-ranges button{border:1.5px solid var(--line)!important;background:var(--panel2)!important;color:var(--muted)!important;border-radius:999px!important;padding:5px 12px!important;font-size:13px!important;line-height:1.35!important;min-height:34px!important;height:34px;font-weight:800!important;cursor:pointer;flex:0 0 auto!important;white-space:nowrap!important;opacity:.92}
+.chart-ranges button.on{background:linear-gradient(180deg,#f6cf72,#e0aa3e)!important;color:#1a1405!important;border-color:#b9822c!important;box-shadow:0 0 0 2px rgba(224,170,62,.45),0 4px 12px rgba(0,0,0,.22);opacity:1}
+.chart-current{display:inline-flex;align-items:center;gap:6px;margin:10px 0 6px;padding:5px 12px;border-radius:999px;background:linear-gradient(180deg,#f6cf72,#e0aa3e);color:#1a1405;border:1.5px solid #b9822c;font-weight:900;font-size:14px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .chart-loading{padding:22px 12px;text-align:center;color:var(--muted);line-height:1.8}
 /* 搜尋下拉清單（點搜尋欄跳出清單內標的） */
 .search-wrap{position:relative;flex:1 1 200px;min-width:min(240px,100%)}
@@ -2297,7 +2298,7 @@ function srChart(rows,cur,rangeKey,market){
  var col=periodChg>=0?"#e05252":"#2ea36b";
  var note=chartIsLong(key)?(market==="US"?"・美股使用還原權息收盤價":"・台股為未還原權息收盤，除權息／分割處會跳空，長期漲跌僅供參考"):"";
  window._srScrub={data:data,cur:cur};
- return "<div class='chart-scrub' id='srScrub'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+label+"走勢圖'>"+grid+
+ return chartCurrentLabel(key)+"<div class='chart-scrub' id='srScrub'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+label+"走勢圖'>"+grid+
   "<path d='"+area+"' fill='"+col+"' opacity='.18'/>"+
   "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.6' stroke-linejoin='round'/>"+volBars+
   (ma.length>1?"<polyline points='"+ma.join(" ")+"' fill='none' stroke='#e0aa3e' stroke-width='1.8' stroke-dasharray='6 4'/>":"")+
@@ -2312,13 +2313,18 @@ function srChart(rows,cur,rangeKey,market){
   "<p class='enh-small'>"+label+"走勢（"+data.length+" 個交易日）・期間 <b class='"+srCls(periodChg)+"'>"+(periodChg>0?"+":"")+periodChg.toFixed(2)+"%</b>・高 "+srF(hi-pad)+"・低 "+srF(lo+pad)+"・金虛線 MA20"+note+"</p>"+
   srRangeButtons(key);
 }
+function chartCurrentLabel(key){
+ return "<div><span class='chart-current' aria-live='polite'>目前："+chartRangeLabel(key)+"</span></div>";
+}
 function srRangeButtons(key){
  return "<div class='chart-ranges' role='group' aria-label='走勢圖區間'>"+CHART_RANGES.map(function(x){
-  return "<button type='button' data-sr-days='"+x[0]+"' class='"+(x[0]===String(key)?"on":"")+"'>"+x[1]+"</button>";}).join("")+"</div>";
+  var on=x[0]===String(key);
+  return "<button type='button' data-sr-days='"+x[0]+"' class='"+(on?"on":"")+"' aria-pressed='"+on+"'>"+x[1]+"</button>";}).join("")+"</div>";
 }
 function chartRangeButtons(key){
- return "<div class='chart-ranges'>"+CHART_RANGES.map(function(x){
-  return "<button type='button' data-days='"+x[0]+"' class='"+(x[0]===String(key)?"on":"")+"'>"+x[1]+"</button>";}).join("");
+ return "<div class='chart-ranges' role='group' aria-label='走勢圖區間'>"+CHART_RANGES.map(function(x){
+  var on=x[0]===String(key);
+  return "<button type='button' data-days='"+x[0]+"' class='"+(on?"on":"")+"' aria-pressed='"+on+"'>"+x[1]+"</button>";}).join("")+"</div>";
 }
 /* 近 1 日分時圖：分鐘資料需 FinMind 付費等級（台股 Sponsor／美股 Backer 以上），
    用使用者自己儲存的 token 讀取（授權管理→報價同步方式）；無 token 或等級不足時
@@ -2438,26 +2444,26 @@ function srBindChart(el,d){
    var box=document.getElementById("srChartBox");if(!box)return;
    var key=String(b.dataset.srDays);
    if(key==="0"){
-    box.innerHTML="<div class='chart-loading'>📈 正在讀取近 1 日分時資料…</div>"+srRangeButtons("0");
+    box.innerHTML=chartCurrentLabel("0")+"<div class='chart-loading'>📈 正在讀取近 1 日分時資料…</div>"+srRangeButtons("0");
     srBindChart(box,d);
     fetchIntraday(d.market,d.code).then(function(res){
      var lastDaily=d.rows[d.rows.length-1],prevDaily=d.rows[d.rows.length-2];
      var prev=res.day>(lastDaily?lastDaily.date:"")?(lastDaily&&lastDaily.close):(prevDaily&&prevDaily.close);
-     box.innerHTML=intraChartHtml(res,prev)+srRangeButtons("0");srBindChart(box,d);
+     box.innerHTML=chartCurrentLabel("0")+intraChartHtml(res,prev)+srRangeButtons("0");srBindChart(box,d);
     }).catch(function(e){
-     box.innerHTML="<p class='enh-small' style='line-height:1.8'>"+esc(intraErrorText(e))+"</p>"+srRangeButtons("0");
+     box.innerHTML=chartCurrentLabel("0")+"<p class='enh-small' style='line-height:1.8'>"+esc(intraErrorText(e))+"</p>"+srRangeButtons("0");
      srBindChart(box,d);
     });
     return;
    }
    if(chartIsLong(key)&&!d.longRows){
-    box.innerHTML="<div class='chart-loading'>📈 正在讀取"+chartRangeLabel(key)+"歷史資料（資料量較大，請稍候）…</div>"+srRangeButtons(key);
+    box.innerHTML=chartCurrentLabel(key)+"<div class='chart-loading'>📈 正在讀取"+chartRangeLabel(key)+"歷史資料（資料量較大，請稍候）…</div>"+srRangeButtons(key);
     srBindChart(box,d);
     fetchLongRows(d.market,d.code).then(function(rows){
      d.longRows=rows;
      box.innerHTML=srChart(rows,d.cur,key,d.market);srBindChart(box,d);srBindScrub();
     }).catch(function(){
-     box.innerHTML="<p class='enh-small' style='line-height:1.8'>長年期歷史資料暫時讀不到（網路或資料源忙碌），稍後再點一次；其他區間可正常看。</p>"+srRangeButtons(key);
+     box.innerHTML=chartCurrentLabel(key)+"<p class='enh-small' style='line-height:1.8'>長年期歷史資料暫時讀不到（網路或資料源忙碌），稍後再點一次；其他區間可正常看。</p>"+srRangeButtons(key);
      srBindChart(box,d);
     });
     return;
@@ -3076,7 +3082,7 @@ function renderStocks(){
   function drawOwnChart(slot,s,rows,days){
     days=String(days);
     if(chartIsLong(days)&&!slot._longRows){
-      slot.querySelector(".chart-body").innerHTML="<div class='chart-loading'>📈 正在讀取"+chartRangeLabel(days)+"歷史資料（資料量較大，請稍候）…</div>"+chartRangeButtons(days)+"</div>";
+      slot.querySelector(".chart-body").innerHTML=chartCurrentLabel(days)+"<div class='chart-loading'>📈 正在讀取"+chartRangeLabel(days)+"歷史資料（資料量較大，請稍候）…</div>"+chartRangeButtons(days);
       slot.querySelectorAll("[data-days]").forEach(function(btn){btn.onclick=function(){drawOwnChart(slot,s,rows,String(btn.dataset.days));};});
       fetchLongRows(s.market,chartApiCode(s)).then(function(longRows){
         slot._longRows=longRows;drawOwnChart(slot,s,longRows,days);
@@ -3086,14 +3092,14 @@ function renderStocks(){
       return;
     }
     if(days==="0"){
-      var rangeBtns=chartRangeButtons("0")+"</div>";
-      slot.querySelector(".chart-body").innerHTML="<div class='chart-loading'>📈 正在讀取近 1 日分時資料…</div>"+rangeBtns;
+      var rangeBtns=chartRangeButtons("0");
+      slot.querySelector(".chart-body").innerHTML=chartCurrentLabel("0")+"<div class='chart-loading'>📈 正在讀取近 1 日分時資料…</div>"+rangeBtns;
       slot.querySelectorAll("[data-days]").forEach(function(btn){btn.onclick=function(){drawOwnChart(slot,s,rows,String(btn.dataset.days));};});
       fetchIntraday(s.market,chartApiCode(s)).then(function(res){
         var lastDaily=rows[rows.length-1],prevDaily=rows[rows.length-2];
         var prev=res.day>(lastDaily?lastDaily.date:"")?(lastDaily&&lastDaily.close):(prevDaily&&prevDaily.close);
         var lastPt=res.pts[res.pts.length-1];
-        slot.querySelector(".chart-body").innerHTML=intraChartHtml(res,prev)+
+        slot.querySelector(".chart-body").innerHTML=chartCurrentLabel("0")+intraChartHtml(res,prev)+
          chartRangeButtons("0")+
          "<button type='button' data-fill-close='"+chartEsc(Math.round(lastPt.close*100)/100)+"' data-fill-date='"+chartEsc(res.day+" "+lastPt.t)+"'>↻ 同步最新價到現價</button></div>"+
          "<div class='tv-note'>近 1 日為盤中分時圖，資料來自你自備的 FinMind token（台股 Sponsor／美股 Backer 以上），可能延遲、非下單依據；近 1 週起為每日收盤走勢。</div>";
@@ -3103,7 +3109,7 @@ function renderStocks(){
           var b=document.querySelector("[data-chart='"+s.id+"']");if(b)b.click();
           toast(s.code+" 已同步最新價 "+fill2.dataset.fillClose+" 到現價");};
       }).catch(function(e){
-        slot.querySelector(".chart-body").innerHTML="<div class='tv-note' style='line-height:1.8'>"+chartEsc(intraErrorText(e))+"</div>"+rangeBtns;
+        slot.querySelector(".chart-body").innerHTML=chartCurrentLabel("0")+"<div class='tv-note' style='line-height:1.8'>"+chartEsc(intraErrorText(e))+"</div>"+rangeBtns;
         slot.querySelectorAll("[data-days]").forEach(function(btn){btn.onclick=function(){drawOwnChart(slot,s,rows,String(btn.dataset.days));};});
       });
       return;
@@ -3156,7 +3162,7 @@ function renderStocks(){
     slot.querySelector(".chart-body").innerHTML=
       "<div class='own-chart-head'><span class='own-chart-price'>"+chartEsc(Math.round(last.close*100)/100)+"</span>"+
       "<span style='color:"+col+";font-weight:900'>期間 "+(chg>=0?"+":"")+chg.toFixed(2)+"% "+(chg>=0?"上漲":"下跌")+"</span>"+
-      "<span class='pc-sub'>最新收盤 "+chartEsc(last.date)+"・"+chartRangeLabel(days)+"（"+data.length+" 個交易日）</span></div>"+legend+svg+
+      "<span class='pc-sub'>最新收盤 "+chartEsc(last.date)+"・"+chartRangeLabel(days)+"（"+data.length+" 個交易日）</span></div>"+chartCurrentLabel(days)+legend+svg+
       chartRangeButtons(days)+
       "<button type='button' data-fill-close='"+chartEsc(Math.round(last.close*100)/100)+"' data-fill-date='"+chartEsc(last.date)+"'>↻ 同步最新收盤到現價</button></div>"+
       "<div class='tv-note'>"+(s.market==="US"?"美股":"台股")+"走勢由本軟體依 FinMind 公開每日收盤資料繪製，不再嵌入第三方小工具（避免部分代碼顯示「無效商品」）；資料為每日收盤、可能延遲或與券商有差異，非即時報價，僅供參考、非投資建議，下單前請以券商或官方來源為準。圖上方圖例列出金色目標區、紅色警示線的實際價位與藍色 20 日均線，圖內不再擠小字。近 2 年以上長年期圖點選時才抓取：美股使用還原權息收盤價，台股為未還原權息收盤，除權息／分割處會跳空，長期漲跌僅供參考。現價預設自動同步最新收盤；手動改過的現價會保留，按上方按鈕才會恢復自動同步。</div>";
@@ -7021,6 +7027,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270102o",date:"2027-01-02",title:"走勢圖區間選中更清楚",items:[
+  "搜尋圖與卡片圖區間按鈕一列左右滑動小按鈕，不再大顆多列佔版面",
+  "選中區間金色底深字加粗高亮，未選灰底，一眼看出目前區間",
+  "圖上方加醒目標籤「目前：近X」，切換即時更新；各主題清楚"]},
  {v:"20270102n",date:"2027-01-02",title:"卡片走勢圖補齊",items:[
   "卡片走勢圖比照搜尋圖：成交量柱、右側價位軸多刻度、面積填色",
   "單指滑動查價、兩指比較兩點漲跌，目標區／警示線／20日均線圖例保留",
