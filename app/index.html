@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102k">
+<meta name="app-version" content="20270102l">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -532,35 +532,50 @@ html.light .search-drop{background:#fff;box-shadow:0 18px 44px rgba(20,33,61,.18
 .sr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .sr-lock{border:1px dashed var(--amber);border-radius:12px;padding:14px;color:var(--muted);line-height:1.8;margin-top:18px}
 
-/* 多套主題：跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑 */
-:root{--input:#0b1425}
-html[data-theme="light"]{--input:#ffffff}
-html[data-theme="warm"]{--bg:#faf6ee;--bg2:#f3ead9;--panel:#fffdf7;--panel2:#fbf3e2;--line:#e5d5b8;
-  --text:#33250e;--muted:#66522f;--faint:#7d6a45;--amber:#b9822c;--amber2:#8a5a12;--blue:#2563eb;--input:#fffdf7}
-html[data-theme="forest"]{--bg:#07130e;--bg2:#0b1d15;--panel:#10241a;--panel2:#143024;--line:#24503a;
-  --text:#f0faf3;--muted:#c2e0cd;--faint:#9cc3ab;--amber:#e0aa3e;--amber2:#f2c66d;--blue:#34d399;--input:#08170f}
-html[data-theme="purple"]{--bg:#120a24;--bg2:#1a1033;--panel:#211543;--panel2:#2a1c54;--line:#43307a;
-  --text:#f6f1ff;--muted:#d3c4f2;--faint:#b7a3e0;--amber:#f2c66d;--amber2:#ffd98a;--blue:#a78bfa;--input:#150c2b}
-html[data-theme="black"]{--bg:#000000;--bg2:#0a0a0a;--panel:#111111;--panel2:#1a1a1a;--line:#2e2e2e;
-  --text:#ffffff;--muted:#d4d4d4;--faint:#a8a8a8;--amber:#e0aa3e;--amber2:#f2c66d;--blue:#60a5fa;--input:#0a0a0a}
-html[data-theme] body{background:radial-gradient(1100px 500px at 85% -10%,var(--panel2) 0,var(--bg) 55%)}
+/* 多套主題：跟隨系統／深海軍藍／淺色清爽／暖陽米金／墨綠／紫夜／純黑
+   每主題完整定義變數，避免硬編碼深藍覆蓋；色差拉大，點選即時可辨。 */
+:root{--input:#0b1425;--glow:#27457c;--note-bg:#1d1809;--note-text:#f0ddab;--msg-bg:#0e1d33;--msg-text:#bcd7fb;--toast-bg:#13294b}
+html[data-theme="dark"]{--bg:#0a1730;--bg2:#0f2148;--panel:#16305f;--panel2:#1d3f78;--line:#4a72ad;
+  --text:#f4f7ff;--muted:#c3d4f2;--faint:#a8bde0;--amber:#e0aa3e;--amber2:#f2c66d;--blue:#4f9cf9;--input:#0b1a38;--glow:#2f5aa8;--note-bg:#2a2108;--note-text:#f0ddab;--msg-bg:#10294f;--msg-text:#cfe2ff;--toast-bg:#16305f}
+html[data-theme="light"]{--bg:#eef3fb;--bg2:#e2ebf8;--panel:#ffffff;--panel2:#f2f7ff;--line:#a9bedd;
+  --text:#0e1c33;--muted:#354b6e;--faint:#506887;--amber:#b9822c;--amber2:#8a5a12;--blue:#1d6fe0;--input:#ffffff;--glow:#c9dcf7;--note-bg:#fff3d6;--note-text:#6b4e08;--msg-bg:#e3efff;--msg-text:#1d4e8f;--toast-bg:#16305f}
+html[data-theme="warm"]{--bg:#faf0dc;--bg2:#f3e2c2;--panel:#fffaf0;--panel2:#fdf0d5;--line:#d9b978;
+  --text:#33250e;--muted:#66522f;--faint:#7d6a45;--amber:#b9822c;--amber2:#8a5a12;--blue:#2563eb;--input:#fffdf7;--glow:#f0d9a8;--note-bg:#ffedb8;--note-text:#6b4e08;--msg-bg:#fdf0d5;--msg-text:#7a5510;--toast-bg:#5c4212}
+html[data-theme="forest"]{--bg:#04170e;--bg2:#082416;--panel:#0d3823;--panel2:#14502f;--line:#2e7d4f;
+  --text:#f0faf3;--muted:#c8ecd4;--faint:#a3d4b4;--amber:#f2c66d;--amber2:#ffd98a;--blue:#34d399;--input:#062014;--glow:#1d7a45;--note-bg:#123524;--note-text:#ffe9b0;--msg-bg:#0d3823;--msg-text:#c8ecd4;--toast-bg:#0d3823}
+html[data-theme="purple"]{--bg:#160833;--bg2:#22104d;--panel:#32186e;--panel2:#42228c;--line:#6d4fc2;
+  --text:#f8f3ff;--muted:#ddd0ff;--faint:#c2abf2;--amber:#f2c66d;--amber2:#ffd98a;--blue:#b79cff;--input:#1d0b42;--glow:#5b34b8;--note-bg:#2c1a5e;--note-text:#ffe9b0;--msg-bg:#2c1a5e;--msg-text:#e2d6ff;--toast-bg:#32186e}
+html[data-theme="black"]{--bg:#000000;--bg2:#0d0d0d;--panel:#171717;--panel2:#242424;--line:#4d4d4d;
+  --text:#ffffff;--muted:#e0e0e0;--faint:#bdbdbd;--amber:#f2c66d;--amber2:#ffd98a;--blue:#7db4ff;--input:#111111;--glow:#333333;--note-bg:#26200d;--note-text:#ffe9b0;--msg-bg:#1c1c1c;--msg-text:#e8e8e8;--toast-bg:#171717}
+html[data-theme] body{background:radial-gradient(1100px 520px at 85% -10%,var(--glow) 0,var(--bg) 58%);color:var(--text);transition:background .25s,color .25s}
 html[data-theme] nav.tabs,html[data-theme] .bottom-nav{background:var(--panel)}
+html[data-theme] .panel{background:linear-gradient(180deg,var(--panel),var(--bg2))}
+html[data-theme] .card{background:linear-gradient(180deg,var(--panel2),var(--panel))}
+html[data-theme] .modal{background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--text)}
+html[data-theme] .btn{background:var(--panel2);color:var(--text);border-color:var(--line)}
+html[data-theme] .btn.primary{background:var(--amber);border-color:var(--amber);color:#171106}
+html[data-theme] .btn.ghost{background:transparent}
+html[data-theme] .badge{background:var(--panel2);color:var(--muted)}
 html[data-theme] input[type=text],html[data-theme] input[type=number],html[data-theme] input[type=date],
 html[data-theme] input[type=url],html[data-theme] input[type=password],html[data-theme] select,
-html[data-theme] textarea,html[data-theme] .price-row,html[data-theme] .bar,html[data-theme] .ph{background:var(--input)}
-html[data-theme] #splash{background:radial-gradient(900px 480px at 80% -10%,var(--panel2) 0,transparent 60%),var(--bg)}
+html[data-theme] textarea,html[data-theme] .price-row,html[data-theme] .bar,html[data-theme] .ph{background:var(--input);color:var(--text)}
+html[data-theme] #splash{background:radial-gradient(900px 480px at 80% -10%,var(--glow) 0,transparent 62%),var(--bg)}
 html[data-theme] .logo{background:linear-gradient(145deg,var(--panel2),var(--bg2))}
+html[data-theme] .guide{background:linear-gradient(180deg,var(--panel2),var(--bg2));border-color:var(--line)}
+html[data-theme] .disclaimer,html[data-theme] .note{background:var(--note-bg);color:var(--note-text)}
+html[data-theme] .splash-msg{background:var(--msg-bg);color:var(--msg-text);border-color:var(--line)}
+html[data-theme] #toast{background:var(--toast-bg)}
+html[data-theme] .tour-point,html[data-theme] .tour-body{color:var(--muted)}
+html[data-theme] .tour-point{background:var(--bg2)}
 html[data-theme] .why{color:var(--muted)}
-html.light .tag.style{background:#fff7df}
-html.light .guide{background:linear-gradient(180deg,#eaf2ff,var(--bg2))}
 .theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:14px 0}
-.theme-opt{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);
+.theme-opt{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);
   background:var(--panel2);color:var(--text);border-radius:12px;padding:12px;min-height:0}
-.theme-opt.on{border-color:var(--amber);box-shadow:0 0 0 2px rgba(224,170,62,.4)}
+.theme-opt.on{border-color:var(--amber);background:var(--bg2);box-shadow:0 0 0 3px var(--amber)}
 .theme-sw{width:38px;height:38px;border-radius:10px;flex:none;border:1px solid var(--line)}
 .theme-opt b{display:block;font-size:14.5px}
 .theme-opt .td{display:block;color:var(--muted);font-size:12px;line-height:1.4}
-.theme-check{margin-left:auto;color:var(--amber2);font-weight:800;flex:none}
+.theme-check{margin-left:auto;color:var(--amber2);font-weight:900;flex:none;font-size:18px}
 
 /* 股票卡片介面（排名／雙欄區間／目標區＋信心／報價框／到價提醒） */
 .card{border-color:var(--amber);border-width:1.5px;padding:16px}
@@ -6986,6 +7001,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270102l",date:"2027-01-02",title:"外觀主題差異更明顯",items:[
+  "逐一檢測7種主題，修復部分主題背景被深藍覆蓋、看不出變化的問題",
+  "墨綠、紫夜、純黑、暖陽等主題背景／卡片／按鈕色差拉大，點選即時預覽",
+  "選擇存在本機，重開自動套用"]},
  {v:"20270102k",date:"2027-01-02",title:"說明與圖卡顏色更清楚",items:[
   "提高說明頁與教學圖卡對比：背景、卡片與文字更亮，手機更好讀",
   "目標區與警示線色條改鮮明配色，標籤字加大加粗",
