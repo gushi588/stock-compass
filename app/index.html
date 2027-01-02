@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270103b">
+<meta name="app-version" content="20270103c">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -955,6 +955,7 @@ html.light .pc-badge.in{color:#c81e3a} html.light .pc-badge.stop{color:#9a3412}
       <input type="file" id="fileWatchCsv" accept=".csv,text/csv" class="hidden">
     </div>
     <div id="trialBar" class="note hidden" style="margin-bottom:14px"></div>
+    <div id="watchModeHint"></div>
     <div id="searchResult"></div>
     <div class="grid" id="stockGrid"></div>
     <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap" class="no-print">
@@ -4235,7 +4236,7 @@ function init(){
     b.onclick = function(){ switchTab(b.dataset.tab); };
   });
   document.querySelectorAll("[data-market]").forEach(function(b){
-    b.onclick = function(){ ui.market = b.dataset.market; renderAll(); };
+    b.onclick = function(){ ui.market = b.dataset.market; var _sb=document.getElementById("searchBox");if(_sb)_sb.value="";var _sr=document.getElementById("searchResult");if(_sr)_sr.innerHTML="";try{srKey="";srSeq++;}catch(e){} renderAll(); window.scrollTo({top:0}); };
   });
   ["styleFilter","statusFilter","sortSel"].forEach(function(id){
     var el = document.getElementById(id);
@@ -4522,7 +4523,7 @@ applyPref();
 function section(id,html){var el=document.getElementById(id);if(!el){el=document.createElement("section");el.id=id;el.className="hidden";
  document.getElementById("tab-watch").parentNode.insertBefore(el,document.getElementById("tab-watch"));}el.innerHTML=html;return el;}
 function stockRow(s,extra){var st=stockStatus(s);return "<div class='enh-row'><div class='grow'><b>"+esc(s.code)+" "+esc(s.name)+"</b> <span class='tag'>"+esc(s.market)+"</span> <span class='tag style'>"+esc(s.style||"")+"</span><div class='enh-small'>信心 "+(s.confidence||0)+"｜目標區 "+rangeText(s.buyLow,s.buyHigh)+"｜警示線 "+fmt(s.stopLoss)+"｜"+esc(st.label)+"</div></div>"+(extra||"")+"<button class='btn small' data-jump='"+esc(s.code)+"'>查看</button></div>";}
-function bindJump(root){root.querySelectorAll("[data-jump]").forEach(function(b){b.onclick=function(){var s=state.stocks.find(function(x){return x.code===b.dataset.jump});if(s)ui.market=s.market;document.getElementById("searchBox").value=b.dataset.jump;switchTab("watch");renderAll();};});}
+function bindJump(root){root.querySelectorAll("[data-jump]").forEach(function(b){b.onclick=function(){var s=state.stocks.find(function(x){return x.code===b.dataset.jump});if(s)ui.market=s.market;document.getElementById("searchBox").value=b.dataset.jump;switchTab("watch",{keepSearch:true});renderAll();};});}
 
 /* 搜尋下拉：清單內標的＋常見清單外代碼，點選直接跳卡片／新增 */
 function searchCandidates(q){
@@ -4583,7 +4584,7 @@ function attachSearchDrop(input){
   var stock=state.stocks.find(function(x){return String(x.code).toUpperCase()===it.code.toUpperCase();});
   if(stock)ui.market=stock.market;
   document.getElementById("searchBox").value=it.code;
-  hide();input.blur();switchTab("watch");renderAll();
+  hide();input.blur();switchTab("watch",{keepSearch:true});renderAll();
  }
  function show(){
   items=searchCandidates(input.value);
@@ -5768,7 +5769,7 @@ function idxBind(el){
  el.querySelectorAll("[data-idx]").forEach(function(cell){
   cell.onclick=function(){
    document.getElementById("searchBox").value=cell.dataset.idx;
-   switchTab("watch");renderAll();
+   switchTab("watch",{keepSearch:true});renderAll();
    setTimeout(function(){var r=document.getElementById("searchResult");
     if(r)r.scrollIntoView({behavior:"smooth"});},80);
   };});
@@ -5863,9 +5864,9 @@ function renderOverview(){var list=ovList();var counts={in:0,near:0,stop:0,high:
  tmBind(el); setTimeout(function(){heatEnsure(list,false);},0);
  el.querySelector("#ovGo").onclick=function(){var q=el.querySelector("#ovSearch").value.trim();if(!q)return;
   pref.recent=[q].concat(pref.recent.filter(function(x){return x!==q})).slice(0,5);savePref();
-  document.getElementById("searchBox").value=q;switchTab("watch");renderAll();};
+  document.getElementById("searchBox").value=q;switchTab("watch",{keepSearch:true});renderAll();};
  el.querySelector("#ovShare").onclick=function(){copyText(morningText(),this)};
- el.querySelectorAll("[data-recent]").forEach(function(b){b.onclick=function(){document.getElementById("searchBox").value=b.dataset.recent;switchTab("watch");renderAll();};});
+ el.querySelectorAll("[data-recent]").forEach(function(b){b.onclick=function(){document.getElementById("searchBox").value=b.dataset.recent;switchTab("watch",{keepSearch:true});renderAll();};});
 }
 var SCR_STYLES=[["穩健","#e0aa3e"],["成長動能","#4f8ff7"],["價值型","#22c55e"],["高股息","#ec4899"],["動能突破","#ef4444"],["籌碼法人","#a78bfa"],["低波動防禦","#2dd4bf"],["主題型","#f97316"]];
 var scr={sort:"batch",market:"all",latest:false,etf:false,own:false,styles:[],status:[],conf:0,q:""};
@@ -5950,7 +5951,7 @@ function renderScreener(){
  var scrGo=el.querySelector("#scrGoInstant");
  if(scrGo)scrGo.onclick=function(){
   document.getElementById("searchBox").value=scr.q.toUpperCase();
-  switchTab("watch");renderAll();
+  switchTab("watch",{keepSearch:true});renderAll();
   setTimeout(function(){var r=document.getElementById("searchResult");
    if(r)r.scrollIntoView({behavior:"smooth"});},80);
  };
@@ -7072,6 +7073,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270103c",date:"2027-01-03",title:"美股分頁顯示修復",items:[
+  "點台股／美股／總覽等分頁會自動關閉搜尋結果並捲回頂部，不再停留在上一檔搜尋畫面",
+  "美股分頁正確顯示美股清單；名單顯示模式只影響總覽時會清楚提示",
+  "提示旁可一鍵切回「每日＋自有」全部顯示"]},
  {v:"20270103b",date:"2027-01-03",title:"價格旁漲跌連動區間",items:[
   "搜尋結果價格旁同時顯示「今日」單日漲跌與「近X期間」漲跌，切換區間即時連動、紅漲綠跌",
   "卡片走勢圖上方同步顯示今日與所選期間漲跌，載入中也會標示目前區間",
@@ -7167,19 +7172,57 @@ function renderChangelogSettings(){
 var origSwitch=switchTab,origRender=renderAll;
 gohomeFix();function gohomeFix(){goHome=function(){hideSplash();switchTab("overview");window.scrollTo({top:0,behavior:"smooth"});};}
 var ALL=["overview","watch","journal","holdings","radar","settings","screener","groups","events","saturday","backtest","teach","help"];
-switchTab=function(tab){
- if(tab==="tw"||tab==="us"){ui.market=tab.toUpperCase();tab="watch";}
+/* 切換分頁先關搜尋結果：避免搜尋字串殘留讓清單跨市場顯示（如搜0056後點美股仍停在台股結果）。
+   只有程式刻意帶代碼跳轉（keepSearch）才保留搜尋結果。 */
+function clearSearchPanel(){
+ var sb=document.getElementById("searchBox");if(sb)sb.value="";
+ var ov=document.getElementById("ovSearch");if(ov)ov.value="";
+ var el=document.getElementById("searchResult");if(el)el.innerHTML="";
+ document.querySelectorAll(".search-drop").forEach(function(d){d.classList.add("hidden");});
+ try{if(typeof srTimer!=="undefined"&&srTimer)clearTimeout(srTimer);}catch(e){}
+ try{if(typeof srKey!=="undefined")srKey="";}catch(e){}
+ try{if(typeof srSeq!=="undefined")srSeq++;}catch(e){}
+}
+function renderWatchModeHint(){
+ var host=document.getElementById("watchModeHint");if(!host)return;
+ var modeOn=pref.listMode!=="all"||pref.listStyles.length||pref.hiddenList.length;
+ var sf=document.getElementById("styleFilter"),stf=document.getElementById("statusFilter");
+ var filterOn=!!((sf&&sf.value)||(stf&&stf.value));
+ if(!modeOn&&!filterOn){host.innerHTML="";return;}
+ var mkt=ui.market==="US"?"美股":"台股";
+ var n=state.stocks.filter(function(x){return x.market===ui.market;}).length;
+ var msg="";
+ if(modeOn)msg+="目前名單顯示模式為「"+esc(listModeName())+"」"+(pref.listStyles.length?"・"+esc(pref.listStyles.join("／")):"")+(pref.hiddenList.length?"・已隱藏 "+pref.hiddenList.length+" 檔":"")+"，這只影響<b>總覽</b>；本頁"+mkt+"清單顯示每日名單＋自有標的共 "+n+" 檔。若總覽看不到"+mkt+"，是上述模式篩掉的。";
+ if(filterOn)msg+=(msg?" ":"")+"目前風格／狀態篩選開啟中，清單可能變少或空白。";
+ host.innerHTML="<div class='note' style='margin-bottom:14px'>ℹ️ "+msg+
+  " <button class='btn small primary' id='watchModeReset' style='margin-left:6px'>一鍵切回每日＋自有（全部顯示）</button></div>";
+ var b=document.getElementById("watchModeReset");
+ if(b)b.onclick=function(){
+  pref.listMode="all";pref.listStyles=[];pref.hiddenList=[];savePref();
+  if(sf)sf.value="";if(stf)stf.value="";
+  clearSearchPanel();renderAll();
+  toast("已切回每日＋自有，"+mkt+"清單全部顯示");
+ };
+}
+switchTab=function(tab,opts){
+ var marketTab=(tab==="tw"||tab==="us");
+ if(marketTab){ui.market=tab.toUpperCase();tab="watch";}
  if(ALL.indexOf(tab)<0)tab="overview";
+ if(!(opts&&opts.keepSearch))clearSearchPanel();
  hideSplash();ui.tab=tab;
  document.querySelectorAll("#mainTabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab||(tab==="watch"&&b.dataset.tab===ui.market.toLowerCase()));});
  document.querySelectorAll("#bottomNav button").forEach(function(b){b.classList.toggle("on",b.dataset.nav===tab||(tab==="overview"&&b.dataset.nav==="home"));});
  ALL.forEach(function(t){var el=document.getElementById("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);});
+ if(tab==="watch"){
+  document.querySelectorAll("[data-market]").forEach(function(b){b.classList.toggle("on",b.dataset.market===ui.market);});
+  renderStocks();decorateCards();renderWatchModeHint();
+ }
  if(tab==="journal")renderJournal();if(tab==="holdings")renderHoldings();if(tab==="overview")renderOverview();if(tab==="screener")renderScreener();
  if(tab==="groups")renderGroups();if(tab==="events")renderEvents();if(tab==="saturday")renderSaturday();
  if(tab==="teach")renderTeach();if(tab==="backtest")renderBacktest();if(tab==="help")renderHelp();if(tab==="radar")renderRadar();
  if(tab==="watch"||tab==="screener")schedulePriceSync();
  window.scrollTo({top:0});};
-renderAll=function(){origRender();decorateCards();applyPref();schedulePriceSync();
+renderAll=function(){origRender();decorateCards();applyPref();schedulePriceSync();renderWatchModeHint();
  if(ui.tab==="overview")renderOverview();if(ui.tab==="screener")renderScreener();if(ui.tab==="groups")renderGroups();
  if(ui.tab==="events")renderEvents();if(ui.tab==="saturday")renderSaturday();if(ui.tab==="teach")renderTeach();if(ui.tab==="holdings")renderHoldings();if(ui.tab==="radar")renderRadar();};
 function build(){
