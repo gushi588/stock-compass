@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102b">
+<meta name="app-version" content="20270102c">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -1090,6 +1090,18 @@ var DISCLAIMER = "本軟體為個人觀察清單與紀錄整理工具，內容�
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function cleanConclusion(s){
+  /* 防呆：結論只顯示敘述，清除殘留 markdown 表格列/分隔列/符號 */
+  var lines = String(s==null?"":s).split(/\r?\n/), kept = [];
+  for(var i=0;i<lines.length;i++){
+    var t = lines[i].trim();
+    if(t.charAt(0)==="|" || /^[\s:\-|]+$/.test(t) || t.charAt(0)==="#") break;
+    if(t) kept.push(t);
+  }
+  var out = kept.join(" ").split("|")[0];
+  out = out.replace(/\*\*(.+?)\*\*/g,"$1").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1");
+  return out.replace(/\s+/g," ").trim().slice(0,400);
+}
 function maskSerial(v){ var t=String(v||"").trim(); return t ? "••••"+t.slice(-4) : "—"; }
 function num(v){ var n = parseFloat(v); return isFinite(n) ? n : null; }
 function fmt(n, dec){
@@ -3815,7 +3827,7 @@ function buildPrintArea(){
   var batchHtml=["TW","US"].map(function(m){
     var meta=_b[m]; if(!meta) return "";
     return "<h3>最新"+(m==="TW"?"台股":"美股")+"批次 "+esc(meta.date||"")+"（"+(m==="TW"?"台股":"美股")+"開盤前報告）</h3>"+
-      (meta.conclusion?"<p>"+esc(meta.conclusion)+"</p>":"");
+      (cleanConclusion(meta.conclusion)?"<p>"+esc(cleanConclusion(meta.conclusion))+"</p>":"");
   }).join("");
   document.getElementById("printArea").innerHTML =
     "<h2>台股美股觀察清單（單機版 v1.x）</h2><p>列印日期："+todayStr()+"・價格為最新收盤自動同步或手動覆寫，非即時行情</p>"+
@@ -3885,7 +3897,7 @@ function renderDailySyncNote(msg){
   var parts = [];
   if(b.TW) parts.push("台股 " + b.TW.date + "（" + b.TW.count + " 檔）");
   if(b.US) parts.push("美股 " + b.US.date + "（" + b.US.count + " 檔）");
-  var concl = [b.TW && b.TW.conclusion, b.US && b.US.conclusion].filter(Boolean);
+  var concl = [b.TW && cleanConclusion(b.TW.conclusion), b.US && cleanConclusion(b.US.conclusion)].filter(Boolean);
   el.innerHTML = (parts.length
       ? "📋 每日名單已同步：" + esc(parts.join("・")) + "。信心分數非回測勝率、非獲利保證。"
       : "📋 尚未同步每日名單（連網開啟即可自動同步；離線時保留本機資料）。") +
@@ -3930,7 +3942,7 @@ function applyDaily(data){
     var own = state.stocks;
     state.stocks = (batch.market==="TW" ? fresh.concat(own) : own.concat(fresh));
     state.dailySync.batches[batch.market] =
-      { date:batch.date, count:fresh.length, conclusion:String(batch.conclusion||"").slice(0,400),
+      { date:batch.date, count:fresh.length, conclusion:cleanConclusion(batch.conclusion),
         updatedAt:data.updatedAt||null };
     changed += fresh.length;
   });
@@ -5340,7 +5352,7 @@ function openHistoryPicker(selDate){
           var stocks = (b.stocks||[]).slice().sort(function(a,c){ return (a.rank||99)-(c.rank||99); });
           var shown = isFull() ? stocks : stocks.slice(0, TRIAL_LIMIT);
           html += "<h3 style='margin:14px 0 6px'>"+(market==="TW"?"台股":"美股")+"・"+esc(sel)+"（"+stocks.length+" 檔）</h3>"+
-            (b.conclusion?"<p class='sub'>"+esc(b.conclusion)+"</p>":"")+
+            (cleanConclusion(b.conclusion)?"<p class='sub'>"+esc(cleanConclusion(b.conclusion))+"</p>":"")+
             "<div class='enh-list'>"+shown.map(function(s){ return histStockRow(s, market, sel); }).join("")+"</div>"+
             (shown.length < stocks.length ? "<p class='sub'>🔒 試用版先看前 "+TRIAL_LIMIT+" 檔，輸入序號解鎖完整歷史名單。</p>" : "");
         });
@@ -5440,7 +5452,7 @@ function batchPanel(market){
   "<div class='batch-actions'><button class='btn' data-batch-view='"+market+"'>查看"+label+"</button>"+
   "<button class='btn' data-batch-pdf='1'>🖨 匯出 PDF</button></div></div>"+
   (date?"<div class='batch-report'>"+label+"開盤前報告 "+esc(date)+"</div>":"")+
-  (meta&&meta.conclusion?"<p class='batch-concl'>"+esc(meta.conclusion)+"</p>":"")+
+  (meta&&cleanConclusion(meta.conclusion)?"<p class='batch-concl'>"+esc(cleanConclusion(meta.conclusion))+"</p>":"")+
   body+
   "<p class='enh-small' style='margin-top:10px'>漲跌為最新收盤對前一交易日，價格每日收盤自動同步（非即時報價）；點任一檔查看卡片。內容僅供整理參考，非投資建議。</p></div>";
 }
