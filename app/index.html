@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102i">
+<meta name="app-version" content="20270102j">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -5337,9 +5337,16 @@ function histStockRow(s, market, date){
     (s.risk?"<div class='enh-small'>風險："+esc(s.risk)+"</div>":"")+
     "</div><button class='btn small' data-hist-add='"+esc(market)+"|"+esc(s.code)+"' "+(own?"disabled":"")+">"+(own?"已在自有":"＋ 加入自有")+"</button></div>";
 }
+function listDateKind(sel){
+  var now=new Date(), pad=function(n){return (n<10?"0":"")+n;};
+  var today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  if(sel>today) return "下一個交易日名單（提前公布）";
+  if(sel===today) return "今日名單";
+  return "歷史名單";
+}
 function openHistoryPicker(selDate){
-  openModal("<h2>📅 回溯日期（歷史每日名單）</h2>"+
-    "<p class='sub'>指定日期查看當日的台股／美股每日名單（唯讀，不會改動目前名單）。選好日期按「查看這天」（或選完日期也會自動顯示），結果會立刻出現在下方並自動捲到結果；休市日或尚未封存的日期會明確提示原因與最近的已有日期。內容僅供整理參考，非投資建議。</p>"+
+  openModal("<h2>📅 回溯日期（每日名單）</h2>"+
+    "<p class='sub'>指定日期查看台股／美股每日名單（唯讀，不會改動目前名單）；週末或連假提前公布的下一個交易日名單也會標示清楚。選好日期按「查看這天」（或選完日期也會自動顯示），結果會立刻出現在下方並自動捲到結果；休市日或尚未封存的日期會明確提示原因與最近的已有日期。內容僅供整理參考，非投資建議。</p>"+
     "<div id='histBody'><p class='sub'>⏳ 正在讀取歷史名單…</p></div>"+
     "<div class='actions'><button class='btn ghost' id='histClose'>關閉</button></div>");
   document.getElementById("histClose").onclick = closeModal;
@@ -5377,9 +5384,10 @@ function openHistoryPicker(selDate){
           var b = dayBatches.filter(function(x){ return x.market === market; })[0];
           return b ? (market==="TW"?"台股 ":"美股 ")+(b.stocks||[]).length+" 檔" : null;
         }).filter(Boolean).join("・");
-        toastMsg = "✅ 已顯示 "+sel+" 名單（"+counts+"）";
+        var kind=listDateKind(sel);
+        toastMsg = "✅ 已顯示 "+sel+" "+kind+"（"+counts+"）";
         status = "<div id='histStatus' style='border:1px solid var(--amber,#e0aa3e);background:rgba(224,170,62,.12);border-radius:12px;padding:12px 14px;margin:10px 0'>"+
-          "<b>✅ 已顯示 "+esc(sel)+" 的歷史名單</b>"+
+          "<b>✅ 已顯示 "+esc(sel)+" 的"+esc(kind)+"</b>"+
           "<div class='enh-small' style='margin-top:4px'>"+esc(counts)+"，就在下方；唯讀顯示，不會改動目前名單。</div></div>";
       }
       var html = "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px'>"+
@@ -5398,7 +5406,7 @@ function openHistoryPicker(selDate){
           html += "<h3 style='margin:14px 0 6px'>"+(market==="TW"?"台股":"美股")+"・"+esc(sel)+"（"+stocks.length+" 檔）</h3>"+
             (cleanConclusion(b.conclusion)?"<p class='sub'>"+esc(cleanConclusion(b.conclusion))+"</p>":"")+
             "<div class='enh-list'>"+shown.map(function(s){ return histStockRow(s, market, sel); }).join("")+"</div>"+
-            (shown.length < stocks.length ? "<p class='sub'>🔒 試用版先看前 "+TRIAL_LIMIT+" 檔，輸入序號解鎖完整歷史名單。</p>" : "");
+            (shown.length < stocks.length ? "<p class='sub'>🔒 試用版先看前 "+TRIAL_LIMIT+" 檔，輸入序號解鎖完整名單。</p>" : "");
         });
       }
       html += "</div>";
@@ -6976,6 +6984,9 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270102j",date:"2027-01-02",title:"名單日期標示更清楚",items:[
+  "回溯日期依日期自動標示：未來日期顯示「下一個交易日名單（提前公布）」",
+  "當日顯示「今日名單」、過去日期顯示「歷史名單」，不再誤解"]},
  {v:"20270102i",date:"2027-01-02",title:"走勢圖查價顯示優化",items:[
   "兩指對照改卡片式顯示：起訖日期與價格各一行，不再擠成一列被截斷",
   "區間漲跌金額與百分比醒目顯示，紅漲綠跌",
