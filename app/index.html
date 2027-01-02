@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102c">
+<meta name="app-version" content="20270102d">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -6674,9 +6674,61 @@ function renderFontSettings(){
  });
 }
 
+
+/* ---------------- 動能雷達 ---------------- */
+var radarData=null,radarPeriod="240",radarLoading=false;
+function renderRadar(){
+ var el=section("tab-radar","<div class='panel'><h2>動能雷達</h2><p class='sub'>載入中…</p></div>");
+ if(!radarData&&!radarLoading){radarLoading=true;
+  var urls=[];try{urls.push(new URL("radar-data.json",location.href).href);}catch(e){}
+  urls.push("https://gushi588.github.io/stock-compass/app/radar-data.json");
+  (function next(i){if(i>=urls.length){radarLoading=false;el.innerHTML="<div class='panel'><h2>動能雷達</h2><p class='sub'>資料暫時無法載入，請連網後重新整理。歷史模擬不代表未來，非投資建議。</p></div>";return;}
+   fetch(urls[i],{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(d){radarData=d;radarLoading=false;renderRadar();}).catch(function(){next(i+1);});})(0);
+  return;}
+ if(!radarData)return;
+ var full=isFull(),list=radarData.stocks||[],show=full?list:list.slice(0,2);
+ var periods=[["5","近1週"],["20","近1個月"],["60","近3個月"],["120","近半年"],["240","近1年"]];
+ var html="<div class='panel'><h2>動能雷達</h2>"+
+  "<div class='note' style='margin-bottom:12px'><b>歷史模擬不代表未來，非投資建議。</b>篩選：收盤&gt;20MA且20MA&gt;60MA、創20日新高且量≥20日均量1.8倍、20MA正乖離&lt;20%。模擬隔日開盤進場，-8%／+20%／持有20個交易日出場，扣來回成本0.585%。資料日期 "+esc(radarData.date||"")+"，每日收盤版、非即時；"+esc(radarData.source||"")+"</div>"+
+  "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px'>"+periods.map(function(x){
+   return "<button type='button' class='btn small"+(radarPeriod===x[0]?" primary":"")+"' data-radar-period='"+x[0]+"'>"+x[1]+"（"+x[0]+"日）</button>";}).join("")+"</div>"+
+  "<p class='sub'>目前符合條件 "+list.filter(function(x){return x.signalNow;}).length+" 檔（共掃描 "+list.length+" 檔台股前50大市值），其餘依信心分數排序供對照。"+(full?"":"試用版先看前2檔，正式版解鎖完整名單與所有週期。")+"</p>"+
+  "<div class='grid'>"+show.map(function(x){
+   var st=(x.periods||{})[radarPeriod]||{triggers:0};
+   var inList=state.stocks.some(function(y){return y.market==="TW"&&y.code===x.code;});
+   return "<div class='card'><div style='display:flex;justify-content:space-between;gap:8px'><b>"+esc(x.code)+" "+esc(x.name)+"</b><span class='badge"+(x.signalNow?"":" trial")+"'>"+(x.signalNow?"目前符合":"未符合")+"</span></div>"+
+   "<p class='sub'>收盤 "+x.close+"（"+esc(x.date||"")+"）・信心分數 "+x.confidence+"<br>"+
+   "歷史模擬（近"+radarPeriod+"日）：觸發 "+st.triggers+" 次"+
+   (st.avgReturnPct==null?"，尚無完整模擬結果":"，平均報酬 "+st.avgReturnPct+"%，正報酬比例 "+st.positivePct+"%")+
+   (st.triggers<5?"<br><span class='badge trial'>樣本數較少，建議對照近1年數據</span>":"")+
+   (x.lastSignalDate?"<br>最近觸發："+esc(x.lastSignalDate):"")+"</p>"+
+   "<button type='button' class='btn small primary' data-radar-add='"+esc(x.code)+"' "+(inList?"disabled":"")+">"+(inList?"已在觀察清單":"＋ 加入觀察清單")+"</button></div>";
+  }).join("")+"</div>"+
+  (!full&&list.length>2?"<div class='note' style='margin-top:12px'>🔒 其餘 "+(list.length-2)+" 檔與完整週期為正式版功能，推廣價 NT$990 買斷解鎖。</div>":"")+
+  "</div>";
+ el.innerHTML=html;
+ el.querySelectorAll("[data-radar-period]").forEach(function(b){b.onclick=function(){
+  if(!isFull()&&b.dataset.radarPeriod!=="240"){toast("完整回測週期為正式版功能");return;}
+  radarPeriod=b.dataset.radarPeriod;renderRadar();};});
+ el.querySelectorAll("[data-radar-add]").forEach(function(b){b.onclick=function(){
+  var x=list.find(function(y){return y.code===b.dataset.radarAdd;});if(!x)return;
+  if(state.stocks.some(function(y){return y.market==="TW"&&y.code===x.code;})){toast("已在觀察清單");return;}
+  if(isTrial()&&ownStockCount()>=TRIAL_OWN_LIMIT){toast("試用自有標的已達上限 "+TRIAL_OWN_LIMIT+" 檔");return;}
+  if(!isFull()&&!isTrial()){requireFull("加入觀察清單");return;}
+  var c=Number(x.close);
+  state.stocks.push({id:uid(),market:"TW",code:x.code,name:x.name,style:"成長動能",
+   refPrice:c,currentPrice:c,autoPrice:true,priceDate:x.date||null,
+   watchLow:Math.round(c*0.98*100)/100,watchHigh:Math.round(c*1.03*100)/100,
+   buyLow:Math.round(c*0.98*100)/100,buyHigh:Math.round(c*1.03*100)/100,
+   stopLoss:Math.round(c*0.92*100)/100,confidence:x.confidence||0,
+   trigger:"動能雷達整理：回檔至設定目標區再評估",reason:"動能雷達篩選整理",risk:"歷史模擬不代表未來，請自行查證"});
+  save();renderAll();toast("已加入觀察清單 "+x.code+"，目標區與警示線已帶入");};});
+}
+
 var origSwitch=switchTab,origRender=renderAll;
 gohomeFix();function gohomeFix(){goHome=function(){hideSplash();switchTab("overview");window.scrollTo({top:0,behavior:"smooth"});};}
-var ALL=["overview","watch","journal","holdings","settings","screener","groups","events","saturday","backtest","teach","help"];
+var ALL=["overview","watch","journal","holdings","radar","settings","screener","groups","events","saturday","backtest","teach","help"];
 switchTab=function(tab){
  if(tab==="tw"||tab==="us"){ui.market=tab.toUpperCase();tab="watch";}
  if(ALL.indexOf(tab)<0)tab="overview";
@@ -6686,15 +6738,15 @@ switchTab=function(tab){
  ALL.forEach(function(t){var el=document.getElementById("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);});
  if(tab==="journal")renderJournal();if(tab==="holdings")renderHoldings();if(tab==="overview")renderOverview();if(tab==="screener")renderScreener();
  if(tab==="groups")renderGroups();if(tab==="events")renderEvents();if(tab==="saturday")renderSaturday();
- if(tab==="teach")renderTeach();if(tab==="backtest")renderBacktest();if(tab==="help")renderHelp();
+ if(tab==="teach")renderTeach();if(tab==="backtest")renderBacktest();if(tab==="help")renderHelp();if(tab==="radar")renderRadar();
  if(tab==="watch"||tab==="screener")schedulePriceSync();
  window.scrollTo({top:0});};
 renderAll=function(){origRender();decorateCards();applyPref();schedulePriceSync();
  if(ui.tab==="overview")renderOverview();if(ui.tab==="screener")renderScreener();if(ui.tab==="groups")renderGroups();
- if(ui.tab==="events")renderEvents();if(ui.tab==="saturday")renderSaturday();if(ui.tab==="teach")renderTeach();if(ui.tab==="holdings")renderHoldings();};
+ if(ui.tab==="events")renderEvents();if(ui.tab==="saturday")renderSaturday();if(ui.tab==="teach")renderTeach();if(ui.tab==="holdings")renderHoldings();if(ui.tab==="radar")renderRadar();};
 function build(){
  var nav=document.getElementById("mainTabs");
- nav.innerHTML=[["overview","總覽"],["tw","台股"],["us","美股"],["screener","篩選器"],["groups","自選分組"],["journal","交易日誌"],["holdings","持股總覽"],["events","事件行事曆"],["saturday","週六統籌"],["backtest","回測"],["teach","教學圖卡"],["settings","授權管理"],["help","說明"]]
+ nav.innerHTML=[["overview","總覽"],["tw","台股"],["us","美股"],["screener","篩選器"],["groups","自選分組"],["journal","交易日誌"],["holdings","持股總覽"],["radar","動能雷達"],["events","事件行事曆"],["saturday","週六統籌"],["backtest","回測"],["teach","教學圖卡"],["settings","授權管理"],["help","說明"]]
   .map(function(x){return "<button data-tab='"+x[0]+"'>"+x[1]+"</button>"}).join("");
  nav.querySelectorAll("button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)};});
  var actions=document.querySelector(".top-actions");
@@ -6704,7 +6756,7 @@ function build(){
  document.getElementById("btnTheme").onclick=openThemePicker;
  document.getElementById("btnMask").onclick=function(){pref.mask=!pref.mask;savePref();applyPref();};
  var sub=document.querySelector(".brand p");if(sub)sub.textContent="正式版 v1.x・總覽／篩選／分組／統籌・每日名單同步・現價自動同步最新收盤";
- renderFontSettings();renderQuoteSettings();renderOverview();renderHoldings();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
+ renderFontSettings();renderQuoteSettings();renderOverview();renderHoldings();renderRadar();renderScreener();renderGroups();renderEvents();renderSaturday();renderBacktest();renderTeach();renderHelp();
  applyPref();decorateCards();
  if(isFull()||isTrial()){var _rt="";try{_rt=new URLSearchParams(location.search).get("tab")||""}catch(e){}switchTab(ALL.indexOf(_rt)>=0?_rt:"overview");if(_rt){try{history.replaceState(null,"",location.pathname)}catch(e){}}}
  if(pref.quoteMode==="intraday"&&(isFull()||isTrial()))setTimeout(function(){quoteSyncIntraday(false);},800);
