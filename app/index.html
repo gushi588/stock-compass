@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102o">
+<meta name="app-version" content="20270103a">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -2484,7 +2484,7 @@ function srShareText(d){
 function cvTokens(text){
  var out=[],buf="";
  String(text).split("").forEach(function(ch){
-  if(/[A-Za-z0-9&.'\/+\-]/.test(ch)){buf+=ch;}
+  if(/[A-Za-z0-9&.'\/+\-,%]/.test(ch)){buf+=ch;}
   else{if(buf){out.push(buf);buf="";}out.push(ch);}
  });
  if(buf)out.push(buf);
@@ -2522,6 +2522,25 @@ function cvEllipsis(ctx,text,maxW){
  var t=text;
  while(t.length>1&&ctx.measureText(t+"…").width>maxW)t=t.slice(0,-1);
  return t+"…";
+}
+
+/* 底部品牌區：指南針圖示＋標語＋試用 QR＋網址（搜尋分享圖與教學圖卡共用） */
+function drawBrandFooter(g,W,H,pad,disc){
+ var qrSize=196,qrX=W-pad-qrSize,qrY=H-84-qrSize;
+ g.fillStyle="#ffffff";g.fillRect(qrX-14,qrY-14,qrSize+28,qrSize+28);
+ var QR_M="111111100110001001000011101111111100000100100011011011000001000001101110101000001011100111001011101101110100101000011010000101011101101110101100110000101001001011101100000101001000010011010001000001111111101010101010101010101111111000000000010000001100101100000000010010101111101111011101110110100010100011100100010100011010001110001111111100101011000111000001010010000010011111011001101011000010000011101100011010110111101011010010001011111011011100111010101000100101101010110001100111111000110001111011110011110100110111001000001000110100000010110101101010010111100010001001001000011010001110111001100010001111101011101101010101010010101110101100100011100001111001100100001100000110111011000110100010001100000100111010101010000111110010110010101111110110110001011011100011100000110011010010111110101111111101111100111111000000000001010110101100001100010110111111100010011010101010101011000100000100001011001111100100010001101110101101000111011100111111011101110100100011011000101101110110101110100011100101001000011110100100000101111000010111111111000000111111100000000010001111101001001",cell=qrSize/33;
+ g.fillStyle="#0f1e4d";
+ for(var qi=0;qi<1089;qi++){if(QR_M.charAt(qi)==="1")g.fillRect(qrX+(qi%33)*cell,qrY+Math.floor(qi/33)*cell,cell+0.5,cell+0.5);}
+ var cx=pad+42,cy=H-196;
+ g.strokeStyle="#e0aa3e";g.lineWidth=5;g.beginPath();g.arc(cx,cy,40,0,Math.PI*2);g.stroke();
+ g.fillStyle="#e0aa3e";g.beginPath();g.moveTo(cx,cy-30);g.lineTo(cx+11,cy+8);g.lineTo(cx-11,cy+8);g.closePath();g.fill();
+ g.fillStyle="#dbe4f5";g.beginPath();g.moveTo(cx,cy+30);g.lineTo(cx+11,cy-8);g.lineTo(cx-11,cy-8);g.closePath();g.fill();
+ g.fillStyle="#ffffff";g.font="800 40px sans-serif";g.fillText("買斷一次，每天有方向",pad+102,H-214);
+ g.fillStyle="#f5e7c6";g.font="700 32px sans-serif";g.fillText("掃碼免費試用 3 天",pad+102,H-164);
+ g.fillStyle="#93a5c4";g.font="400 27px sans-serif";
+ var discLines=cvWrap(g,disc,qrX-pad-24);
+ discLines.forEach(function(l,j){g.fillText(l,pad,H-96-(discLines.length-1-j)*36);});
+ g.fillStyle="#e0aa3e";g.font="700 27px sans-serif";g.fillText("gushi588.github.io/stock-compass/app",pad,H-84);
 }
 function srSharePng(d){
  var cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
@@ -2572,8 +2591,8 @@ function srSharePng(d){
   else x.fillRect(pad,y,barW*conf/100,barH);}
  y+=78;
  /* 訊號：依實際寬度換行＋懸掛縮排；空間不足時縮小字級／減少條數，不壓到頁尾 */
- var sigs=d.m.signals.slice(0,4),sigSize=42,sigLines=[];
- var footerTop=1160;
+ var sigs=d.m.signals.slice(0,4),sigSize=44,sigLines=[];
+ var footerTop=1350-330;
  while(sigSize>=30){
   x.font="400 "+sigSize+"px sans-serif";
   sigLines=sigs.map(function(t){return cvWrap(x,t,maxW-52);});
@@ -2590,9 +2609,21 @@ function srSharePng(d){
    if(y>footerTop)return;
    x.fillText((j===0?"・":"　")+l,pad,y);y+=sigSize+16;});
   y+=14;});
- x.font="400 36px sans-serif";x.fillStyle="#93a4c4";
- x.fillText("內容僅供參考，非投資建議",pad,1210);
- x.fillText("gushi588.github.io/stock-compass/app",pad,1270);
+ /* 剩餘空間補近60日迷你走勢，版面填滿不留大片空白 */
+ var spark=(d.rows||[]).slice(-60).map(function(r){return r.close;}).filter(function(v){return v>0;});
+ if(spark.length>1&&footerTop-y>130){
+  var sy=y+16,sh=footerTop-36-sy;
+  x.fillStyle="#93a4c4";x.font="700 30px sans-serif";x.fillText("近 60 日走勢",pad,sy+30);
+  var lo=Math.min.apply(null,spark),hi=Math.max.apply(null,spark),rg=(hi-lo)||1;
+  x.strokeStyle=d.m.chg>=0?"#ff8f94":"#5fd39a";x.lineWidth=4;x.lineJoin="round";x.beginPath();
+  spark.forEach(function(v,i){
+   var px=pad+i/(spark.length-1)*maxW,py=sy+52+(hi-v)/rg*(sh-64);
+   if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});
+  x.stroke();
+ }
+ x.strokeStyle="rgba(224,170,62,.45)";x.lineWidth=2;
+ x.beginPath();x.moveTo(pad,1350-308);x.lineTo(1080-pad,1350-308);x.stroke();
+ drawBrandFooter(x,1080,1350,pad,"內容僅供參考，非投資建議");
  cv.toBlob(function(blob){
   if(!blob){copyText(srShareText(d));return;}
   var file=new File([blob],d.code+"-search-card.png",{type:"image/png"});
@@ -6063,22 +6094,7 @@ function teachPng(x){
  pLines.forEach(function(lines){lines.forEach(function(l,j){
   if(y>H-360)return;
   g.fillText((j===0?"• ":"  ")+l,pad,y);y+=pSize+17;});y+=22;});
- /* 底部品牌區：指南針圖示＋試用 QR（內嵌矩陣，原生 Canvas 繪製，無外部套件） */
- var qrSize=196,qrX=W-pad-qrSize,qrY=H-84-qrSize;
- g.fillStyle="#ffffff";g.fillRect(qrX-14,qrY-14,qrSize+28,qrSize+28);
- var QR_M="111111100110001001000011101111111100000100100011011011000001000001101110101000001011100111001011101101110100101000011010000101011101101110101100110000101001001011101100000101001000010011010001000001111111101010101010101010101111111000000000010000001100101100000000010010101111101111011101110110100010100011100100010100011010001110001111111100101011000111000001010010000010011111011001101011000010000011101100011010110111101011010010001011111011011100111010101000100101101010110001100111111000110001111011110011110100110111001000001000110100000010110101101010010111100010001001001000011010001110111001100010001111101011101101010101010010101110101100100011100001111001100100001100000110111011000110100010001100000100111010101010000111110010110010101111110110110001011011100011100000110011010010111110101111111101111100111111000000000001010110101100001100010110111111100010011010101010101011000100000100001011001111100100010001101110101101000111011100111111011101110100100011011000101101110110101110100011100101001000011110100100000101111000010111111111000000111111100000000010001111101001001",cell=qrSize/33;
- g.fillStyle="#0f1e4d";
- for(var qi=0;qi<1089;qi++){if(QR_M.charAt(qi)==="1")g.fillRect(qrX+(qi%33)*cell,qrY+Math.floor(qi/33)*cell,cell+0.5,cell+0.5);}
- /* 指南針圖示 */
- var cx=pad+42,cy=H-196;
- g.strokeStyle="#e0aa3e";g.lineWidth=5;g.beginPath();g.arc(cx,cy,40,0,Math.PI*2);g.stroke();
- g.fillStyle="#e0aa3e";g.beginPath();g.moveTo(cx,cy-30);g.lineTo(cx+11,cy+8);g.lineTo(cx-11,cy+8);g.closePath();g.fill();
- g.fillStyle="#dbe4f5";g.beginPath();g.moveTo(cx,cy+30);g.lineTo(cx+11,cy-8);g.lineTo(cx-11,cy-8);g.closePath();g.fill();
- g.fillStyle="#ffffff";g.font="800 40px sans-serif";g.fillText("買斷一次，每天有方向",pad+102,H-214);
- g.fillStyle="#f5e7c6";g.font="700 32px sans-serif";g.fillText("掃碼免費試用 3 天",pad+102,H-164);
- g.fillStyle="#93a5c4";g.font="400 27px sans-serif";
- var discLines=teachWrap(g,TEACH_DISC,qrX-pad-24);discLines.forEach(function(l,j){g.fillText(l,pad,H-96-(discLines.length-1-j)*36);});
- g.fillStyle="#e0aa3e";g.font="700 27px sans-serif";g.fillText("gushi588.github.io/stock-compass/app",pad,H-84);
+ drawBrandFooter(g,W,H,pad,TEACH_DISC);
  var name="教學圖卡"+(x.i+1)+"-"+x.title.split("：")[0]+".png";
  c.toBlob(function(blob){if(!blob){toast("PNG 產生失敗，請改用複製文字");return;}
   var file=null;try{file=new File([blob],name,{type:"image/png"});}catch(e){}
@@ -7027,6 +7043,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270103a",date:"2027-01-03",title:"搜尋分享圖片更完整",items:[
+  "搜尋分享圖下方補指南針品牌、標語「買斷一次，每天有方向」與試用QR Code，朋友掃碼免費試用3天",
+  "分享圖文字換行不再拆開數字（如5,165不會斷在逗號）",
+  "版面填滿不再大片空白，教學圖卡與搜尋分享圖品牌區一致"]},
  {v:"20270102o",date:"2027-01-02",title:"走勢圖區間選中更清楚",items:[
   "搜尋圖與卡片圖區間按鈕一列左右滑動小按鈕，不再大顆多列佔版面",
   "選中區間金色底深字加粗高亮，未選灰底，一眼看出目前區間",
