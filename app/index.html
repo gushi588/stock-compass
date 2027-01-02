@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102h">
+<meta name="app-version" content="20270102i">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -485,7 +485,12 @@ html[data-font] input,html[data-font] select,html[data-font] textarea{font-size:
 .chart-scrub{position:relative;touch-action:pan-y}
 .scrub-line{position:absolute;top:0;bottom:34px;width:2px;background:#4f8ff7;pointer-events:none;display:none}
 .scrub-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#4f8ff7;border:3px solid #fff;transform:translate(-50%,-50%);pointer-events:none;display:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.scrub-label{position:absolute;top:-4px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--amber);color:var(--text);border-radius:10px;padding:4px 10px;font-weight:900;font-size:14px;white-space:nowrap;pointer-events:none;display:none;z-index:3}
+.scrub-label{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:min(94%,360px);box-sizing:border-box;"
+"background:var(--panel);border:1px solid var(--amber);color:var(--text);border-radius:12px;padding:7px 12px;"
+"font-weight:800;font-size:14px;line-height:1.45;pointer-events:none;display:none;z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.35)}"
+".scrub-label .sl-row{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}"
+".scrub-label .sl-row b{font-variant-numeric:tabular-nums}"
+".scrub-label .sl-sum{text-align:center;font-size:16px;font-weight:900;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-variant-numeric:tabular-nums}
 .chart-ranges{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chart-ranges::-webkit-scrollbar{display:none}
 .chart-ranges button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}
 .chart-ranges button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
@@ -2375,16 +2380,18 @@ function srBindScrub(){
    dots[k].style.display="block";dots[k].style.left=p.px+"px";dots[k].style.top=p.py+"px";
   });
   for(var k=pts.length;k<2;k++){lines[k].style.display="none";dots[k].style.display="none";}
-  var r=box.getBoundingClientRect(),txt;
+  function slRow(tag,row){
+   return "<div class='sl-row'><span>"+tag+" "+esc(row.date)+"</span><b>"+esc(info.cur)+srF(row.close)+"</b></div>";
+  }
   if(pts.length===2){
+   var diff=pts[1].row.close-pts[0].row.close;
    var chg=pts[0].row.close?(pts[1].row.close/pts[0].row.close-1)*100:0;
-   txt=pts[0].row.date+" "+info.cur+srF(pts[0].row.close)+" → "+
-       pts[1].row.date+" "+info.cur+srF(pts[1].row.close)+"（"+
-       (chg>0?"+":"")+chg.toFixed(2)+"%）";
-  }else txt=pts[0].row.date+"　"+info.cur+srF(pts[0].row.close);
-  label.textContent=txt;label.style.display="block";
-  var mid=pts.reduce(function(a,p){return a+p.px;},0)/pts.length;
-  label.style.left=Math.max(90,Math.min(r.width-90,mid))+"px";
+   var sign=diff>0?"+":diff<0?"−":"";
+   label.innerHTML=slRow("起",pts[0].row)+slRow("訖",pts[1].row)+
+    "<div class='sl-sum "+srCls(chg)+"'>區間 "+sign+esc(info.cur)+srF(Math.abs(diff))+
+    "（"+(chg>0?"+":chg<0?"−":"")+Math.abs(chg).toFixed(2)+"%）</div>";
+  }else label.innerHTML=slRow("",pts[0].row);
+  label.style.display="block";
  }
  box.addEventListener("pointerdown",function(e){
   pointers[e.pointerId]=e.clientX;
@@ -6969,6 +6976,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270102i",date:"2027-01-02",title:"走勢圖查價顯示優化",items:[
+  "兩指對照改卡片式顯示：起訖日期與價格各一行，不再擠成一列被截斷",
+  "區間漲跌金額與百分比醒目顯示，紅漲綠跌",
+  "單指查價標籤同步改為置中卡片，手機不溢出"]},
  {v:"20270102h",date:"2027-01-02",title:"技術訊號與回測策略擴充",items:[
   "搜尋新增近20日波動度指標",
   "技術訊號新增KD、MACD柱狀圖、均線交叉事件與K線型態（中性對照，非買賣指令）",
