@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270102l">
+<meta name="app-version" content="20270102m">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -520,11 +520,17 @@ html.light .search-drop{background:#fff;box-shadow:0 18px 44px rgba(20,33,61,.18
 .sr-price{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:8px}
 .sr-chg{font-size:17px;font-weight:800}
 .sr-sec{margin-top:18px}.sr-sec h3{margin:0 0 10px;font-size:18px}
-.sr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.sr-dim{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media(max-width:560px){.sr-dim{grid-template-columns:repeat(2,1fr)}}
-.sr-box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
-.sr-box .k{color:var(--muted);font-size:13px}.sr-box .v{font-size:20px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.sr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.sr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.sr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sr-dim{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sr-box{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0;box-sizing:border-box}
+.sr-box .k{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.sr-box .v{color:var(--text);font-size:18px;font-weight:900;margin-top:3px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sr-dim .sr-box{padding:10px 6px;text-align:center}
+.sr-dim .sr-box .v{font-size:19px}
+.sr-dim .sr-box .v small{font-size:12px;color:var(--muted);font-weight:800}
+@media(max-width:560px){.sr-card{padding:14px}.sr-grid{gap:8px}.sr-box{padding:10px}.sr-box .v{font-size:17px}.sr-dim{gap:6px}.sr-dim .sr-box{padding:9px 3px}.sr-dim .sr-box .k{font-size:12px}.sr-dim .sr-box .v{font-size:17px}}
 .sr-card svg{width:100%;height:auto;display:block}
 .sr-table{width:100%;min-width:520px;border-collapse:collapse;font-size:14.5px}
 .sr-table th,.sr-table td{padding:9px 8px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
@@ -2807,7 +2813,7 @@ function srLoad(pre){
    indicators=[yieldBox,perBox,pbrBox,
     ["RSI(14)",m.rsi!=null?m.rsi.toFixed(0):"資料不足"],
     ["量能比（vs 20日均量）",m.volRatio!=null?m.volRatio.toFixed(2)+" 倍":"資料不足"],
-    ["近20日漲跌",m.ret20!=null?srPct(m.ret20):"資料不足"],["近20日波動度（年化）",m.vol20!=null?m.vol20.toFixed(1)+"%":"資料不足"],["近20日波動度（年化）",m.vol20!=null?m.vol20.toFixed(1)+"%":"資料不足"]];
+    ["近20日漲跌",m.ret20!=null?srPct(m.ret20):"資料不足"],["近20日波動度（年化）",m.vol20!=null?m.vol20.toFixed(1)+"%":"資料不足"]];
    if(effPer){valuation=effPer<12?85:effPer<18?75:effPer<25?65:effPer<35?55:45;
     if(effYield>=4)valuation+=8;else if(effYield>=2.5)valuation+=4;
     if(effPbr>8)valuation-=8;valuation=Math.max(5,Math.min(95,valuation));}
@@ -7001,6 +7007,10 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270102m",date:"2027-01-02",title:"指標排版更整齊",items:[
+  "最新交易日、關鍵指標與法人籌碼改手機2欄格子，標籤小字、數值粗體，不再單欄直列留大片空白",
+  "四維評級4格並排，桌機指標自動3至4欄",
+  "刪除重複的近20日波動度，各主題格子對比更清楚"]},
  {v:"20270102l",date:"2027-01-02",title:"外觀主題差異更明顯",items:[
   "逐一檢測7種主題，修復部分主題背景被深藍覆蓋、看不出變化的問題",
   "墨綠、紫夜、純黑、暖陽等主題背景／卡片／按鈕色差拉大，點選即時預覽",
