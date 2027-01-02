@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="20270103c">
+<meta name="app-version" content="20270103d">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src 'self' https://gushi588.github.io https://gushi588.goatcounter.com data: blob:; connect-src 'self' https://gushi588.github.io https://api.gumroad.com https://gumroad.com https://api.finmindtrade.com https://smarterdividends.com https://gushi588.goatcounter.com; manifest-src 'self' https://gushi588.github.io; font-src 'self' data:; media-src 'self' blob: data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -6313,13 +6313,26 @@ function renderBacktest(){
  var c=Object.assign({symbol:"",capital:100000,strategy:"ma",fast:5,slow:20,cost:0.2,monthly:10000,every:20,data:""},btState.cfg||{});
  var el=section("tab-backtest",
  "<div class='panel'><h2>回測</h2><p class='sub'>① 輸入代碼 ② 選策略 ③ 按「自動抓歷史收盤並回測」，軟體自動抓近 2 年每日收盤在本機模擬。正式版也可貼上或匯入自己的 CSV；試用可先用示範資料體驗。回測不是未來保證，也不等同技術信心分數。</p>"+
+ "<div style='background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;line-height:1.85'>"+
+ "<b>💡 先用白話看懂，不用先懂術語</b><br>"+
+ "<b>短均線</b>＝最近幾天的平均價，反應快，看「最近這幾天大家買的平均成本」。<br>"+
+ "<b>長均線</b>＝較長一段時間的平均價，反應慢，看「大方向趨勢往哪走」。<br>"+
+ "短均線<b>由下往上穿過</b>長均線＝近期轉強訊號（回測會模擬進場）；短均線<b>由上往下跌破</b>長均線＝近期轉弱訊號（回測會模擬出場）。訊號只是過去的整理對照，不是保證會漲跌。<br>"+
+ "<span class='enh-small'>其他策略一句話：<b>定期定額</b>＝固定時間投入固定金額，不猜高低點；<b>RSI超賣回升</b>＝跌深後力道回升才進場、過熱出場；<b>突破近20日高點</b>＝價格創近一個月新高進場、跌破20日均線出場；<b>定期定額＋跌深加碼</b>＝平常定期投入、跌深時多買一倍。</span></div>"+
  "<div class='toolbar'><input type='text' id='btSymbol' placeholder='輸入代碼（例：0050、AAPL）' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false' value='"+esc(c.symbol)+"' style='max-width:220px'>"+
  "<select id='btStrategy' style='width:auto'><option value='ma'"+(c.strategy==="ma"?" selected":"")+">均線交叉</option><option value='dca'"+(c.strategy==="dca"?" selected":"")+">定期定額</option><option value='rsi'"+(c.strategy==="rsi"?" selected":"")+">RSI超賣回升</option><option value='breakout'"+(c.strategy==="breakout"?" selected":"")+">突破近20日高點</option><option value='dcadip'"+(c.strategy==="dcadip"?" selected":"")+">定期定額＋跌深加碼</option></select>"+
  "<label class='enh-small'>初始資金 <input type='number' id='btCapital' value='"+c.capital+"' min='1000' style='width:120px'></label>"+
  "<label class='enh-small'>單邊成本% <input type='number' id='btCost' value='"+c.cost+"' min='0' step='0.01' style='width:80px'></label></div>"+
- "<div class='toolbar' id='btMaRow'><label class='enh-small'>短均線 <input type='number' id='btFast' value='"+c.fast+"' min='2' style='width:70px'></label>"+
- "<label class='enh-small'>長均線 <input type='number' id='btSlow' value='"+c.slow+"' min='3' style='width:70px'></label>"+
+ "<p class='sub' id='btStrategyPlain' style='margin:8px 0 0'></p>"+
+ "<div class='toolbar' id='btMaRow'><label class='enh-small'>短均線（天） <input type='number' id='btFast' value='"+c.fast+"' min='2' style='width:70px'></label>"+
+ "<label class='enh-small'>長均線（天） <input type='number' id='btSlow' value='"+c.slow+"' min='3' style='width:70px'></label>"+
  "<span class='enh-small'>訊號收盤確認、下一根收盤執行；全倉進出。</span></div>"+
+ "<div id='btPresetRow' style='margin:4px 0 10px'><div class='enh-small' style='margin-bottom:6px'><b>常用組合一鍵套用</b>（點了自動填好上面兩個數字）：</div>"+
+ "<div style='display:flex;gap:8px;flex-wrap:wrap'>"+
+ "<button type='button' class='btn small' data-bt-preset='5,20'>5／20 短線</button>"+
+ "<button type='button' class='btn small' data-bt-preset='10,30'>10／30 波段</button>"+
+ "<button type='button' class='btn small' data-bt-preset='20,60'>20／60 中長線</button></div>"+
+ "<div class='enh-small' style='margin-top:6px;line-height:1.7'><b>5／20 短線</b>：反應最快、進出最頻繁，適合看短線變化，但盤整時容易反覆進出被成本吃掉。<b>10／30 波段</b>：速度中等，看一波行情的進出，雜訊比短線少。<b>20／60 中長線</b>：反應最慢、進出最少，看大趨勢，適合不想常盯盤的人，但轉折時出場較晚。不確定就先用 10／30 比較，再換其他組合對照最大回撤。</div></div>"+
  "<div class='toolbar' id='btDcaRow'><label class='enh-small'>每期投入 <input type='number' id='btMonthly' value='"+c.monthly+"' min='100' style='width:110px'></label>"+
  "<label class='enh-small'>每幾根投入 <input type='number' id='btEvery' value='"+c.every+"' min='1' style='width:80px'></label>"+
  "<span class='enh-small'>約 20 根≈每月一次（日資料）。</span></div>"+
@@ -6331,10 +6344,30 @@ function renderBacktest(){
  "<button class='btn ghost' id='btClear'>清除資料</button></div>"+
  "<div id='btOut' style='margin-top:14px'>"+(btState.resultHtml||"<div class='empty'>尚無回測結果。先載入示範資料，或貼上自己的歷史收盤價。</div>")+"</div>"+
  "<p class='sub' style='margin-top:12px'>⚠️ 回測限制：未計股息、稅負與流動性；成本僅以單邊百分比估算；過去績效不代表未來，參數調到最好看通常是過度配適。請同時看最大回撤與買入持有比較，不要只看報酬率。內容僅供參考，非投資建議。</p></div>");
+ var BT_PLAIN={ma:"目前策略白話：看短均線與長均線誰在上面——短線穿上長線視為近期轉強、穿下視為轉弱，模擬全倉進出。",
+  dca:"目前策略白話：固定時間投入固定金額，不猜高低點，漲時買少、跌時買多，攤平成本。",
+  rsi:"目前策略白話：RSI 是看短期漲跌力道的指標；跌深（低於30）後回升才進場，過熱（達70）出場。",
+  breakout:"目前策略白話：價格收盤創近20日新高視為轉強進場，跌破20日均線視為轉弱出場。",
+  dcadip:"目前策略白話：平常定期定額，價格較近20日高點回落10%以上時多投入一倍，跌深買更多。"};
+ function btPresetMark(){var f=+el.querySelector("#btFast").value,sl=+el.querySelector("#btSlow").value;
+  el.querySelectorAll("[data-bt-preset]").forEach(function(b){
+   var on=b.dataset.btPreset===(f+","+sl);
+   b.style.background=on?"linear-gradient(135deg,#f3c96b,#d99a26)":"";
+   b.style.color=on?"#231a05":"";b.style.fontWeight=on?"800":"";
+   b.setAttribute("aria-pressed",on?"true":"false");});}
  function syncRows(){var v=el.querySelector("#btStrategy").value;
   el.querySelector("#btMaRow").style.display=v==="ma"?"":"none";
-  el.querySelector("#btDcaRow").style.display=(v==="dca"||v==="dcadip")?"":"none";}
+  el.querySelector("#btPresetRow").style.display=v==="ma"?"":"none";
+  el.querySelector("#btDcaRow").style.display=(v==="dca"||v==="dcadip")?"":"none";
+  el.querySelector("#btStrategyPlain").textContent=BT_PLAIN[v]||"";
+  btPresetMark();}
  syncRows();el.querySelector("#btStrategy").onchange=syncRows;
+ el.querySelectorAll("[data-bt-preset]").forEach(function(b){b.onclick=function(){
+  var a=b.dataset.btPreset.split(",");
+  el.querySelector("#btFast").value=a[0];el.querySelector("#btSlow").value=a[1];
+  btPresetMark();toast("已套用 "+a[0]+"／"+a[1]+" 組合，按下方按鈕執行回測");};});
+ el.querySelector("#btFast").oninput=btPresetMark;
+ el.querySelector("#btSlow").oninput=btPresetMark;
  el.querySelector("#btSample").onclick=function(){el.querySelector("#btData").value=btSample();
   el.querySelector("#btSymbol").value="示範資料（非真實行情）";toast("已載入示範資料，可直接執行回測");};
  el.querySelector("#btClear").onclick=function(){el.querySelector("#btData").value="";btState.resultHtml="";btState.cfg={};btSave();renderBacktest();};
@@ -7073,6 +7106,11 @@ function renderRadar(){
    維護方式：每次升級在 CHANGELOG 最上方加一筆 {v:版本,date:日期,title:標題,items:[...]}，
    並同步 meta app-version，公告自動觸發。 */
 var CHANGELOG=[
+ {v:"20270103d",date:"2027-01-03",title:"回測白話說明",items:[
+  "回測頁加白話卡：短均線是最近幾天平均價、反應快，長均線看大方向趨勢",
+  "短線穿上長線是近期轉強訊號、穿下是轉弱訊號，不用先懂術語",
+  "常用組合一鍵套用：5／20短線、10／30波段、20／60中長線，並說明差別",
+  "每個策略都有一句白話說明，切換策略即時顯示"]},
  {v:"20270103c",date:"2027-01-03",title:"美股分頁顯示修復",items:[
   "點台股／美股／總覽等分頁會自動關閉搜尋結果並捲回頂部，不再停留在上一檔搜尋畫面",
   "美股分頁正確顯示美股清單；名單顯示模式只影響總覽時會清楚提示",
